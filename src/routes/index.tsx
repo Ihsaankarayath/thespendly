@@ -12,11 +12,11 @@ export const Route = createFileRoute("/")({
         content:
           "A student budget planner built for Bangalore: allocate rent, food and transport up front, track categories, set savings goals, and get AI budget guidance.",
       },
-      { property: "og:title", content: "Spendly — Student Budget Planner" },
+      { property: "og:title", content: "Spendly — Plan Your Month Before You Spend It" },
       {
         property: "og:description",
         content:
-          "Estimate and allocate your monthly budget before the month begins. Built for students in Bangalore.",
+          "A student budget planner built for Bangalore: allocate rent, food and transport up front, track categories, set savings goals, and get AI budget guidance.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
