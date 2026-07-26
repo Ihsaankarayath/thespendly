@@ -1,0 +1,152 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { PageShell, Card, ActionButton } from "../components/ui-kit";
+import { useBudget } from "../lib/budget-store";
+
+export const Route = createFileRoute("/settings")({
+  head: () => ({
+    meta: [
+      { title: "Settings — Spendly" },
+      {
+        name: "description",
+        content:
+          "Switch appearance, manage reminders for budgets, savings and overspending, export or reset your data, and handle account security.",
+      },
+      { property: "og:title", content: "Settings — Spendly" },
+      {
+        property: "og:description",
+        content: "Appearance, notifications, data export and account controls for Spendly.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Settings,
+});
+
+const REMINDERS = ["Monthly budget reminder", "Savings reminder", "Overspending alert"];
+
+function Settings() {
+  const { expenses, goals, income, reset } = useBudget();
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [toggles, setToggles] = useState<Record<string, boolean>>({
+    "Monthly budget reminder": true,
+    "Savings reminder": true,
+    "Overspending alert": false,
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("light-mode", theme === "light");
+  }, [theme]);
+
+  const download = (kind: "csv" | "json") => {
+    const data =
+      kind === "json"
+        ? JSON.stringify({ income, expenses, goals }, null, 2)
+        : ["Name,Category,Amount,Date"]
+            .concat(expenses.map((e) => `${e.name},${e.category},${e.amount},${e.date}`))
+            .join("\n");
+    const url = URL.createObjectURL(
+      new Blob([data], { type: kind === "json" ? "application/json" : "text/csv" }),
+    );
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `spendly-budget.${kind}`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <PageShell
+      eyebrow="08 — Settings"
+      title="The small switches."
+      lede="Appearance, reminders, exports and the reset button you'll want at the start of every month."
+    >
+      <div className="grid gap-10 lg:grid-cols-2">
+        <Card>
+          <p className="label-mono text-muted-foreground">Appearance</p>
+          <div className="mt-8 flex gap-3">
+            {(["dark", "light"] as const).map((t) => (
+              <button
+                key={t}
+                onClick={() => setTheme(t)}
+                className={`label-mono border px-6 py-4 capitalize ${
+                  theme === t
+                    ? "border-primary text-primary"
+                    : "border-border text-muted-foreground"
+                }`}
+              >
+                {t} mode
+              </button>
+            ))}
+          </div>
+          <p className="mt-6 font-mono text-xs leading-relaxed text-muted-foreground">
+            Spendly is designed dark-first; light mode softens the canvas while keeping the mint
+            accent.
+          </p>
+        </Card>
+
+        <Card>
+          <p className="label-mono text-muted-foreground">Notifications</p>
+          <ul className="mt-8 divide-y divide-border border-y border-border">
+            {REMINDERS.map((r) => (
+              <li key={r} className="flex items-center justify-between gap-4 py-5">
+                <span className="font-display text-lg">{r}</span>
+                <button
+                  onClick={() => setToggles((t) => ({ ...t, [r]: !t[r] }))}
+                  aria-pressed={toggles[r]}
+                  className={`h-7 w-14 shrink-0 border transition-colors ${
+                    toggles[r] ? "border-primary bg-primary" : "border-border bg-secondary"
+                  }`}
+                >
+                  <span
+                    className={`block h-5 w-5 bg-background transition-transform ${
+                      toggles[r] ? "translate-x-8" : "translate-x-1"
+                    }`}
+                  />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+
+        <Card>
+          <p className="label-mono text-muted-foreground">Data management</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <ActionButton onClick={() => download("csv")}>Export CSV</ActionButton>
+            <ActionButton variant="ghost" onClick={() => download("json")}>
+              Export JSON
+            </ActionButton>
+            <ActionButton variant="ghost" onClick={() => window.print()}>
+              Export PDF
+            </ActionButton>
+          </div>
+          <div className="mt-8 border-t border-border pt-6">
+            <ActionButton
+              variant="ghost"
+              onClick={() => {
+                if (confirm("Reset this month's expenses and start fresh?")) reset();
+              }}
+            >
+              Reset month
+            </ActionButton>
+          </div>
+        </Card>
+
+        <Card>
+          <p className="label-mono text-muted-foreground">Security</p>
+          <ul className="mt-8 divide-y divide-border border-y border-border">
+            {["Change password", "Log out", "Delete account"].map((s) => (
+              <li key={s} className="py-5 font-display text-lg text-muted-foreground">
+                {s}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 font-mono text-xs leading-relaxed text-muted-foreground">
+            Accounts arrive with the hosted version — today your budget stays on this device only.
+          </p>
+        </Card>
+      </div>
+    </PageShell>
+  );
+}
