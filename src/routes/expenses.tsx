@@ -1,0 +1,189 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { PageShell, Card, Field, Select, ActionButton } from "../components/ui-kit";
+import { CATEGORIES, CATEGORY_NAMES, inr, useBudget } from "../lib/budget-store";
+
+export const Route = createFileRoute("/expenses")({
+  head: () => ({
+    meta: [
+      { title: "Expense Categories — Spendly" },
+      {
+        name: "description",
+        content:
+          "Record spending across accommodation, food, transport, bills, education, personal, entertainment and emergency. Add, edit, delete and search every expense.",
+      },
+      { property: "og:title", content: "Expense Categories — Spendly" },
+      {
+        property: "og:description",
+        content: "Track student spending across eight categories with full add, edit and search.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: Expenses,
+});
+
+function Expenses() {
+  const { expenses, addExpense, updateExpense, removeExpense, totalExpenses } = useBudget();
+  const [category, setCategory] = useState(CATEGORY_NAMES[0]);
+  const [name, setName] = useState(CATEGORIES[CATEGORY_NAMES[0]][0]);
+  const [amount, setAmount] = useState("");
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("All categories");
+  const [editing, setEditing] = useState<string | null>(null);
+  const [editAmount, setEditAmount] = useState("");
+
+  const filtered = useMemo(
+    () =>
+      expenses.filter(
+        (e) =>
+          (filter === "All categories" || e.category === filter) &&
+          (e.name.toLowerCase().includes(query.toLowerCase()) ||
+            e.category.toLowerCase().includes(query.toLowerCase())),
+      ),
+    [expenses, query, filter],
+  );
+
+  const submit = () => {
+    const value = Number(amount);
+    if (!value) return;
+    addExpense({
+      name,
+      category,
+      amount: value,
+      date: new Date().toISOString().slice(0, 10),
+    });
+    setAmount("");
+  };
+
+  return (
+    <PageShell
+      eyebrow="02 — Expense Categories"
+      title="Every rupee, filed."
+      lede="Eight categories, each with the sub-categories a Bangalore student actually uses. Add what you plan to spend, correct it when reality disagrees."
+    >
+      <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr]">
+        <Card>
+          <p className="label-mono text-muted-foreground">Add an expense</p>
+          <div className="mt-8 space-y-6">
+            <Select
+              label="Category"
+              value={category}
+              onChange={(v) => {
+                setCategory(v);
+                setName(CATEGORIES[v][0]);
+              }}
+              options={CATEGORY_NAMES}
+            />
+            <Select
+              label="Sub-category"
+              value={name}
+              onChange={setName}
+              options={CATEGORIES[category]}
+            />
+            <Field label="Amount (₹)" value={amount} onChange={setAmount} placeholder="0" />
+            <ActionButton onClick={submit}>Add expense</ActionButton>
+          </div>
+
+          <div className="mt-10 border-t border-border pt-8">
+            <p className="label-mono text-muted-foreground">Category totals</p>
+            <ul className="mt-6 space-y-3">
+              {CATEGORY_NAMES.map((c) => {
+                const total = expenses
+                  .filter((e) => e.category === c)
+                  .reduce((s, e) => s + e.amount, 0);
+                return (
+                  <li key={c} className="flex items-baseline justify-between gap-4">
+                    <span className="font-mono text-sm text-muted-foreground">{c}</span>
+                    <span className="font-display">{inr(total)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </Card>
+
+        <div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Search" type="text" value={query} onChange={setQuery} placeholder="Mess, Metro…" />
+            <Select
+              label="Filter"
+              value={filter}
+              onChange={setFilter}
+              options={["All categories", ...CATEGORY_NAMES]}
+            />
+          </div>
+
+          <div className="mt-8 border-t border-border">
+            {filtered.length === 0 && (
+              <p className="py-10 font-serif text-xl text-muted-foreground">
+                No expenses match. Add one on the left.
+              </p>
+            )}
+            {filtered.map((e) => (
+              <div
+                key={e.id}
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border py-5"
+              >
+                <div className="min-w-0">
+                  <p className="truncate font-display text-lg">{e.name}</p>
+                  <p className="label-mono text-muted-foreground">
+                    {e.category} · {e.date}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-4">
+                  {editing === e.id ? (
+                    <>
+                      <input
+                        type="number"
+                        value={editAmount}
+                        onChange={(ev) => setEditAmount(ev.target.value)}
+                        className="w-28 border border-border bg-secondary px-3 py-2 font-display outline-none focus:border-primary"
+                      />
+                      <button
+                        onClick={() => {
+                          updateExpense(e.id, { amount: Number(editAmount) || e.amount });
+                          setEditing(null);
+                        }}
+                        className="label-mono text-primary"
+                      >
+                        Save
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <span className="font-display text-xl">{inr(e.amount)}</span>
+                      <button
+                        onClick={() => {
+                          setEditing(e.id);
+                          setEditAmount(String(e.amount));
+                        }}
+                        className="label-mono text-muted-foreground hover:text-primary"
+                      >
+                        Edit
+                      </button>
+                    </>
+                  )}
+                  <button
+                    onClick={() => removeExpense(e.id)}
+                    className="label-mono text-muted-foreground hover:text-destructive"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8 flex items-baseline justify-between">
+            <span className="label-mono text-muted-foreground">Total spent</span>
+            <span className="font-display text-4xl font-bold text-primary">
+              {inr(totalExpenses)}
+            </span>
+          </div>
+        </div>
+      </div>
+    </PageShell>
+  );
+}
