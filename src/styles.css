@@ -88,3 +88,16 @@
 @utility rule-tick {
   border-left: 2px solid var(--color-primary);
 }
+
+.light-mode {
+  --background: oklch(0.98 0.005 150);
+  --foreground: oklch(0.2 0.015 165);
+  --card: oklch(0.96 0.008 155);
+  --secondary: oklch(0.94 0.008 155);
+  --muted: oklch(0.94 0.008 155);
+  --muted-foreground: oklch(0.45 0.02 160);
+  --border: oklch(0.88 0.01 160);
+  --primary: oklch(0.68 0.14 163);
+  --primary-foreground: oklch(0.99 0 0);
+  --grid-line: oklch(0 0 0 / 5%);
+}
