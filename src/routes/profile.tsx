@@ -1,0 +1,102 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { PageShell, Card, Field, Select, Stat } from "../components/ui-kit";
+import { inr, useBudget } from "../lib/budget-store";
+
+export const Route = createFileRoute("/profile")({
+  head: () => ({
+    meta: [
+      { title: "Profile — Spendly" },
+      {
+        name: "description",
+        content:
+          "Store your college details, financial profile and budgeting preferences so every new month starts pre-filled.",
+      },
+      { property: "og:title", content: "Profile — Spendly" },
+      {
+        property: "og:description",
+        content: "Save your student and financial profile so budgets fill themselves in.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: ProfilePage;
+});
+
+function ProfilePage() {
+  const { profile, setProfile, income, setIncome, goals } = useBudget();
+  const set = (k: keyof typeof profile) => (v: string) => setProfile({ ...profile, [k]: v });
+  const setMoney = (k: keyof typeof income) => (v: string) =>
+    setIncome({ ...income, [k]: Number(v) || 0 });
+  const totalSaved = goals.reduce((s, g) => s + g.saved, 0);
+
+  return (
+    <PageShell
+      eyebrow="07 — Profile"
+      title="Set it once."
+      lede="Your college details and typical finances live here, so the planner opens pre-filled every month."
+    >
+      <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
+        <Stat label="Member since" value="Aug 2026" />
+        <Stat label="Budgets created" value="8" />
+        <Stat label="Saved across goals" value={inr(totalSaved)} accent />
+        <Stat label="Savings streak" value="4 months" />
+      </div>
+
+      <div className="mt-12 grid gap-10 lg:grid-cols-3">
+        <Card>
+          <p className="label-mono text-muted-foreground">Personal information</p>
+          <div className="mt-8 space-y-6">
+            <Field label="Name" type="text" value={profile.name} onChange={set("name")} />
+            <Field label="College" type="text" value={profile.college} onChange={set("college")} />
+            <Field label="Course" type="text" value={profile.course} onChange={set("course")} />
+            <Select
+              label="Year of study"
+              value={profile.year}
+              onChange={set("year")}
+              options={["1st Year", "2nd Year", "3rd Year", "4th Year", "Postgraduate"]}
+            />
+            <Field label="Email" type="email" value={profile.email} onChange={set("email")} />
+            <Field label="Phone" type="tel" value={profile.phone} onChange={set("phone")} />
+          </div>
+        </Card>
+
+        <Card>
+          <p className="label-mono text-muted-foreground">Financial profile</p>
+          <div className="mt-8 space-y-6">
+            <Field label="Monthly allowance" value={income.allowance} onChange={setMoney("allowance")} />
+            <Field label="Scholarship" value={income.scholarship} onChange={setMoney("scholarship")} />
+            <Field label="Part-time income" value={income.partTime} onChange={setMoney("partTime")} />
+            <Field label="From parents" value={income.parents} onChange={setMoney("parents")} />
+            <Field
+              label="Savings target"
+              value={income.savingsTarget}
+              onChange={setMoney("savingsTarget")}
+            />
+          </div>
+        </Card>
+
+        <Card>
+          <p className="label-mono text-muted-foreground">Budget preferences</p>
+          <div className="mt-8 space-y-6">
+            <Select
+              label="Lifestyle"
+              value={profile.lifestyle}
+              onChange={set("lifestyle")}
+              options={["Budget Student", "Moderate", "Premium"]}
+            />
+            <Select
+              label="Accommodation"
+              value={profile.accommodation}
+              onChange={set("accommodation")}
+              options={["Hostel", "PG", "Shared Flat", "Individual Flat"]}
+            />
+          </div>
+          <p className="mt-10 border-t border-border pt-6 font-serif text-lg text-muted-foreground">
+            Everything here saves automatically to this device and pre-fills the Budget Planner.
+          </p>
+        </Card>
+      </div>
+    </PageShell>
+  );
+}
