@@ -17,6 +17,8 @@ export const NAV = [
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const path = useRouterState({ select: (s) => s.location.pathname });
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur">
@@ -25,28 +27,50 @@ export function SiteHeader() {
           Spendly<span className="text-primary">.</span>
         </Link>
 
-        <nav className="hidden shrink-0 items-center gap-6 xl:flex">
-          {NAV.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className={`label-mono transition-colors hover:text-primary ${
-                path === item.to ? "text-primary" : "text-muted-foreground"
-              }`}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <div className="flex shrink-0 items-center gap-6">
+          <nav className="hidden shrink-0 items-center gap-6 xl:flex">
+            {NAV.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`label-mono transition-colors hover:text-primary ${
+                  path === item.to ? "text-primary" : "text-muted-foreground"
+                }`}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
 
-        <button
-          onClick={() => setOpen((v) => !v)}
-          aria-label="Toggle navigation"
-          className="label-mono shrink-0 rounded-full border border-border px-4 py-2 text-muted-foreground xl:hidden"
-        >
-          {open ? "Close" : "Menu"}
-        </button>
+          {user ? (
+            <button
+              onClick={async () => {
+                await signOut();
+                void navigate({ to: "/auth" });
+              }}
+              className="label-mono shrink-0 rounded-full border border-border px-4 py-2 text-muted-foreground hover:text-primary"
+            >
+              Sign out
+            </button>
+          ) : (
+            <Link
+              to="/auth"
+              className="label-mono shrink-0 rounded-full border border-primary px-4 py-2 text-primary"
+            >
+              Sign in
+            </Link>
+          )}
+
+          <button
+            onClick={() => setOpen((v) => !v)}
+            aria-label="Toggle navigation"
+            className="label-mono shrink-0 rounded-full border border-border px-4 py-2 text-muted-foreground xl:hidden"
+          >
+            {open ? "Close" : "Menu"}
+          </button>
+        </div>
       </div>
+
 
       {open && (
         <nav className="grid gap-px border-t border-border bg-border sm:grid-cols-2 xl:hidden">
