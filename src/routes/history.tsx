@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell, Card, ActionButton } from "../components/ui-kit";
-import { HISTORY, inr, useBudget } from "../lib/budget-store";
+import { inr, useBudget } from "../lib/budget-store";
 
 export const Route = createFileRoute("/history")({
   head: () => ({
@@ -24,10 +24,10 @@ export const Route = createFileRoute("/history")({
 });
 
 function History() {
-  const { totalIncome, totalExpenses } = useBudget();
+  const { totalIncome, totalExpenses, history } = useBudget();
 
   const rows = [
-    ...HISTORY,
+    ...history,
     { month: "July (current)", budget: totalIncome, expenses: totalExpenses },
   ].map((r) => ({ ...r, savings: r.budget - r.expenses }));
 
