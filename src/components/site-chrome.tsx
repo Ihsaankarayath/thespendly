@@ -1,5 +1,6 @@
-import { Link, useRouterState } from "@tanstack/react-router";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
+import { useAuth } from "../lib/auth";
 
 export const NAV = [
   { to: "/", label: "Home" },
