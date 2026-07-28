@@ -1,4 +1,15 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "./auth";
 
 export type Expense = {
   id: string;
@@ -38,6 +49,21 @@ export const CATEGORIES: Record<string, string[]> = {
 };
 
 export const CATEGORY_NAMES = Object.keys(CATEGORIES);
+
+const INCOME_SOURCE_NAMES: Record<keyof Omit<Income, "savingsTarget">, string> = {
+  allowance: "Allowance",
+  scholarship: "Scholarship",
+  parents: "Money from Parents",
+  partTime: "Part-time Income",
+};
+
+const emptyIncome: Income = {
+  allowance: 0,
+  scholarship: 0,
+  parents: 0,
+  partTime: 0,
+  savingsTarget: 0,
+};
 
 const defaultIncome: Income = {
   allowance: 14000,
@@ -113,7 +139,10 @@ type Store = {
   totalExpenses: number;
   remaining: number;
   byCategory: { name: string; amount: number }[];
+  history: MonthRecord[];
   status: { label: string; tone: "good" | "warn" | "bad" };
+  cloud: boolean;
+  loading: boolean;
   reset: () => void;
 };
 
@@ -129,38 +158,206 @@ function persisted<T>(key: string, fallback: T): T {
   }
 }
 
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+const monthStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
+
+function formatDeadline(date: string | null) {
+  if (!date) return "No deadline";
+  const d = new Date(`${date}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return "No deadline";
+  return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+function parseDeadline(text: string): string | null {
+  if (!text) return null;
+  const direct = new Date(text);
+  if (!Number.isNaN(direct.getTime())) return iso(direct);
+  return null;
+}
+
 export function BudgetProvider({ children }: { children: ReactNode }) {
+  const { user, loading: authLoading } = useAuth();
+  const cloud = !!user;
+
   const [hydrated, setHydrated] = useState(false);
-  const [income, setIncome] = useState<Income>(defaultIncome);
+  const [loading, setLoading] = useState(false);
+  const [income, setIncomeState] = useState<Income>(defaultIncome);
   const [expenses, setExpenses] = useState<Expense[]>(defaultExpenses);
   const [goals, setGoals] = useState<Goal[]>(defaultGoals);
-  const [profile, setProfile] = useState<Profile>(defaultProfile);
+  const [profile, setProfileState] = useState<Profile>(defaultProfile);
+  const [history, setHistory] = useState<MonthRecord[]>(HISTORY);
 
+  // name -> id lookups for cloud mode
+  const catIds = useRef<Map<string, string>>(new Map());
+  const subIds = useRef<Map<string, string>>(new Map());
+  const srcIds = useRef<Map<string, string>>(new Map());
+
+  // ---------- guest mode (localStorage) ----------
   useEffect(() => {
-    setIncome(persisted("spendly.income", defaultIncome));
+    if (cloud) return;
+    setIncomeState(persisted("spendly.income", defaultIncome));
     setExpenses(persisted("spendly.expenses", defaultExpenses));
     setGoals(persisted("spendly.goals", defaultGoals));
-    setProfile(persisted("spendly.profile", defaultProfile));
+    setProfileState(persisted("spendly.profile", defaultProfile));
+    setHistory(HISTORY);
     setHydrated(true);
-  }, []);
+  }, [cloud]);
 
   useEffect(() => {
-    if (!hydrated) return;
+    if (cloud || !hydrated) return;
     localStorage.setItem("spendly.income", JSON.stringify(income));
     localStorage.setItem("spendly.expenses", JSON.stringify(expenses));
     localStorage.setItem("spendly.goals", JSON.stringify(goals));
     localStorage.setItem("spendly.profile", JSON.stringify(profile));
-  }, [hydrated, income, expenses, goals, profile]);
+  }, [cloud, hydrated, income, expenses, goals, profile]);
+
+  // ---------- cloud mode ----------
+  const load = useCallback(async () => {
+    if (!user) return;
+    setLoading(true);
+
+    const now = new Date();
+    const windowStart = iso(new Date(now.getFullYear(), now.getMonth() - 5, 1));
+    const mStart = iso(monthStart(now));
+
+    const [cats, subs, sources, txs, budgets, goalRows, prof] = await Promise.all([
+      supabase.from("categories").select("id,name"),
+      supabase.from("subcategories").select("id,name,category_id"),
+      supabase.from("income_sources").select("id,name"),
+      supabase
+        .from("transactions")
+        .select("id,amount,type,category_id,subcategory_id,income_source_id,description,occurred_on")
+        .gte("occurred_on", windowStart)
+        .order("occurred_on", { ascending: false }),
+      supabase.from("monthly_budgets").select("*"),
+      supabase.from("savings_goals").select("*").order("created_at"),
+      supabase.from("profiles").select("name,email").eq("id", user.id).maybeSingle(),
+    ]);
+
+    catIds.current = new Map((cats.data ?? []).map((c) => [c.name, c.id]));
+    const catNameById = new Map((cats.data ?? []).map((c) => [c.id, c.name]));
+    subIds.current = new Map(
+      (subs.data ?? []).map((s) => [`${catNameById.get(s.category_id) ?? ""}::${s.name}`, s.id]),
+    );
+    const subNameById = new Map((subs.data ?? []).map((s) => [s.id, s.name]));
+    srcIds.current = new Map((sources.data ?? []).map((s) => [s.name, s.id]));
+    const srcNameById = new Map((sources.data ?? []).map((s) => [s.id, s.name]));
+
+    const rows = txs.data ?? [];
+
+    setExpenses(
+      rows
+        .filter((t) => t.type === "expense")
+        .map((t) => ({
+          id: t.id,
+          name: t.description || (t.subcategory_id ? subNameById.get(t.subcategory_id) : "") || "Expense",
+          category: (t.category_id ? catNameById.get(t.category_id) : "") || "Personal",
+          amount: Number(t.amount),
+          date: t.occurred_on,
+        })),
+    );
+
+    const monthBudget = (budgets.data ?? []).find(
+      (b) => b.year === now.getFullYear() && b.month === now.getMonth() + 1,
+    );
+
+    const nextIncome: Income = { ...emptyIncome, savingsTarget: Number(monthBudget?.savings_target ?? 0) };
+    for (const t of rows) {
+      if (t.type !== "income" || t.occurred_on < mStart) continue;
+      const srcName = t.income_source_id ? srcNameById.get(t.income_source_id) : undefined;
+      const key = (Object.keys(INCOME_SOURCE_NAMES) as (keyof typeof INCOME_SOURCE_NAMES)[]).find(
+        (k) => INCOME_SOURCE_NAMES[k] === srcName,
+      );
+      if (key) nextIncome[key] += Number(t.amount);
+    }
+    setIncomeState(nextIncome);
+
+    setGoals(
+      (goalRows.data ?? []).map((g) => ({
+        id: g.id,
+        name: g.name,
+        target: Number(g.target_amount),
+        saved: Number(g.saved_amount),
+        deadline: formatDeadline(g.deadline),
+      })),
+    );
+
+    // month-over-month history (previous 5 months)
+    const hist: MonthRecord[] = [];
+    for (let i = 5; i >= 1; i--) {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const start = iso(d);
+      const end = iso(new Date(d.getFullYear(), d.getMonth() + 1, 1));
+      const inMonth = rows.filter((t) => t.occurred_on >= start && t.occurred_on < end);
+      const budgetRow = (budgets.data ?? []).find(
+        (b) => b.year === d.getFullYear() && b.month === d.getMonth() + 1,
+      );
+      const monthIncome = inMonth
+        .filter((t) => t.type === "income")
+        .reduce((s, t) => s + Number(t.amount), 0);
+      hist.push({
+        month: MONTHS[d.getMonth()],
+        budget: Number(budgetRow?.total_budget ?? 0) || monthIncome,
+        expenses: inMonth
+          .filter((t) => t.type === "expense")
+          .reduce((s, t) => s + Number(t.amount), 0),
+      });
+    }
+    setHistory(hist);
+
+    setProfileState((p) => ({
+      ...persisted("spendly.profile", { ...defaultProfile, name: "", email: "" }),
+      ...p,
+      name: prof.data?.name || p.name,
+      email: prof.data?.email || user.email || p.email,
+    }));
+
+    setLoading(false);
+    setHydrated(true);
+  }, [user]);
+
+  useEffect(() => {
+    if (cloud) void load();
+  }, [cloud, load]);
+
+  const ensureCategory = useCallback(async (name: string) => {
+    const existing = catIds.current.get(name);
+    if (existing) return existing;
+    const { data } = await supabase
+      .from("categories")
+      .insert({ name, user_id: (await supabase.auth.getUser()).data.user?.id ?? "" })
+      .select("id")
+      .single();
+    if (data) catIds.current.set(name, data.id);
+    return data?.id ?? null;
+  }, []);
 
   const value = useMemo<Store>(() => {
     const totalIncome =
       income.allowance + income.scholarship + income.parents + income.partTime;
     const totalExpenses = expenses.reduce((s, e) => s + e.amount, 0);
     const remaining = totalIncome - totalExpenses;
-    const byCategory = CATEGORY_NAMES.map((name) => ({
-      name,
-      amount: expenses.filter((e) => e.category === name).reduce((s, e) => s + e.amount, 0),
-    })).filter((c) => c.amount > 0);
+    const byCategory = Array.from(new Set([...CATEGORY_NAMES, ...expenses.map((e) => e.category)]))
+      .map((name) => ({
+        name,
+        amount: expenses.filter((e) => e.category === name).reduce((s, e) => s + e.amount, 0),
+      }))
+      .filter((c) => c.amount > 0);
 
     const ratio = totalIncome > 0 ? totalExpenses / totalIncome : 0;
     const status =
@@ -170,33 +367,178 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           ? ({ label: "Moderate Spending", tone: "warn" } as const)
           : ({ label: "Healthy Budget", tone: "good" } as const);
 
+    const setIncome = (next: Income) => {
+      setIncomeState(next);
+      if (!user) return;
+      void (async () => {
+        const now = new Date();
+        const on = iso(now);
+        const mStart = iso(monthStart(now));
+        const nextMonth = iso(new Date(now.getFullYear(), now.getMonth() + 1, 1));
+
+        const total =
+          next.allowance + next.scholarship + next.parents + next.partTime;
+
+        await supabase.from("monthly_budgets").upsert(
+          {
+            user_id: user.id,
+            year: now.getFullYear(),
+            month: now.getMonth() + 1,
+            total_budget: total,
+            savings_target: next.savingsTarget,
+          },
+          { onConflict: "user_id,year,month" },
+        );
+
+        for (const key of Object.keys(INCOME_SOURCE_NAMES) as (keyof typeof INCOME_SOURCE_NAMES)[]) {
+          const srcId = srcIds.current.get(INCOME_SOURCE_NAMES[key]);
+          if (!srcId) continue;
+          await supabase
+            .from("transactions")
+            .delete()
+            .eq("income_source_id", srcId)
+            .eq("type", "income")
+            .gte("occurred_on", mStart)
+            .lt("occurred_on", nextMonth);
+          if (next[key] > 0) {
+            await supabase.from("transactions").insert({
+              user_id: user.id,
+              amount: next[key],
+              type: "income",
+              income_source_id: srcId,
+              description: INCOME_SOURCE_NAMES[key],
+              occurred_on: on,
+            });
+          }
+        }
+      })();
+    };
+
+    const addExpense = (e: Omit<Expense, "id">) => {
+      if (!user) {
+        setExpenses((p) => [{ ...e, id: crypto.randomUUID() }, ...p]);
+        return;
+      }
+      void (async () => {
+        const categoryId = await ensureCategory(e.category);
+        const subId = subIds.current.get(`${e.category}::${e.name}`) ?? null;
+        const { data } = await supabase
+          .from("transactions")
+          .insert({
+            user_id: user.id,
+            amount: e.amount,
+            type: "expense",
+            category_id: categoryId,
+            subcategory_id: subId,
+            description: e.name,
+            occurred_on: e.date,
+          })
+          .select("id")
+          .single();
+        setExpenses((p) => [{ ...e, id: data?.id ?? crypto.randomUUID() }, ...p]);
+      })();
+    };
+
+    const updateExpense = (id: string, patch: Partial<Expense>) => {
+      setExpenses((p) => p.map((e) => (e.id === id ? { ...e, ...patch } : e)));
+      if (!user) return;
+      void (async () => {
+        const categoryId = patch.category ? await ensureCategory(patch.category) : undefined;
+        await supabase
+          .from("transactions")
+          .update({
+            ...(patch.amount !== undefined ? { amount: patch.amount } : {}),
+            ...(patch.name !== undefined ? { description: patch.name } : {}),
+            ...(patch.date !== undefined ? { occurred_on: patch.date } : {}),
+            ...(categoryId ? { category_id: categoryId } : {}),
+          })
+          .eq("id", id);
+      })();
+    };
+
+    const removeExpense = (id: string) => {
+      setExpenses((p) => p.filter((e) => e.id !== id));
+      if (user) void supabase.from("transactions").delete().eq("id", id);
+    };
+
+    const addGoal = (g: Omit<Goal, "id">) => {
+      if (!user) {
+        setGoals((p) => [...p, { ...g, id: crypto.randomUUID() }]);
+        return;
+      }
+      void (async () => {
+        const { data } = await supabase
+          .from("savings_goals")
+          .insert({
+            user_id: user.id,
+            name: g.name,
+            target_amount: g.target,
+            saved_amount: g.saved,
+            deadline: parseDeadline(g.deadline),
+          })
+          .select("id")
+          .single();
+        setGoals((p) => [...p, { ...g, id: data?.id ?? crypto.randomUUID() }]);
+      })();
+    };
+
+    const contribute = (id: string, amount: number) => {
+      const next = goals.map((g) => (g.id === id ? { ...g, saved: g.saved + amount } : g));
+      setGoals(next);
+      const updated = next.find((g) => g.id === id);
+      if (user && updated) {
+        void supabase.from("savings_goals").update({ saved_amount: updated.saved }).eq("id", id);
+      }
+    };
+
+    const removeGoal = (id: string) => {
+      setGoals((p) => p.filter((g) => g.id !== id));
+      if (user) void supabase.from("savings_goals").delete().eq("id", id);
+    };
+
+    const setProfile = (p: Profile) => {
+      setProfileState(p);
+      if (user) {
+        void supabase.from("profiles").update({ name: p.name, email: p.email }).eq("id", user.id);
+      }
+    };
+
     return {
       income,
       setIncome,
       expenses,
-      addExpense: (e) => setExpenses((p) => [{ ...e, id: crypto.randomUUID() }, ...p]),
-      updateExpense: (id, patch) =>
-        setExpenses((p) => p.map((e) => (e.id === id ? { ...e, ...patch } : e))),
-      removeExpense: (id) => setExpenses((p) => p.filter((e) => e.id !== id)),
+      addExpense,
+      updateExpense,
+      removeExpense,
       goals,
-      addGoal: (g) => setGoals((p) => [...p, { ...g, id: crypto.randomUUID() }]),
-      contribute: (id, amount) =>
-        setGoals((p) => p.map((g) => (g.id === id ? { ...g, saved: g.saved + amount } : g))),
-      removeGoal: (id) => setGoals((p) => p.filter((g) => g.id !== id)),
+      addGoal,
+      contribute,
+      removeGoal,
       profile,
       setProfile,
       totalIncome,
       totalExpenses,
       remaining,
       byCategory,
+      history,
       status,
+      cloud,
+      loading: authLoading || loading,
       reset: () => {
-        setIncome(defaultIncome);
+        if (user) {
+          void (async () => {
+            await supabase.from("transactions").delete().eq("user_id", user.id);
+            setExpenses([]);
+            setIncomeState(emptyIncome);
+          })();
+          return;
+        }
+        setIncomeState(defaultIncome);
         setExpenses([]);
         setGoals(defaultGoals);
       },
     };
-  }, [income, expenses, goals, profile]);
+  }, [income, expenses, goals, profile, history, user, cloud, authLoading, loading, ensureCategory]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
