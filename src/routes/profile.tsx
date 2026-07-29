@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PageShell, Card, Field, Select, Stat } from "../components/ui-kit";
-import { inr, useBudget } from "../lib/budget-store";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { PageShell, Card, Field, Select, Stat, ActionButton } from "../components/ui-kit";
+import { inr, useBudget, type Profile } from "../lib/budget-store";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -24,11 +26,42 @@ export const Route = createFileRoute("/profile")({
 });
 
 function ProfilePage() {
-  const { profile, setProfile, income, setIncome, goals } = useBudget();
-  const set = (k: keyof typeof profile) => (v: string) => setProfile({ ...profile, [k]: v });
+  const { profile, setProfile, saveProfile, income, setIncome, goals, cloud } = useBudget();
+  const [draft, setDraft] = useState<Profile>(profile);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    setDraft(profile);
+  }, [profile]);
+
+  const dirty = JSON.stringify(draft) !== JSON.stringify(profile);
+  const set = (k: keyof Profile) => (v: string) => {
+    setSaved(false);
+    setDraft((d) => ({ ...d, [k]: v }));
+  };
+  const setPref = (k: keyof Profile) => (v: string) => {
+    const next = { ...profile, [k]: v };
+    setProfile(next);
+    void saveProfile(next).catch(() => {});
+  };
   const setMoney = (k: keyof typeof income) => (v: string) =>
     setIncome({ ...income, [k]: Number(v) || 0 });
   const totalSaved = goals.reduce((s, g) => s + g.saved, 0);
+
+  const onSave = async () => {
+    setSaving(true);
+    try {
+      await saveProfile(draft);
+      setSaved(true);
+      toast.success(cloud ? "Personal information saved" : "Saved on this device");
+    } catch {
+      toast.error("Couldn't save your details. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
 
   return (
     <PageShell
@@ -47,19 +80,36 @@ function ProfilePage() {
         <Card>
           <p className="label-mono text-muted-foreground">Personal information</p>
           <div className="mt-8 space-y-6">
-            <Field label="Name" type="text" value={profile.name} onChange={set("name")} />
-            <Field label="College" type="text" value={profile.college} onChange={set("college")} />
-            <Field label="Course" type="text" value={profile.course} onChange={set("course")} />
+            <Field label="Name" type="text" value={draft.name} onChange={set("name")} />
+            <Field label="College" type="text" value={draft.college} onChange={set("college")} />
+            <Field label="Course" type="text" value={draft.course} onChange={set("course")} />
             <Select
               label="Year of study"
-              value={profile.year}
+              value={draft.year}
               onChange={set("year")}
               options={["1st Year", "2nd Year", "3rd Year", "4th Year", "Postgraduate"]}
             />
-            <Field label="Email" type="email" value={profile.email} onChange={set("email")} />
-            <Field label="Phone" type="tel" value={profile.phone} onChange={set("phone")} />
+            <Field label="Email" type="email" value={draft.email} onChange={set("email")} />
+            <Field label="Phone" type="tel" value={draft.phone} onChange={set("phone")} />
+          </div>
+          <div className="mt-8 flex items-center gap-4 border-t border-border pt-6">
+            <ActionButton onClick={() => void onSave()}>
+              {saving ? "Saving…" : "Save details"}
+            </ActionButton>
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+              {saving
+                ? "Syncing"
+                : dirty
+                  ? "Unsaved changes"
+                  : saved
+                    ? "Saved"
+                    : cloud
+                      ? "Synced to your account"
+                      : "Saved on this device"}
+            </span>
           </div>
         </Card>
+
 
         <Card>
           <p className="label-mono text-muted-foreground">Financial profile</p>
@@ -82,20 +132,21 @@ function ProfilePage() {
             <Select
               label="Lifestyle"
               value={profile.lifestyle}
-              onChange={set("lifestyle")}
+              onChange={setPref("lifestyle")}
               options={["Budget Student", "Moderate", "Premium"]}
             />
             <Select
               label="Accommodation"
               value={profile.accommodation}
-              onChange={set("accommodation")}
+              onChange={setPref("accommodation")}
               options={["Hostel", "PG", "Shared Flat", "Individual Flat"]}
             />
           </div>
           <p className="mt-10 border-t border-border pt-6 font-serif text-lg text-muted-foreground">
-            Everything here saves automatically to this device and pre-fills the Budget Planner.
+            Preferences save instantly. Personal information saves when you press Save details.
           </p>
         </Card>
+
       </div>
     </PageShell>
   );

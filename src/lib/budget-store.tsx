@@ -135,6 +135,7 @@ type Store = {
   removeGoal: (id: string) => void;
   profile: Profile;
   setProfile: (p: Profile) => void;
+  saveProfile: (p: Profile) => Promise<void>;
   totalIncome: number;
   totalExpenses: number;
   remaining: number;
@@ -246,7 +247,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         .order("occurred_on", { ascending: false }),
       supabase.from("monthly_budgets").select("*"),
       supabase.from("savings_goals").select("*").order("created_at"),
-      supabase.from("profiles").select("name,email").eq("id", user.id).maybeSingle(),
+      supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     ]);
 
     catIds.current = new Map((cats.data ?? []).map((c) => [c.name, c.id]));
@@ -320,12 +321,20 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     }
     setHistory(hist);
 
-    setProfileState((p) => ({
-      ...persisted("spendly.profile", { ...defaultProfile, name: "", email: "" }),
-      ...p,
-      name: prof.data?.name || p.name,
-      email: prof.data?.email || user.email || p.email,
-    }));
+    const localProfile = persisted("spendly.profile", defaultProfile);
+    const row = prof.data as Partial<Profile> | null;
+    setProfileState({
+      ...defaultProfile,
+      ...localProfile,
+      name: row?.name || localProfile.name,
+      email: row?.email || user.email || localProfile.email,
+      college: row?.college ?? localProfile.college,
+      course: row?.course ?? localProfile.course,
+      year: row?.year || localProfile.year,
+      phone: row?.phone ?? localProfile.phone,
+      lifestyle: row?.lifestyle || localProfile.lifestyle,
+      accommodation: row?.accommodation || localProfile.accommodation,
+    });
 
     setLoading(false);
     setHydrated(true);
@@ -496,12 +505,33 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       if (user) void supabase.from("savings_goals").delete().eq("id", id);
     };
 
-    const setProfile = (p: Profile) => {
+    const setProfile = (p: Profile) => setProfileState(p);
+
+    const saveProfile = async (p: Profile) => {
       setProfileState(p);
-      if (user) {
-        void supabase.from("profiles").update({ name: p.name, email: p.email }).eq("id", user.id);
+      if (typeof window !== "undefined") {
+        localStorage.setItem("spendly.profile", JSON.stringify(p));
       }
+      if (!user) return;
+      const { error } = await supabase
+        .from("profiles")
+        .upsert(
+          {
+            id: user.id,
+            name: p.name,
+            email: p.email,
+            college: p.college,
+            course: p.course,
+            year: p.year,
+            phone: p.phone,
+            lifestyle: p.lifestyle,
+            accommodation: p.accommodation,
+          },
+          { onConflict: "id" },
+        );
+      if (error) throw error;
     };
+
 
     return {
       income,
@@ -516,6 +546,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       removeGoal,
       profile,
       setProfile,
+      saveProfile,
       totalIncome,
       totalExpenses,
       remaining,

@@ -109,25 +109,43 @@ export type Database = {
       }
       profiles: {
         Row: {
+          accommodation: string
+          college: string
+          course: string
           created_at: string
           email: string
           id: string
+          lifestyle: string
           name: string
+          phone: string
           updated_at: string
+          year: string
         }
         Insert: {
+          accommodation?: string
+          college?: string
+          course?: string
           created_at?: string
           email?: string
           id: string
+          lifestyle?: string
           name?: string
+          phone?: string
           updated_at?: string
+          year?: string
         }
         Update: {
+          accommodation?: string
+          college?: string
+          course?: string
           created_at?: string
           email?: string
           id?: string
+          lifestyle?: string
           name?: string
+          phone?: string
           updated_at?: string
+          year?: string
         }
         Relationships: []
       }
