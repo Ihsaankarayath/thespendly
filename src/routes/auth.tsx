@@ -162,6 +162,26 @@ function AuthPage() {
               {busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
             </ActionButton>
             {msg && <p className="font-mono text-xs text-muted-foreground">{msg}</p>}
+            {pendingEmail && (
+              <div className="border border-primary/40 bg-primary/5 p-5">
+                <p className="label-mono text-primary">Verify your email</p>
+                <p className="mt-2 font-mono text-xs leading-relaxed text-muted-foreground">
+                  We sent a confirmation link to {pendingEmail}. Click it to activate your account,
+                  then sign in. Check spam if it hasn't arrived.
+                </p>
+                <button
+                  type="button"
+                  onClick={resend}
+                  disabled={cooldown > 0}
+                  className="label-mono mt-4 border border-border px-5 py-3 text-foreground transition-opacity hover:opacity-80 disabled:opacity-50"
+                >
+                  {cooldown > 0 ? `Resend in ${cooldown}s` : "Resend verification email"}
+                </button>
+                {resendMsg && (
+                  <p className="mt-3 font-mono text-xs text-muted-foreground">{resendMsg}</p>
+                )}
+              </div>
+            )}
           </div>
         </Card>
       </main>
