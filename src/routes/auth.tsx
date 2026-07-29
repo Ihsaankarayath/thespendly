@@ -77,8 +77,8 @@ function AuthPage() {
             ))}
           </div>
 
-          <div className="mt-8 space-y-6">
           <div className="mt-8">
+
             <button
               type="button"
               onClick={async () => {
