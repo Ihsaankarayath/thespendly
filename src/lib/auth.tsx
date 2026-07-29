@@ -42,7 +42,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     session,
     loading,
     signUp: async (email, password, name) => {
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
@@ -50,10 +50,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           data: { name },
         },
       });
-      return { error: error?.message ?? null };
+      return {
+        error: error?.message ?? null,
+        needsVerification: !error && !data.session,
+      };
     },
     signIn: async (email, password) => {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const needsVerification = /confirm/i.test(error?.message ?? "");
+      return { error: error?.message ?? null, needsVerification };
+    },
+    resendVerification: async (email) => {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email,
+        options: { emailRedirectTo: `${window.location.origin}/planner` },
+      });
       return { error: error?.message ?? null };
     },
     signOut: async () => {
