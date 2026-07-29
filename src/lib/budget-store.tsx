@@ -135,6 +135,7 @@ type Store = {
   removeGoal: (id: string) => void;
   profile: Profile;
   setProfile: (p: Profile) => void;
+  saveProfile: (p: Profile) => Promise<void>;
   totalIncome: number;
   totalExpenses: number;
   remaining: number;
