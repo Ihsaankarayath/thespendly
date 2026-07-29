@@ -27,7 +27,7 @@ export const Route = createFileRoute("/auth")({
 });
 
 function AuthPage() {
-  const { signIn, signUp, user } = useAuth();
+  const { signIn, signUp, resendVerification, user } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [name, setName] = useState("");
@@ -35,19 +35,49 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [pendingEmail, setPendingEmail] = useState<string | null>(null);
+  const [resendMsg, setResendMsg] = useState<string | null>(null);
+  const [cooldown, setCooldown] = useState(0);
 
   useEffect(() => {
     if (user) void navigate({ to: "/planner" });
   }, [user, navigate]);
 
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const t = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(t);
+  }, [cooldown]);
+
   const submit = async () => {
     setMsg(null);
+    setResendMsg(null);
     setBusy(true);
     const res =
       mode === "signin" ? await signIn(email, password) : await signUp(email, password, name);
     setBusy(false);
+    if (res.needsVerification) {
+      setPendingEmail(email);
+      setMsg(
+        mode === "signup"
+          ? "Account created. Confirm your email address to activate your account."
+          : "Your email isn't verified yet. Resend the confirmation link below.",
+      );
+      return;
+    }
     if (res.error) setMsg(res.error);
-    else if (mode === "signup") setMsg("Account created. Check your email if confirmation is required.");
+  };
+
+  const resend = async () => {
+    if (!pendingEmail || cooldown > 0) return;
+    setResendMsg(null);
+    const { error } = await resendVerification(pendingEmail);
+    if (error) {
+      setResendMsg(error);
+      return;
+    }
+    setCooldown(60);
+    setResendMsg(`Verification email sent to ${pendingEmail}.`);
   };
 
   return (
