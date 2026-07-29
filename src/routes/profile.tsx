@@ -132,20 +132,21 @@ function ProfilePage() {
             <Select
               label="Lifestyle"
               value={profile.lifestyle}
-              onChange={set("lifestyle")}
+              onChange={setPref("lifestyle")}
               options={["Budget Student", "Moderate", "Premium"]}
             />
             <Select
               label="Accommodation"
               value={profile.accommodation}
-              onChange={set("accommodation")}
+              onChange={setPref("accommodation")}
               options={["Hostel", "PG", "Shared Flat", "Individual Flat"]}
             />
           </div>
           <p className="mt-10 border-t border-border pt-6 font-serif text-lg text-muted-foreground">
-            Everything here saves automatically to this device and pre-fills the Budget Planner.
+            Preferences save instantly. Personal information saves when you press Save details.
           </p>
         </Card>
+
       </div>
     </PageShell>
   );
