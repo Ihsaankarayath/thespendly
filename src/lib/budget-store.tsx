@@ -546,6 +546,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       removeGoal,
       profile,
       setProfile,
+      saveProfile,
       totalIncome,
       totalExpenses,
       remaining,
