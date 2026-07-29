@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { SiteHeader, SiteFooter } from "../components/site-chrome";
 import { Card, Field, ActionButton } from "../components/ui-kit";
 import { useAuth } from "../lib/auth";
+import { lovable } from "@/integrations/lovable";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
