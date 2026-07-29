@@ -321,12 +321,20 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     }
     setHistory(hist);
 
-    setProfileState((p) => ({
-      ...persisted("spendly.profile", { ...defaultProfile, name: "", email: "" }),
-      ...p,
-      name: prof.data?.name || p.name,
-      email: prof.data?.email || user.email || p.email,
-    }));
+    const localProfile = persisted("spendly.profile", defaultProfile);
+    const row = prof.data as Partial<Profile> | null;
+    setProfileState({
+      ...defaultProfile,
+      ...localProfile,
+      name: row?.name || localProfile.name,
+      email: row?.email || user.email || localProfile.email,
+      college: row?.college ?? localProfile.college,
+      course: row?.course ?? localProfile.course,
+      year: row?.year || localProfile.year,
+      phone: row?.phone ?? localProfile.phone,
+      lifestyle: row?.lifestyle || localProfile.lifestyle,
+      accommodation: row?.accommodation || localProfile.accommodation,
+    });
 
     setLoading(false);
     setHydrated(true);
