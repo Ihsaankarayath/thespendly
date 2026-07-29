@@ -138,6 +138,7 @@ function RootComponent() {
         <BudgetProvider>
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
+          <Toaster />
         </BudgetProvider>
       </AuthProvider>
     </QueryClientProvider>
