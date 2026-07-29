@@ -247,7 +247,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         .order("occurred_on", { ascending: false }),
       supabase.from("monthly_budgets").select("*"),
       supabase.from("savings_goals").select("*").order("created_at"),
-      supabase.from("profiles").select("name,email").eq("id", user.id).maybeSingle(),
+      supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
     ]);
 
     catIds.current = new Map((cats.data ?? []).map((c) => [c.name, c.id]));
