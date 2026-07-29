@@ -80,19 +80,36 @@ function ProfilePage() {
         <Card>
           <p className="label-mono text-muted-foreground">Personal information</p>
           <div className="mt-8 space-y-6">
-            <Field label="Name" type="text" value={profile.name} onChange={set("name")} />
-            <Field label="College" type="text" value={profile.college} onChange={set("college")} />
-            <Field label="Course" type="text" value={profile.course} onChange={set("course")} />
+            <Field label="Name" type="text" value={draft.name} onChange={set("name")} />
+            <Field label="College" type="text" value={draft.college} onChange={set("college")} />
+            <Field label="Course" type="text" value={draft.course} onChange={set("course")} />
             <Select
               label="Year of study"
-              value={profile.year}
+              value={draft.year}
               onChange={set("year")}
               options={["1st Year", "2nd Year", "3rd Year", "4th Year", "Postgraduate"]}
             />
-            <Field label="Email" type="email" value={profile.email} onChange={set("email")} />
-            <Field label="Phone" type="tel" value={profile.phone} onChange={set("phone")} />
+            <Field label="Email" type="email" value={draft.email} onChange={set("email")} />
+            <Field label="Phone" type="tel" value={draft.phone} onChange={set("phone")} />
+          </div>
+          <div className="mt-8 flex items-center gap-4 border-t border-border pt-6">
+            <ActionButton onClick={() => void onSave()}>
+              {saving ? "Saving…" : "Save details"}
+            </ActionButton>
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+              {saving
+                ? "Syncing"
+                : dirty
+                  ? "Unsaved changes"
+                  : saved
+                    ? "Saved"
+                    : cloud
+                      ? "Synced to your account"
+                      : "Saved on this device"}
+            </span>
           </div>
         </Card>
+
 
         <Card>
           <p className="label-mono text-muted-foreground">Financial profile</p>
