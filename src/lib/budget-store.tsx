@@ -505,12 +505,33 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       if (user) void supabase.from("savings_goals").delete().eq("id", id);
     };
 
-    const setProfile = (p: Profile) => {
+    const setProfile = (p: Profile) => setProfileState(p);
+
+    const saveProfile = async (p: Profile) => {
       setProfileState(p);
-      if (user) {
-        void supabase.from("profiles").update({ name: p.name, email: p.email }).eq("id", user.id);
+      if (typeof window !== "undefined") {
+        localStorage.setItem("spendly.profile", JSON.stringify(p));
       }
+      if (!user) return;
+      const { error } = await supabase
+        .from("profiles")
+        .upsert(
+          {
+            id: user.id,
+            name: p.name,
+            email: p.email,
+            college: p.college,
+            course: p.course,
+            year: p.year,
+            phone: p.phone,
+            lifestyle: p.lifestyle,
+            accommodation: p.accommodation,
+          },
+          { onConflict: "id" },
+        );
+      if (error) throw error;
     };
+
 
     return {
       income,
