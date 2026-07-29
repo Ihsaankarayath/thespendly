@@ -26,11 +26,42 @@ export const Route = createFileRoute("/profile")({
 });
 
 function ProfilePage() {
-  const { profile, setProfile, income, setIncome, goals } = useBudget();
-  const set = (k: keyof typeof profile) => (v: string) => setProfile({ ...profile, [k]: v });
+  const { profile, setProfile, saveProfile, income, setIncome, goals, cloud } = useBudget();
+  const [draft, setDraft] = useState<Profile>(profile);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    setDraft(profile);
+  }, [profile]);
+
+  const dirty = JSON.stringify(draft) !== JSON.stringify(profile);
+  const set = (k: keyof Profile) => (v: string) => {
+    setSaved(false);
+    setDraft((d) => ({ ...d, [k]: v }));
+  };
+  const setPref = (k: keyof Profile) => (v: string) => {
+    const next = { ...profile, [k]: v };
+    setProfile(next);
+    void saveProfile(next).catch(() => {});
+  };
   const setMoney = (k: keyof typeof income) => (v: string) =>
     setIncome({ ...income, [k]: Number(v) || 0 });
   const totalSaved = goals.reduce((s, g) => s + g.saved, 0);
+
+  const onSave = async () => {
+    setSaving(true);
+    try {
+      await saveProfile(draft);
+      setSaved(true);
+      toast.success(cloud ? "Personal information saved" : "Saved on this device");
+    } catch {
+      toast.error("Couldn't save your details. Please try again.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
 
   return (
     <PageShell
