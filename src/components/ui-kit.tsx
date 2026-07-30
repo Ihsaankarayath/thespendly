@@ -112,24 +112,28 @@ export function ActionButton({
   onClick,
   variant = "solid",
   type = "button",
+  disabled = false,
 }: {
   children: ReactNode;
   onClick?: () => void;
   variant?: "solid" | "ghost";
   type?: "button" | "submit";
+  disabled?: boolean;
 }) {
   const base =
-    "inline-flex items-center gap-2 px-6 py-3 font-mono text-xs uppercase tracking-[0.14em] transition-opacity hover:opacity-80";
+    "inline-flex items-center gap-2 px-6 py-3 font-mono text-xs uppercase tracking-[0.14em] transition-opacity hover:opacity-80 disabled:opacity-50";
   return (
     <button
       type={type}
       onClick={onClick}
+      disabled={disabled}
       className={
         variant === "solid"
           ? `${base} bg-primary text-primary-foreground`
           : `${base} border border-border text-muted-foreground`
       }
     >
+
       {children}
     </button>
   );
