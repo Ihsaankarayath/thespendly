@@ -132,6 +132,7 @@ type Store = {
   goals: Goal[];
   addGoal: (g: Omit<Goal, "id">) => void;
   contribute: (id: string, amount: number) => void;
+  updateGoal: (id: string, patch: Partial<Omit<Goal, "id">>) => void;
   removeGoal: (id: string) => void;
   profile: Profile;
   setProfile: (p: Profile) => void;
