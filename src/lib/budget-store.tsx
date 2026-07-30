@@ -494,34 +494,100 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     };
 
     const addGoal = (g: Omit<Goal, "id">) => {
+      const normalized: Omit<Goal, "id"> = {
+        ...g,
+        deadline: formatDeadline(parseDeadline(g.deadline)),
+      };
       if (!user) {
-        setGoals((p) => [...p, { ...g, id: crypto.randomUUID() }]);
+        setGoals((p) => [...p, { ...normalized, id: crypto.randomUUID() }]);
         return;
       }
       void (async () => {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from("savings_goals")
           .insert({
             user_id: user.id,
-            name: g.name,
-            target_amount: g.target,
-            saved_amount: g.saved,
+            name: normalized.name,
+            target_amount: normalized.target,
+            saved_amount: normalized.saved,
             deadline: parseDeadline(g.deadline),
           })
           .select("id")
           .single();
-        setGoals((p) => [...p, { ...g, id: data?.id ?? crypto.randomUUID() }]);
+        if (error) console.error("[goals] insert failed", error);
+        setGoals((p) => [...p, { ...normalized, id: data?.id ?? crypto.randomUUID() }]);
+      })();
+    };
+
+    // Writes a goal change to the database for the signed-in user, tied to the
+    // goal id. Goals created while signed out have no row yet, so insert one.
+    const persistGoal = async (goal: Goal) => {
+      if (!user) return goal.id;
+      const payload = {
+        user_id: user.id,
+        name: goal.name,
+        target_amount: goal.target,
+        saved_amount: goal.saved,
+        deadline: parseDeadline(goal.deadline),
+      };
+
+      if (isUuid(goal.id)) {
+        const { data, error } = await supabase
+          .from("savings_goals")
+          .update(payload)
+          .eq("id", goal.id)
+          .eq("user_id", user.id)
+          .select("id")
+          .maybeSingle();
+        if (error) {
+          console.error("[goals] update failed", error);
+          return goal.id;
+        }
+        if (data?.id) return data.id;
+      }
+
+      const { data, error } = await supabase
+        .from("savings_goals")
+        .insert(payload)
+        .select("id")
+        .single();
+      if (error) {
+        console.error("[goals] insert failed", error);
+        return goal.id;
+      }
+      return data.id;
+    };
+
+    const applyGoalUpdate = (id: string, patch: Partial<Omit<Goal, "id">>) => {
+      const current = goals.find((g) => g.id === id);
+      if (!current) return;
+      const updated: Goal = {
+        ...current,
+        ...patch,
+        deadline:
+          patch.deadline !== undefined
+            ? formatDeadline(parseDeadline(patch.deadline))
+            : current.deadline,
+      };
+      setGoals((p) => p.map((g) => (g.id === id ? updated : g)));
+      if (!user) return;
+      void (async () => {
+        const newId = await persistGoal(updated);
+        if (newId !== id) {
+          setGoals((p) => p.map((g) => (g.id === id ? { ...updated, id: newId } : g)));
+        }
       })();
     };
 
     const contribute = (id: string, amount: number) => {
-      const next = goals.map((g) => (g.id === id ? { ...g, saved: g.saved + amount } : g));
-      setGoals(next);
-      const updated = next.find((g) => g.id === id);
-      if (user && updated) {
-        void supabase.from("savings_goals").update({ saved_amount: updated.saved }).eq("id", id);
-      }
+      const current = goals.find((g) => g.id === id);
+      if (!current) return;
+      applyGoalUpdate(id, { saved: current.saved + amount });
     };
+
+    const updateGoal = (id: string, patch: Partial<Omit<Goal, "id">>) =>
+      applyGoalUpdate(id, patch);
+
 
     const removeGoal = (id: string) => {
       setGoals((p) => p.filter((g) => g.id !== id));
