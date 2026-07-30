@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { PageShell, Card, ActionButton } from "../components/ui-kit";
-import { inr, useBudget } from "../lib/budget-store";
+import { useBudget } from "../lib/budget-store";
 import { askAssistant } from "../lib/assistant.functions";
 
 
