@@ -132,6 +132,7 @@ type Store = {
   goals: Goal[];
   addGoal: (g: Omit<Goal, "id">) => void;
   contribute: (id: string, amount: number) => void;
+  updateGoal: (id: string, patch: Partial<Omit<Goal, "id">>) => void;
   removeGoal: (id: string) => void;
   profile: Profile;
   setProfile: (p: Profile) => void;
@@ -174,8 +175,12 @@ const MONTHS = [
   "December",
 ];
 
-const iso = (d: Date) => d.toISOString().slice(0, 10);
+const iso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const monthStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
+
+const isUuid = (v: string) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 
 function formatDeadline(date: string | null) {
   if (!date) return "No deadline";
@@ -185,11 +190,30 @@ function formatDeadline(date: string | null) {
 }
 
 function parseDeadline(text: string): string | null {
-  if (!text) return null;
-  const direct = new Date(text);
+  const value = (text ?? "").trim();
+  if (!value || /^no deadline$/i.test(value)) return null;
+  // "2026-12" (month input) or "2026-12-05"
+  const ymd = value.match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/);
+  if (ymd) {
+    const y = Number(ymd[1]);
+    const m = Number(ymd[2]);
+    const day = ymd[3] ? Number(ymd[3]) : new Date(y, m, 0).getDate();
+    return iso(new Date(y, m - 1, day));
+  }
+  // "December 2026"
+  const named = value.match(/^([A-Za-z]+)\s+(\d{4})$/);
+  if (named) {
+    const idx = MONTHS.findIndex((m) => m.toLowerCase() === named[1].toLowerCase());
+    if (idx >= 0) {
+      const y = Number(named[2]);
+      return iso(new Date(y, idx, new Date(y, idx + 1, 0).getDate()));
+    }
+  }
+  const direct = new Date(value);
   if (!Number.isNaN(direct.getTime())) return iso(direct);
   return null;
 }
+
 
 export function BudgetProvider({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth();
@@ -471,34 +495,100 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     };
 
     const addGoal = (g: Omit<Goal, "id">) => {
+      const normalized: Omit<Goal, "id"> = {
+        ...g,
+        deadline: formatDeadline(parseDeadline(g.deadline)),
+      };
       if (!user) {
-        setGoals((p) => [...p, { ...g, id: crypto.randomUUID() }]);
+        setGoals((p) => [...p, { ...normalized, id: crypto.randomUUID() }]);
         return;
       }
       void (async () => {
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from("savings_goals")
           .insert({
             user_id: user.id,
-            name: g.name,
-            target_amount: g.target,
-            saved_amount: g.saved,
+            name: normalized.name,
+            target_amount: normalized.target,
+            saved_amount: normalized.saved,
             deadline: parseDeadline(g.deadline),
           })
           .select("id")
           .single();
-        setGoals((p) => [...p, { ...g, id: data?.id ?? crypto.randomUUID() }]);
+        if (error) console.error("[goals] insert failed", error);
+        setGoals((p) => [...p, { ...normalized, id: data?.id ?? crypto.randomUUID() }]);
+      })();
+    };
+
+    // Writes a goal change to the database for the signed-in user, tied to the
+    // goal id. Goals created while signed out have no row yet, so insert one.
+    const persistGoal = async (goal: Goal) => {
+      if (!user) return goal.id;
+      const payload = {
+        user_id: user.id,
+        name: goal.name,
+        target_amount: goal.target,
+        saved_amount: goal.saved,
+        deadline: parseDeadline(goal.deadline),
+      };
+
+      if (isUuid(goal.id)) {
+        const { data, error } = await supabase
+          .from("savings_goals")
+          .update(payload)
+          .eq("id", goal.id)
+          .eq("user_id", user.id)
+          .select("id")
+          .maybeSingle();
+        if (error) {
+          console.error("[goals] update failed", error);
+          return goal.id;
+        }
+        if (data?.id) return data.id;
+      }
+
+      const { data, error } = await supabase
+        .from("savings_goals")
+        .insert(payload)
+        .select("id")
+        .single();
+      if (error) {
+        console.error("[goals] insert failed", error);
+        return goal.id;
+      }
+      return data.id;
+    };
+
+    const applyGoalUpdate = (id: string, patch: Partial<Omit<Goal, "id">>) => {
+      const current = goals.find((g) => g.id === id);
+      if (!current) return;
+      const updated: Goal = {
+        ...current,
+        ...patch,
+        deadline:
+          patch.deadline !== undefined
+            ? formatDeadline(parseDeadline(patch.deadline))
+            : current.deadline,
+      };
+      setGoals((p) => p.map((g) => (g.id === id ? updated : g)));
+      if (!user) return;
+      void (async () => {
+        const newId = await persistGoal(updated);
+        if (newId !== id) {
+          setGoals((p) => p.map((g) => (g.id === id ? { ...updated, id: newId } : g)));
+        }
       })();
     };
 
     const contribute = (id: string, amount: number) => {
-      const next = goals.map((g) => (g.id === id ? { ...g, saved: g.saved + amount } : g));
-      setGoals(next);
-      const updated = next.find((g) => g.id === id);
-      if (user && updated) {
-        void supabase.from("savings_goals").update({ saved_amount: updated.saved }).eq("id", id);
-      }
+      const current = goals.find((g) => g.id === id);
+      if (!current) return;
+      applyGoalUpdate(id, { saved: current.saved + amount });
     };
+
+    const updateGoal = (id: string, patch: Partial<Omit<Goal, "id">>) =>
+      applyGoalUpdate(id, patch);
+
 
     const removeGoal = (id: string) => {
       setGoals((p) => p.filter((g) => g.id !== id));
@@ -543,6 +633,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       goals,
       addGoal,
       contribute,
+      updateGoal,
       removeGoal,
       profile,
       setProfile,

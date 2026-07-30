@@ -25,10 +25,12 @@ export const Route = createFileRoute("/goals")({
 });
 
 function Goals() {
-  const { goals, addGoal, contribute, removeGoal } = useBudget();
+  const { goals, addGoal, contribute, removeGoal, updateGoal } = useBudget();
   const [name, setName] = useState("");
   const [target, setTarget] = useState("");
   const [deadline, setDeadline] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDeadline, setEditDeadline] = useState("");
 
   const create = () => {
     if (!name || !Number(target)) return;
@@ -37,6 +39,7 @@ function Goals() {
     setTarget("");
     setDeadline("");
   };
+
 
   return (
     <PageShell
@@ -81,6 +84,41 @@ function Goals() {
                     <p className="label-mono mt-2 text-muted-foreground">
                       Target {inr(g.target)} · {g.deadline}
                     </p>
+                    {editingId === g.id ? (
+                      <div className="mt-3 flex flex-wrap items-center gap-2">
+                        <input
+                          type="month"
+                          value={editDeadline}
+                          onChange={(e) => setEditDeadline(e.target.value)}
+                          className="label-mono border border-border bg-transparent px-3 py-2 text-foreground"
+                        />
+                        <button
+                          onClick={() => {
+                            updateGoal(g.id, { deadline: editDeadline || "No deadline" });
+                            setEditingId(null);
+                          }}
+                          className="label-mono border border-primary px-3 py-2 text-primary"
+                        >
+                          Save date
+                        </button>
+                        <button
+                          onClick={() => setEditingId(null)}
+                          className="label-mono px-2 py-2 text-muted-foreground hover:text-foreground"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          setEditingId(g.id);
+                          setEditDeadline("");
+                        }}
+                        className="label-mono mt-3 text-muted-foreground underline underline-offset-4 hover:text-primary"
+                      >
+                        {g.deadline === "No deadline" ? "Set deadline" : "Edit deadline"}
+                      </button>
+                    )}
                   </div>
                   <button
                     onClick={() => removeGoal(g.id)}
@@ -89,6 +127,7 @@ function Goals() {
                     Remove
                   </button>
                 </div>
+
 
                 <p className="mt-6 font-display text-4xl font-bold text-primary">{inr(g.saved)}</p>
                 <div className="mt-4 h-2 w-full bg-secondary">
