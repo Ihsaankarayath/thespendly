@@ -124,12 +124,15 @@ function Assistant() {
                 </p>
               </div>
             ))}
+            {busy && (
+              <p className="label-mono animate-pulse text-muted-foreground">spendly is thinking…</p>
+            )}
           </div>
 
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              send(input);
+              void send(input);
             }}
             className="mt-8 grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-t border-border pt-6"
           >
@@ -137,9 +140,12 @@ function Assistant() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about your budget…"
-              className="min-w-0 border border-border bg-secondary px-4 py-3 font-display outline-none focus:border-primary"
+              disabled={busy}
+              className="min-w-0 border border-border bg-secondary px-4 py-3 font-display outline-none focus:border-primary disabled:opacity-60"
             />
-            <ActionButton type="submit">Ask</ActionButton>
+            <ActionButton type="submit" disabled={busy}>
+              {busy ? "…" : "Ask"}
+            </ActionButton>
           </form>
         </Card>
 
@@ -149,12 +155,14 @@ function Assistant() {
             {PROMPTS.map((p) => (
               <button
                 key={p}
-                onClick={() => send(p)}
-                className="w-full border border-border px-5 py-4 text-left font-serif text-lg transition-colors hover:border-primary"
+                onClick={() => void send(p)}
+                disabled={busy}
+                className="w-full border border-border px-5 py-4 text-left font-serif text-lg transition-colors hover:border-primary disabled:opacity-50"
               >
                 {p}
               </button>
             ))}
+
           </div>
         </div>
       </div>
