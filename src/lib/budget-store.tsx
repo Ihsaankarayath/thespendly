@@ -633,6 +633,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       goals,
       addGoal,
       contribute,
+      updateGoal,
       removeGoal,
       profile,
       setProfile,
