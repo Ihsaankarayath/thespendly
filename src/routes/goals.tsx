@@ -25,10 +25,12 @@ export const Route = createFileRoute("/goals")({
 });
 
 function Goals() {
-  const { goals, addGoal, contribute, removeGoal } = useBudget();
+  const { goals, addGoal, contribute, removeGoal, updateGoal } = useBudget();
   const [name, setName] = useState("");
   const [target, setTarget] = useState("");
   const [deadline, setDeadline] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editDeadline, setEditDeadline] = useState("");
 
   const create = () => {
     if (!name || !Number(target)) return;
@@ -37,6 +39,7 @@ function Goals() {
     setTarget("");
     setDeadline("");
   };
+
 
   return (
     <PageShell
