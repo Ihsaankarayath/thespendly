@@ -174,8 +174,12 @@ const MONTHS = [
   "December",
 ];
 
-const iso = (d: Date) => d.toISOString().slice(0, 10);
+const iso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const monthStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
+
+const isUuid = (v: string) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 
 function formatDeadline(date: string | null) {
   if (!date) return "No deadline";
@@ -185,11 +189,30 @@ function formatDeadline(date: string | null) {
 }
 
 function parseDeadline(text: string): string | null {
-  if (!text) return null;
-  const direct = new Date(text);
+  const value = (text ?? "").trim();
+  if (!value || /^no deadline$/i.test(value)) return null;
+  // "2026-12" (month input) or "2026-12-05"
+  const ymd = value.match(/^(\d{4})-(\d{2})(?:-(\d{2}))?$/);
+  if (ymd) {
+    const y = Number(ymd[1]);
+    const m = Number(ymd[2]);
+    const day = ymd[3] ? Number(ymd[3]) : new Date(y, m, 0).getDate();
+    return iso(new Date(y, m - 1, day));
+  }
+  // "December 2026"
+  const named = value.match(/^([A-Za-z]+)\s+(\d{4})$/);
+  if (named) {
+    const idx = MONTHS.findIndex((m) => m.toLowerCase() === named[1].toLowerCase());
+    if (idx >= 0) {
+      const y = Number(named[2]);
+      return iso(new Date(y, idx, new Date(y, idx + 1, 0).getDate()));
+    }
+  }
+  const direct = new Date(value);
   if (!Number.isNaN(direct.getTime())) return iso(direct);
   return null;
 }
+
 
 export function BudgetProvider({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth();
