@@ -693,7 +693,10 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       byCategory,
       history,
       status,
-      cloud,
+      peerAverages,
+      shareStats,
+      setShareStats,
+
       loading: authLoading || loading,
       reset: () => {
         if (user) {
