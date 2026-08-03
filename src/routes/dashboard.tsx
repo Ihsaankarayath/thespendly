@@ -26,8 +26,10 @@ export const Route = createFileRoute("/dashboard")({
 const WEEKS = ["Week 1", "Week 2", "Week 3", "Week 4"];
 
 function Dashboard() {
-  const { totalIncome, totalExpenses, remaining, income, byCategory, status, expenses } =
+  const { totalIncome, totalExpenses, remaining, income, byCategory, status, expenses, peerAverages } =
     useBudget();
+  const peerBy = new Map(peerAverages.map((p) => [p.category, p]));
+
 
   const max = Math.max(1, ...byCategory.map((c) => c.amount));
   const weekly = WEEKS.map((w, i) => ({
