@@ -33,7 +33,7 @@ const PROMPTS = [
   "I'm overspending on food.",
   "I only have ₹3,000 left for the month.",
   "I want to save ₹50,000 in one year.",
-  "Create a monthly budget for ₹20,000 in Koramangala.",
+  "How do I compare to other students on food?",
 ];
 
 type Msg = { role: "you" | "spendly"; text: string };
