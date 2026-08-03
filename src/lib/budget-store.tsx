@@ -369,10 +369,26 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       lifestyle: row?.lifestyle || localProfile.lifestyle,
       accommodation: row?.accommodation || localProfile.accommodation,
     });
+    setShareStatsState(
+      Boolean((prof.data as { share_anonymous_stats?: boolean } | null)?.share_anonymous_stats),
+    );
+
+    const peers = await supabase.rpc("get_peer_category_averages", {
+      _year: now.getFullYear(),
+      _month: now.getMonth() + 1,
+    });
+    setPeerAverages(
+      (peers.data ?? []).map((r) => ({
+        category: r.category,
+        average: Number(r.avg_amount),
+        students: Number(r.student_count),
+      })),
+    );
 
     setLoading(false);
     setHydrated(true);
   }, [user]);
+
 
   useEffect(() => {
     if (cloud) void load();
