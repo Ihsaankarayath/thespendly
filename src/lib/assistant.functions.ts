@@ -9,7 +9,9 @@ export type BudgetSnapshot = {
   expenses: { name: string; category: string; amount: number; date: string }[];
   goals: { name: string; target: number; saved: number; deadline: string }[];
   history: { month: string; budget: number; expenses: number }[];
+  peerAverages?: { category: string; average: number; students: number }[];
 };
+
 
 export type AssistantInput = {
   question: string;
