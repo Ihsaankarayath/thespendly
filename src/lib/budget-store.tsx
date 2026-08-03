@@ -122,7 +122,10 @@ const defaultProfile: Profile = {
   accommodation: "PG",
 };
 
+export type PeerAverage = { category: string; average: number; students: number };
+
 type Store = {
+
   income: Income;
   setIncome: (i: Income) => void;
   expenses: Expense[];
