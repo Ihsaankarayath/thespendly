@@ -27,13 +27,32 @@ export const Route = createFileRoute("/settings")({
 const REMINDERS = ["Monthly budget reminder", "Savings reminder", "Overspending alert"];
 
 function Settings() {
-  const { expenses, goals, income, reset } = useBudget();
+  const { expenses, goals, income, reset, shareStats, setShareStats, cloud } = useBudget();
   const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [savingShare, setSavingShare] = useState(false);
   const [toggles, setToggles] = useState<Record<string, boolean>>({
     "Monthly budget reminder": true,
     "Savings reminder": true,
     "Overspending alert": false,
   });
+
+  const toggleShare = async () => {
+    if (savingShare) return;
+    setSavingShare(true);
+    try {
+      await setShareStats(!shareStats);
+      toast.success(
+        !shareStats
+          ? "Your spending now counts towards the anonymous averages."
+          : "You're out of the anonymous comparison.",
+      );
+    } catch {
+      toast.error("Couldn't update that setting.");
+    } finally {
+      setSavingShare(false);
+    }
+  };
+
 
   useEffect(() => {
     document.documentElement.classList.toggle("light-mode", theme === "light");
