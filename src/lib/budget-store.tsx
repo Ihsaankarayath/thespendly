@@ -648,8 +648,31 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       if (error) throw error;
     };
 
+    const setShareStats = async (v: boolean) => {
+      setShareStatsState(v);
+      if (!user) return;
+      const { error } = await supabase
+        .from("profiles")
+        .upsert({ id: user.id, share_anonymous_stats: v }, { onConflict: "id" });
+      if (error) {
+        setShareStatsState(!v);
+        throw error;
+      }
+      const peers = await supabase.rpc("get_peer_category_averages", {
+        _year: new Date().getFullYear(),
+        _month: new Date().getMonth() + 1,
+      });
+      setPeerAverages(
+        (peers.data ?? []).map((r) => ({
+          category: r.category,
+          average: Number(r.avg_amount),
+          students: Number(r.student_count),
+        })),
+      );
+    };
 
     return {
+
       income,
       setIncome,
       expenses,
