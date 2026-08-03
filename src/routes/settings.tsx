@@ -132,6 +132,40 @@ function Settings() {
         </Card>
 
         <Card>
+          <p className="label-mono text-muted-foreground">Privacy</p>
+          <div className="mt-8 flex items-start justify-between gap-6 border-y border-border py-5">
+            <div>
+              <p className="font-display text-lg">Anonymous spending comparison</p>
+              <p className="mt-2 font-mono text-xs leading-relaxed text-muted-foreground">
+                Opt in to add your monthly category totals to the student averages shown on the
+                dashboard. Only averages are ever shared — never your transactions, name or email.
+              </p>
+            </div>
+            <button
+              onClick={() => void toggleShare()}
+              aria-pressed={shareStats}
+              disabled={!cloud || savingShare}
+              className={`h-7 w-14 shrink-0 border transition-colors disabled:opacity-40 ${
+                shareStats ? "border-primary bg-primary" : "border-border bg-secondary"
+              }`}
+            >
+              <span
+                className={`block h-5 w-5 bg-background transition-transform ${
+                  shareStats ? "translate-x-8" : "translate-x-1"
+                }`}
+              />
+            </button>
+          </div>
+          {!cloud && (
+            <p className="mt-6 font-mono text-xs text-muted-foreground">
+              Sign in to join the anonymous comparison.
+            </p>
+          )}
+        </Card>
+
+
+
+        <Card>
           <p className="label-mono text-muted-foreground">Data management</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <ActionButton onClick={() => download("csv")}>Export CSV</ActionButton>
