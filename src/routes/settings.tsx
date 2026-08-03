@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
+
 import { PageShell, Card, ActionButton } from "../components/ui-kit";
 import { useBudget } from "../lib/budget-store";
 
@@ -27,13 +29,32 @@ export const Route = createFileRoute("/settings")({
 const REMINDERS = ["Monthly budget reminder", "Savings reminder", "Overspending alert"];
 
 function Settings() {
-  const { expenses, goals, income, reset } = useBudget();
+  const { expenses, goals, income, reset, shareStats, setShareStats, cloud } = useBudget();
   const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [savingShare, setSavingShare] = useState(false);
   const [toggles, setToggles] = useState<Record<string, boolean>>({
     "Monthly budget reminder": true,
     "Savings reminder": true,
     "Overspending alert": false,
   });
+
+  const toggleShare = async () => {
+    if (savingShare) return;
+    setSavingShare(true);
+    try {
+      await setShareStats(!shareStats);
+      toast.success(
+        !shareStats
+          ? "Your spending now counts towards the anonymous averages."
+          : "You're out of the anonymous comparison.",
+      );
+    } catch {
+      toast.error("Couldn't update that setting.");
+    } finally {
+      setSavingShare(false);
+    }
+  };
+
 
   useEffect(() => {
     document.documentElement.classList.toggle("light-mode", theme === "light");
@@ -109,6 +130,40 @@ function Settings() {
             ))}
           </ul>
         </Card>
+
+        <Card>
+          <p className="label-mono text-muted-foreground">Privacy</p>
+          <div className="mt-8 flex items-start justify-between gap-6 border-y border-border py-5">
+            <div>
+              <p className="font-display text-lg">Anonymous spending comparison</p>
+              <p className="mt-2 font-mono text-xs leading-relaxed text-muted-foreground">
+                Opt in to add your monthly category totals to the student averages shown on the
+                dashboard. Only averages are ever shared — never your transactions, name or email.
+              </p>
+            </div>
+            <button
+              onClick={() => void toggleShare()}
+              aria-pressed={shareStats}
+              disabled={!cloud || savingShare}
+              className={`h-7 w-14 shrink-0 border transition-colors disabled:opacity-40 ${
+                shareStats ? "border-primary bg-primary" : "border-border bg-secondary"
+              }`}
+            >
+              <span
+                className={`block h-5 w-5 bg-background transition-transform ${
+                  shareStats ? "translate-x-8" : "translate-x-1"
+                }`}
+              />
+            </button>
+          </div>
+          {!cloud && (
+            <p className="mt-6 font-mono text-xs text-muted-foreground">
+              Sign in to join the anonymous comparison.
+            </p>
+          )}
+        </Card>
+
+
 
         <Card>
           <p className="label-mono text-muted-foreground">Data management</p>

@@ -122,7 +122,10 @@ const defaultProfile: Profile = {
   accommodation: "PG",
 };
 
+export type PeerAverage = { category: string; average: number; students: number };
+
 type Store = {
+
   income: Income;
   setIncome: (i: Income) => void;
   expenses: Expense[];
@@ -143,9 +146,13 @@ type Store = {
   byCategory: { name: string; amount: number }[];
   history: MonthRecord[];
   status: { label: string; tone: "good" | "warn" | "bad" };
+  peerAverages: PeerAverage[];
+  shareStats: boolean;
+  setShareStats: (v: boolean) => Promise<void>;
   cloud: boolean;
   loading: boolean;
   reset: () => void;
+
 };
 
 const Ctx = createContext<Store | null>(null);
@@ -225,6 +232,9 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const [expenses, setExpenses] = useState<Expense[]>(defaultExpenses);
   const [goals, setGoals] = useState<Goal[]>(defaultGoals);
   const [profile, setProfileState] = useState<Profile>(defaultProfile);
+  const [peerAverages, setPeerAverages] = useState<PeerAverage[]>([]);
+  const [shareStats, setShareStatsState] = useState(false);
+
   const [history, setHistory] = useState<MonthRecord[]>(HISTORY);
 
   // name -> id lookups for cloud mode
@@ -359,10 +369,26 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       lifestyle: row?.lifestyle || localProfile.lifestyle,
       accommodation: row?.accommodation || localProfile.accommodation,
     });
+    setShareStatsState(
+      Boolean((prof.data as { share_anonymous_stats?: boolean } | null)?.share_anonymous_stats),
+    );
+
+    const peers = await supabase.rpc("get_peer_category_averages", {
+      _year: now.getFullYear(),
+      _month: now.getMonth() + 1,
+    });
+    setPeerAverages(
+      (peers.data ?? []).map((r) => ({
+        category: r.category,
+        average: Number(r.avg_amount),
+        students: Number(r.student_count),
+      })),
+    );
 
     setLoading(false);
     setHydrated(true);
   }, [user]);
+
 
   useEffect(() => {
     if (cloud) void load();
@@ -622,8 +648,31 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       if (error) throw error;
     };
 
+    const setShareStats = async (v: boolean) => {
+      setShareStatsState(v);
+      if (!user) return;
+      const { error } = await supabase
+        .from("profiles")
+        .upsert({ id: user.id, share_anonymous_stats: v }, { onConflict: "id" });
+      if (error) {
+        setShareStatsState(!v);
+        throw error;
+      }
+      const peers = await supabase.rpc("get_peer_category_averages", {
+        _year: new Date().getFullYear(),
+        _month: new Date().getMonth() + 1,
+      });
+      setPeerAverages(
+        (peers.data ?? []).map((r) => ({
+          category: r.category,
+          average: Number(r.avg_amount),
+          students: Number(r.student_count),
+        })),
+      );
+    };
 
     return {
+
       income,
       setIncome,
       expenses,
@@ -644,7 +693,12 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       byCategory,
       history,
       status,
+      peerAverages,
+      shareStats,
+      setShareStats,
       cloud,
+
+
       loading: authLoading || loading,
       reset: () => {
         if (user) {
@@ -660,7 +714,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         setGoals(defaultGoals);
       },
     };
-  }, [income, expenses, goals, profile, history, user, cloud, authLoading, loading, ensureCategory]);
+  }, [income, expenses, goals, profile, history, peerAverages, shareStats, user, cloud, authLoading, loading, ensureCategory]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

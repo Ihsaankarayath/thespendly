@@ -9,7 +9,9 @@ export type BudgetSnapshot = {
   expenses: { name: string; category: string; amount: number; date: string }[];
   goals: { name: string; target: number; saved: number; deadline: string }[];
   history: { month: string; budget: number; expenses: number }[];
+  peerAverages?: { category: string; average: number; students: number }[];
 };
+
 
 export type AssistantInput = {
   question: string;
@@ -56,7 +58,16 @@ export const askAssistant = createServerFn({ method: "POST" })
           .map((h) => `${h.month}: budget ₹${Math.round(h.budget)}, spent ₹${Math.round(h.expenses)}`)
           .join("; ") || "none"
       }`,
+      `Anonymous peer averages this month (average spend per category across opted-in students, aggregate only): ${
+        (s.peerAverages ?? [])
+          .map(
+            (p) =>
+              `${p.category} ₹${Math.round(p.average)} (${p.students} students)`,
+          )
+          .join(", ") || "not available"
+      }`,
     ].join("\n");
+
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

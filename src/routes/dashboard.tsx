@@ -26,8 +26,10 @@ export const Route = createFileRoute("/dashboard")({
 const WEEKS = ["Week 1", "Week 2", "Week 3", "Week 4"];
 
 function Dashboard() {
-  const { totalIncome, totalExpenses, remaining, income, byCategory, status, expenses } =
+  const { totalIncome, totalExpenses, remaining, income, byCategory, status, expenses, peerAverages } =
     useBudget();
+  const peerBy = new Map(peerAverages.map((p) => [p.category, p]));
+
 
   const max = Math.max(1, ...byCategory.map((c) => c.amount));
   const weekly = WEEKS.map((w, i) => ({
@@ -62,21 +64,36 @@ function Dashboard() {
       <div className="mt-12 grid gap-10 lg:grid-cols-2">
         <Card>
           <p className="label-mono text-muted-foreground">Category split</p>
+          <p className="mt-2 font-mono text-xs text-muted-foreground">
+            Compared with the anonymous average of students who opted in.
+          </p>
           <ul className="mt-8 space-y-5">
-            {byCategory.map((c) => (
-              <li key={c.name}>
-                <div className="flex items-baseline justify-between gap-4">
-                  <span className="font-mono text-sm text-muted-foreground">{c.name}</span>
-                  <span className="font-display">{inr(c.amount)}</span>
-                </div>
-                <div className="mt-2 h-1.5 w-full bg-secondary">
-                  <div
-                    className="h-full bg-primary"
-                    style={{ width: `${(c.amount / max) * 100}%` }}
-                  />
-                </div>
-              </li>
-            ))}
+            {byCategory.map((c) => {
+              const peer = peerBy.get(c.name);
+              return (
+                <li key={c.name}>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <span className="font-mono text-sm text-muted-foreground">{c.name}</span>
+                    <span className="font-display">{inr(c.amount)}</span>
+                  </div>
+                  <div className="mt-2 h-1.5 w-full bg-secondary">
+                    <div
+                      className="h-full bg-primary"
+                      style={{ width: `${(c.amount / max) * 100}%` }}
+                    />
+                  </div>
+                  <p className="mt-2 font-mono text-xs text-muted-foreground">
+                    {peer
+                      ? `avg. among students: ${inr(peer.average)} · ${
+                          c.amount > peer.average
+                            ? `${inr(c.amount - peer.average)} above`
+                            : `${inr(peer.average - c.amount)} below`
+                        } (${peer.students} opted in)`
+                      : "avg. among students: not enough data yet"}
+                  </p>
+                </li>
+              );
+            })}
             {byCategory.length === 0 && (
               <li className="font-serif text-xl text-muted-foreground">
                 No expenses recorded yet.
@@ -84,6 +101,7 @@ function Dashboard() {
             )}
           </ul>
         </Card>
+
 
         <Card>
           <p className="label-mono text-muted-foreground">Weekly expenses</p>
