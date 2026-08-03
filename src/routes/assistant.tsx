@@ -90,6 +90,12 @@ function Assistant() {
               budget: h.budget,
               expenses: h.expenses,
             })),
+            peerAverages: peerAverages.map((p) => ({
+              category: p.category,
+              average: p.average,
+              students: p.students,
+            })),
+
           },
         },
       });
