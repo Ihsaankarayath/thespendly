@@ -696,6 +696,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       peerAverages,
       shareStats,
       setShareStats,
+      cloud,
+
 
       loading: authLoading || loading,
       reset: () => {
