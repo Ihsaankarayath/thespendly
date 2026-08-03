@@ -143,9 +143,13 @@ type Store = {
   byCategory: { name: string; amount: number }[];
   history: MonthRecord[];
   status: { label: string; tone: "good" | "warn" | "bad" };
+  peerAverages: PeerAverage[];
+  shareStats: boolean;
+  setShareStats: (v: boolean) => Promise<void>;
   cloud: boolean;
   loading: boolean;
   reset: () => void;
+
 };
 
 const Ctx = createContext<Store | null>(null);
