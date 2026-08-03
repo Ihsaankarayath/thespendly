@@ -118,6 +118,7 @@ export type Database = {
           lifestyle: string
           name: string
           phone: string
+          share_anonymous_stats: boolean
           updated_at: string
           year: string
         }
@@ -131,6 +132,7 @@ export type Database = {
           lifestyle?: string
           name?: string
           phone?: string
+          share_anonymous_stats?: boolean
           updated_at?: string
           year?: string
         }
@@ -144,6 +146,7 @@ export type Database = {
           lifestyle?: string
           name?: string
           phone?: string
+          share_anonymous_stats?: boolean
           updated_at?: string
           year?: string
         }
@@ -387,6 +390,14 @@ export type Database = {
           total_budget: number
           total_expenses: number
           total_income: number
+        }[]
+      }
+      get_peer_category_averages: {
+        Args: { _month: number; _year: number }
+        Returns: {
+          avg_amount: number
+          category: string
+          student_count: number
         }[]
       }
     }
