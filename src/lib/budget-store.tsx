@@ -232,6 +232,9 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const [expenses, setExpenses] = useState<Expense[]>(defaultExpenses);
   const [goals, setGoals] = useState<Goal[]>(defaultGoals);
   const [profile, setProfileState] = useState<Profile>(defaultProfile);
+  const [peerAverages, setPeerAverages] = useState<PeerAverage[]>([]);
+  const [shareStats, setShareStatsState] = useState(false);
+
   const [history, setHistory] = useState<MonthRecord[]>(HISTORY);
 
   // name -> id lookups for cloud mode
