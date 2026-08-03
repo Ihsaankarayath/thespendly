@@ -58,7 +58,16 @@ export const askAssistant = createServerFn({ method: "POST" })
           .map((h) => `${h.month}: budget ₹${Math.round(h.budget)}, spent ₹${Math.round(h.expenses)}`)
           .join("; ") || "none"
       }`,
+      `Anonymous peer averages this month (average spend per category across opted-in students, aggregate only): ${
+        (s.peerAverages ?? [])
+          .map(
+            (p) =>
+              `${p.category} ₹${Math.round(p.average)} (${p.students} students)`,
+          )
+          .join(", ") || "not available"
+      }`,
     ].join("\n");
+
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
