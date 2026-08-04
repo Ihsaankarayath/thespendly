@@ -75,7 +75,7 @@ const features = [
 ] as const;
 
 function Index() {
-  const { totalIncome, totalExpenses, remaining, status, income } = useBudget();
+  const { totalIncome, totalExpenses, remaining, status, income, history } = useBudget();
 
   return (
     <div className="min-h-screen grid-bg">
