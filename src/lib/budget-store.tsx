@@ -73,8 +73,6 @@ const defaultIncome: Income = {
   savingsTarget: 2400,
 };
 
-const DEMO_EXPENSES: Omit<Expense, "date">[] & { day: number }[] = [] as never;
-
 const demoSeed: { id: string; name: string; category: string; amount: number; day: number }[] = [
   { id: "e1", name: "PG Rent", category: "Accommodation", amount: 8000, day: 1 },
   { id: "e2", name: "Mess", category: "Food", amount: 2600, day: 2 },
