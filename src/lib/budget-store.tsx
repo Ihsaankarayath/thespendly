@@ -73,17 +73,28 @@ const defaultIncome: Income = {
   savingsTarget: 2400,
 };
 
-const defaultExpenses: Expense[] = [
-  { id: "e1", name: "PG Rent", category: "Accommodation", amount: 8000, date: "2026-07-01" },
-  { id: "e2", name: "Mess", category: "Food", amount: 2600, date: "2026-07-02" },
-  { id: "e3", name: "Restaurants", category: "Food", amount: 1400, date: "2026-07-09" },
-  { id: "e4", name: "Metro", category: "Transport", amount: 900, date: "2026-07-05" },
-  { id: "e5", name: "BMTC Bus", category: "Transport", amount: 600, date: "2026-07-12" },
-  { id: "e6", name: "Internet", category: "Bills", amount: 500, date: "2026-07-03" },
-  { id: "e7", name: "Books", category: "Education", amount: 700, date: "2026-07-08" },
-  { id: "e8", name: "Movies", category: "Entertainment", amount: 850, date: "2026-07-15" },
-  { id: "e9", name: "Clothes", category: "Personal", amount: 1200, date: "2026-07-18" },
+const DEMO_EXPENSES: Omit<Expense, "date">[] & { day: number }[] = [] as never;
+
+const demoSeed: { id: string; name: string; category: string; amount: number; day: number }[] = [
+  { id: "e1", name: "PG Rent", category: "Accommodation", amount: 8000, day: 1 },
+  { id: "e2", name: "Mess", category: "Food", amount: 2600, day: 2 },
+  { id: "e3", name: "Restaurants", category: "Food", amount: 1400, day: 9 },
+  { id: "e4", name: "Metro", category: "Transport", amount: 900, day: 5 },
+  { id: "e5", name: "BMTC Bus", category: "Transport", amount: 600, day: 12 },
+  { id: "e6", name: "Internet", category: "Bills", amount: 500, day: 3 },
+  { id: "e7", name: "Books", category: "Education", amount: 700, day: 8 },
+  { id: "e8", name: "Movies", category: "Entertainment", amount: 850, day: 15 },
+  { id: "e9", name: "Clothes", category: "Personal", amount: 1200, day: 18 },
 ];
+
+/** Demo expenses always land inside the real current month. */
+function makeDefaultExpenses(now = new Date()): Expense[] {
+  const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  return demoSeed.map(({ day, ...e }) => ({
+    ...e,
+    date: iso(new Date(now.getFullYear(), now.getMonth(), Math.min(day, lastDay))),
+  }));
+}
 
 const defaultGoals: Goal[] = [
   { id: "g1", name: "New Laptop", target: 80000, saved: 28000, deadline: "December 2026" },
@@ -91,14 +102,21 @@ const defaultGoals: Goal[] = [
   { id: "g3", name: "College Trip", target: 12000, saved: 4200, deadline: "October 2026" },
 ];
 
-export const HISTORY: MonthRecord[] = [
-  { month: "January", budget: 18000, expenses: 15000 },
-  { month: "February", budget: 18000, expenses: 16200 },
-  { month: "March", budget: 18000, expenses: 13500 },
-  { month: "April", budget: 18000, expenses: 14800 },
-  { month: "May", budget: 18000, expenses: 12900 },
-  { month: "June", budget: 18000, expenses: 15600 },
-];
+const DEMO_HISTORY_TOTALS = [15000, 16200, 13500, 14800, 12900, 15600];
+
+/** Demo month-over-month history labelled with the 5 real months before today. */
+export function makeHistory(now = new Date()): MonthRecord[] {
+  const out: MonthRecord[] = [];
+  for (let i = 5; i >= 1; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    out.push({
+      month: MONTHS[d.getMonth()],
+      budget: 18000,
+      expenses: DEMO_HISTORY_TOTALS[(5 - i) % DEMO_HISTORY_TOTALS.length],
+    });
+  }
+  return out;
+}
 
 export type Profile = {
   name: string;
@@ -145,6 +163,10 @@ type Store = {
   remaining: number;
   byCategory: { name: string; amount: number }[];
   history: MonthRecord[];
+  currentMonthKey: string;
+  currentMonthName: string;
+  currentMonthLabel: string;
+  monthExpenses: Expense[];
   status: { label: string; tone: "good" | "warn" | "bad" };
   peerAverages: PeerAverage[];
   shareStats: boolean;
@@ -185,6 +207,7 @@ const MONTHS = [
 const iso = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 const monthStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
+const monthKeyOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 
 const isUuid = (v: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
@@ -229,13 +252,32 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const [hydrated, setHydrated] = useState(false);
   const [loading, setLoading] = useState(false);
   const [income, setIncomeState] = useState<Income>(defaultIncome);
-  const [expenses, setExpenses] = useState<Expense[]>(defaultExpenses);
+  const [expenses, setExpenses] = useState<Expense[]>(() => makeDefaultExpenses());
   const [goals, setGoals] = useState<Goal[]>(defaultGoals);
   const [profile, setProfileState] = useState<Profile>(defaultProfile);
   const [peerAverages, setPeerAverages] = useState<PeerAverage[]>([]);
   const [shareStats, setShareStatsState] = useState(false);
 
-  const [history, setHistory] = useState<MonthRecord[]>(HISTORY);
+  const [history, setHistory] = useState<MonthRecord[]>(() => makeHistory());
+
+  // Real current month, re-evaluated on a timer so the app rolls over on its own.
+  const [currentMonthKey, setCurrentMonthKey] = useState(() => monthKeyOf(new Date()));
+
+  useEffect(() => {
+    const tick = () => {
+      const key = monthKeyOf(new Date());
+      setCurrentMonthKey((prev) => (prev === key ? prev : key));
+    };
+    const id = setInterval(tick, 60_000);
+    const onFocus = () => tick();
+    window.addEventListener("focus", onFocus);
+    document.addEventListener("visibilitychange", onFocus);
+    return () => {
+      clearInterval(id);
+      window.removeEventListener("focus", onFocus);
+      document.removeEventListener("visibilitychange", onFocus);
+    };
+  }, []);
 
   // name -> id lookups for cloud mode
   const catIds = useRef<Map<string, string>>(new Map());
@@ -246,12 +288,12 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (cloud) return;
     setIncomeState(persisted("spendly.income", defaultIncome));
-    setExpenses(persisted("spendly.expenses", defaultExpenses));
+    setExpenses(persisted("spendly.expenses", makeDefaultExpenses()));
     setGoals(persisted("spendly.goals", defaultGoals));
     setProfileState(persisted("spendly.profile", defaultProfile));
-    setHistory(HISTORY);
+    setHistory(makeHistory());
     setHydrated(true);
-  }, [cloud]);
+  }, [cloud, currentMonthKey]);
 
   useEffect(() => {
     if (cloud || !hydrated) return;
@@ -302,7 +344,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     setExpenses(
       rows
-        .filter((t) => t.type === "expense")
+        .filter((t) => t.type === "expense" && t.occurred_on >= mStart)
         .map((t) => ({
           id: t.id,
           name: t.description || (t.subcategory_id ? subNameById.get(t.subcategory_id) : "") || "Expense",
@@ -392,7 +434,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     setLoading(false);
     setHydrated(true);
-  }, [user]);
+  }, [user, currentMonthKey]);
 
 
   useEffect(() => {
@@ -414,12 +456,17 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const value = useMemo<Store>(() => {
     const totalIncome =
       income.allowance + income.scholarship + income.parents + income.partTime;
-    const totalExpenses = expenses.reduce((s, e) => s + e.amount, 0);
+    const monthExpenses = expenses.filter((e) => (e.date ?? "").slice(0, 7) === currentMonthKey);
+    const totalExpenses = monthExpenses.reduce((s, e) => s + e.amount, 0);
     const remaining = totalIncome - totalExpenses;
-    const byCategory = Array.from(new Set([...CATEGORY_NAMES, ...expenses.map((e) => e.category)]))
+    const byCategory = Array.from(
+      new Set([...CATEGORY_NAMES, ...monthExpenses.map((e) => e.category)]),
+    )
       .map((name) => ({
         name,
-        amount: expenses.filter((e) => e.category === name).reduce((s, e) => s + e.amount, 0),
+        amount: monthExpenses
+          .filter((e) => e.category === name)
+          .reduce((s, e) => s + e.amount, 0),
       }))
       .filter((c) => c.amount > 0);
 
@@ -697,6 +744,10 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       remaining,
       byCategory,
       history,
+      currentMonthKey,
+      currentMonthName: MONTHS[Number(currentMonthKey.slice(5, 7)) - 1],
+      currentMonthLabel: `${MONTHS[Number(currentMonthKey.slice(5, 7)) - 1]} ${currentMonthKey.slice(0, 4)}`,
+      monthExpenses,
       status,
       peerAverages,
       shareStats,
