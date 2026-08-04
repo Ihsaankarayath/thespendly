@@ -26,7 +26,7 @@ export const Route = createFileRoute("/dashboard")({
 const WEEKS = ["Week 1", "Week 2", "Week 3", "Week 4"];
 
 function Dashboard() {
-  const { totalIncome, totalExpenses, remaining, income, byCategory, status, expenses, peerAverages } =
+  const { totalIncome, totalExpenses, remaining, income, byCategory, status, monthExpenses, currentMonthLabel, peerAverages } =
     useBudget();
   const peerBy = new Map(peerAverages.map((p) => [p.category, p]));
 
@@ -34,7 +34,7 @@ function Dashboard() {
   const max = Math.max(1, ...byCategory.map((c) => c.amount));
   const weekly = WEEKS.map((w, i) => ({
     week: w,
-    amount: expenses
+    amount: monthExpenses
       .filter((e) => {
         const day = Number(e.date.slice(8, 10)) || 1;
         return Math.min(3, Math.floor((day - 1) / 7)) === i;
@@ -46,7 +46,7 @@ function Dashboard() {
 
   return (
     <PageShell
-      eyebrow="03 — Dashboard"
+      eyebrow={`03 — Dashboard · ${currentMonthLabel}`}
       title="The whole month, one screen."
       lede="Cards for the numbers you check daily, charts for the pattern you only notice monthly."
     >

@@ -24,7 +24,8 @@ export const Route = createFileRoute("/planner")({
 });
 
 function Planner() {
-  const { income, setIncome, totalIncome, totalExpenses, remaining, status } = useBudget();
+  const { income, setIncome, totalIncome, totalExpenses, remaining, status, currentMonthLabel } =
+    useBudget();
   const set = (key: keyof typeof income) => (v: string) =>
     setIncome({ ...income, [key]: Number(v) || 0 });
 
@@ -32,7 +33,7 @@ function Planner() {
 
   return (
     <PageShell
-      eyebrow="01 — Budget Planner"
+      eyebrow={`01 — Budget Planner · ${currentMonthLabel}`}
       title="Build the month."
       lede="Put every rupee coming in on the table, set what you want to keep, and Spendly tells you where you stand before the month starts spending you."
     >

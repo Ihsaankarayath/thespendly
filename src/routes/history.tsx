@@ -24,11 +24,11 @@ export const Route = createFileRoute("/history")({
 });
 
 function History() {
-  const { totalIncome, totalExpenses, history } = useBudget();
+  const { totalIncome, totalExpenses, history, currentMonthName } = useBudget();
 
   const rows = [
     ...history,
-    { month: "July (current)", budget: totalIncome, expenses: totalExpenses },
+    { month: `${currentMonthName} (current)`, budget: totalIncome, expenses: totalExpenses },
   ].map((r) => ({ ...r, savings: r.budget - r.expenses }));
 
   const max = Math.max(...rows.map((r) => r.budget));
