@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteFooter, SiteHeader } from "../components/site-chrome";
-import { CATEGORIES, HISTORY, inr, useBudget } from "../lib/budget-store";
+import { CATEGORIES, inr, useBudget } from "../lib/budget-store";
 import { StatusPill } from "../components/ui-kit";
 
 export const Route = createFileRoute("/")({
@@ -254,7 +254,7 @@ function Index() {
                 Watch the trend, not the receipt.
               </h2>
               <div className="mt-10 flex h-48 items-end gap-3">
-                {HISTORY.map((m) => (
+                {history.map((m) => (
                   <div key={m.month} className="flex flex-1 flex-col items-center gap-3">
                     <div
                       className="w-full bg-primary/70"
