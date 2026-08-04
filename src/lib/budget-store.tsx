@@ -270,6 +270,11 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     const windowStart = iso(new Date(now.getFullYear(), now.getMonth() - 5, 1));
     const mStart = iso(monthStart(now));
 
+    // Carry the previous month's budget forward if this month has no row yet
+    // (the scheduled job does this for everyone monthly; this covers users who
+    // open the app before/without the job having run for them).
+    await supabase.rpc("ensure_current_month_budget");
+
     const [cats, subs, sources, txs, budgets, goalRows, prof] = await Promise.all([
       supabase.from("categories").select("id,name"),
       supabase.from("subcategories").select("id,name,category_id"),

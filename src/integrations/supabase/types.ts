@@ -381,6 +381,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      carry_forward_monthly_budgets: { Args: never; Returns: number }
+      ensure_current_month_budget: { Args: never; Returns: boolean }
       generate_due_recurring_transactions: { Args: never; Returns: number }
       get_monthly_summary: {
         Args: { _month: number; _year: number }
