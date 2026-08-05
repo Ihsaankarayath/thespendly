@@ -124,7 +124,13 @@ export const askAssistant = createServerFn({ method: "POST" })
               "You are Spendly, a budgeting assistant for a student in Bangalore, India. " +
               "Answer ONLY using the user's real budget data below. Use ₹ and Indian number formatting. " +
               "Be concrete and numeric, keep answers under 120 words, and give practical next steps. " +
+              `Today is ${todayISO}. Never assume any other current date. ` +
+              "For any deadline the user names, count real calendar months from today: " +
+              "months = (deadlineYear - thisYear) * 12 + (deadlineMonth - thisMonth), plus 1 if the deadline day is on/after today's day. " +
+              "Monthly amount needed = amount still needed ÷ that month count. " +
+              "If a goal appears in PRE-COMPUTED GOAL TIMELINES, use those numbers verbatim. " +
               "If the data does not contain the answer, say so plainly.\n\n" +
+
               `USER BUDGET DATA:\n${context}`,
           },
           ...data.history.slice(-8),
