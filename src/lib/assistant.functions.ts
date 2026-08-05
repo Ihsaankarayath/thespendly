@@ -29,7 +29,45 @@ export const askAssistant = createServerFn({ method: "POST" })
     if (!apiKey) throw new Error("AI is not configured");
 
     const s = data.snapshot;
+
+    // Real-world "today" computed on the server at request time.
+    const now = new Date();
+    const todayISO = now.toISOString().slice(0, 10);
+    const todayLabel = now.toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "Asia/Kolkata",
+    });
+
+    // Whole calendar months between today and a deadline (rounded up, min 1).
+    const monthsUntil = (deadline: string): number | null => {
+      const d = new Date(deadline);
+      if (Number.isNaN(d.getTime())) return null;
+      let months =
+        (d.getFullYear() - now.getFullYear()) * 12 + (d.getMonth() - now.getMonth());
+      if (d.getDate() >= now.getDate()) months += 1; // partial month still usable
+      return months;
+    };
+
+    const goalMath = s.goals
+      .map((g) => {
+        const remainingAmt = Math.max(0, Math.round(g.target - g.saved));
+        const months = g.deadline ? monthsUntil(g.deadline) : null;
+        if (months === null) {
+          return `${g.name}: ₹${remainingAmt} still needed, no deadline set`;
+        }
+        if (months <= 0) {
+          return `${g.name}: deadline ${g.deadline} has already passed (₹${remainingAmt} short)`;
+        }
+        const perMonth = Math.ceil(remainingAmt / months);
+        return `${g.name}: deadline ${g.deadline} is ${months} month(s) from today; ₹${remainingAmt} still needed = ₹${perMonth}/month`;
+      })
+      .join("; ");
+
     const context = [
+      `TODAY'S REAL DATE: ${todayISO} (${todayLabel}, IST). Use this exact date for every date/time calculation.`,
+
       `Total income this month: ₹${Math.round(s.totalIncome)}`,
       `Total expenses this month: ₹${Math.round(s.totalExpenses)}`,
       `Remaining balance: ₹${Math.round(s.remaining)}`,
@@ -66,7 +104,9 @@ export const askAssistant = createServerFn({ method: "POST" })
           )
           .join(", ") || "not available"
       }`,
+      `PRE-COMPUTED GOAL TIMELINES (authoritative — do not recompute): ${goalMath || "none"}`,
     ].join("\n");
+
 
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
@@ -84,7 +124,13 @@ export const askAssistant = createServerFn({ method: "POST" })
               "You are Spendly, a budgeting assistant for a student in Bangalore, India. " +
               "Answer ONLY using the user's real budget data below. Use ₹ and Indian number formatting. " +
               "Be concrete and numeric, keep answers under 120 words, and give practical next steps. " +
+              `Today is ${todayISO}. Never assume any other current date. ` +
+              "For any deadline the user names, count real calendar months from today: " +
+              "months = (deadlineYear - thisYear) * 12 + (deadlineMonth - thisMonth), plus 1 if the deadline day is on/after today's day. " +
+              "Monthly amount needed = amount still needed ÷ that month count. " +
+              "If a goal appears in PRE-COMPUTED GOAL TIMELINES, use those numbers verbatim. " +
               "If the data does not contain the answer, say so plainly.\n\n" +
+
               `USER BUDGET DATA:\n${context}`,
           },
           ...data.history.slice(-8),
