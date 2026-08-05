@@ -56,6 +56,21 @@ function Expenses() {
   const [filter, setFilter] = useState("All categories");
   const [editing, setEditing] = useState<string | null>(null);
   const [editAmount, setEditAmount] = useState("");
+  const [quickCategory, setQuickCategory] = useState(CATEGORY_NAMES[0]);
+  const [quickAmount, setQuickAmount] = useState("");
+
+  const quickSubmit = () => {
+    const value = Number(quickAmount);
+    if (!value) return;
+    addExpense({
+      name: "General",
+      category: quickCategory,
+      amount: value,
+      date: new Date().toISOString().slice(0, 10),
+    });
+    setQuickAmount("");
+  };
+
 
   const filtered = useMemo(
     () =>
@@ -164,6 +179,9 @@ function Expenses() {
             </ul>
           </div>
         </Card>
+        </div>
+
+
 
         <div>
           <div className="grid gap-4 sm:grid-cols-2">
