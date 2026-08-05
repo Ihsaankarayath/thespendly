@@ -1,7 +1,30 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import {
+  Home,
+  UtensilsCrossed,
+  Bus,
+  ReceiptText,
+  GraduationCap,
+  User,
+  Clapperboard,
+  Siren,
+  Wallet,
+} from "lucide-react";
 import { PageShell, Card, Field, Select, ActionButton } from "../components/ui-kit";
 import { CATEGORIES, CATEGORY_NAMES, inr, useBudget } from "../lib/budget-store";
+
+const QUICK_ICONS: Record<string, typeof Wallet> = {
+  Accommodation: Home,
+  Food: UtensilsCrossed,
+  Transport: Bus,
+  Bills: ReceiptText,
+  Education: GraduationCap,
+  Personal: User,
+  Entertainment: Clapperboard,
+  Emergency: Siren,
+};
+
 
 export const Route = createFileRoute("/expenses")({
   head: () => ({
@@ -64,7 +87,45 @@ function Expenses() {
       lede="Eight categories, each with the sub-categories a Bangalore student actually uses. Add what you plan to spend, correct it when reality disagrees."
     >
       <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr]">
+        <div className="space-y-6">
+        <div className="border border-primary/40 bg-secondary/40 p-5">
+          <p className="label-mono text-primary">Quick add</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            {CATEGORY_NAMES.map((c) => {
+              const Icon = QUICK_ICONS[c] ?? Wallet;
+              const active = quickCategory === c;
+              return (
+                <button
+                  key={c}
+                  type="button"
+                  onClick={() => setQuickCategory(c)}
+                  className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 font-mono text-[10px] uppercase tracking-[0.12em] transition-colors ${
+                    active
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border text-muted-foreground hover:border-primary hover:text-primary"
+                  }`}
+                >
+                  <Icon size={14} />
+                  {c}
+                </button>
+              );
+            })}
+          </div>
+          <div className="mt-4 flex items-center gap-3">
+            <input
+              type="number"
+              value={quickAmount}
+              placeholder="Amount (₹)"
+              onChange={(e) => setQuickAmount(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && quickSubmit()}
+              className="w-full border border-border bg-background px-4 py-3 font-display text-lg text-foreground outline-none focus:border-primary"
+            />
+            <ActionButton onClick={quickSubmit}>Add</ActionButton>
+          </div>
+        </div>
+
         <Card>
+
           <p className="label-mono text-muted-foreground">Add an expense</p>
           <div className="mt-8 space-y-6">
             <Select
