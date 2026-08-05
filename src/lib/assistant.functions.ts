@@ -104,7 +104,9 @@ export const askAssistant = createServerFn({ method: "POST" })
           )
           .join(", ") || "not available"
       }`,
+      `PRE-COMPUTED GOAL TIMELINES (authoritative — do not recompute): ${goalMath || "none"}`,
     ].join("\n");
+
 
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
