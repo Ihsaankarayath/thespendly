@@ -9,10 +9,11 @@ import {
   User,
   Clapperboard,
   Siren,
+  Sparkles,
   Wallet,
 } from "lucide-react";
 import { PageShell, Card, Field, Select, ActionButton } from "../components/ui-kit";
-import { CATEGORIES, CATEGORY_NAMES, inr, useBudget } from "../lib/budget-store";
+import { CATEGORIES, CATEGORY_NAMES, SPLURGE_CATEGORY, inr, useBudget } from "../lib/budget-store";
 
 const QUICK_ICONS: Record<string, typeof Wallet> = {
   Accommodation: Home,
@@ -23,6 +24,7 @@ const QUICK_ICONS: Record<string, typeof Wallet> = {
   Personal: User,
   Entertainment: Clapperboard,
   Emergency: Siren,
+  [SPLURGE_CATEGORY]: Sparkles,
 };
 
 
