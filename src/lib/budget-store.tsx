@@ -37,6 +37,8 @@ export type Income = {
 
 export type MonthRecord = { month: string; budget: number; expenses: number };
 
+export const SPLURGE_CATEGORY = "Splurge";
+
 export const CATEGORIES: Record<string, string[]> = {
   Accommodation: ["PG Rent", "Hostel Fee", "Electricity"],
   Food: ["Mess", "Restaurants", "Groceries", "Snacks"],
@@ -46,9 +48,49 @@ export const CATEGORIES: Record<string, string[]> = {
   Personal: ["Shopping", "Clothes", "Haircut"],
   Entertainment: ["Movies", "Cafés", "Trips", "Gaming"],
   Emergency: ["Medicine", "Hospital", "Unexpected"],
+  [SPLURGE_CATEGORY]: ["Guilt-free", "Treat", "Impulse buy"],
 };
 
 export const CATEGORY_NAMES = Object.keys(CATEGORIES);
+
+export type SplurgeSettings = {
+  enabled: boolean;
+  amount: number;
+  period: "weekly" | "monthly";
+};
+
+export const defaultSplurge: SplurgeSettings = {
+  enabled: true,
+  amount: 500,
+  period: "weekly",
+};
+
+export type SplurgeState = SplurgeSettings & {
+  spent: number;
+  left: number;
+  /** 0..1 of the allowance used this period. */
+  used: number;
+  periodStart: string;
+  /** e.g. "resets Monday" / "resets 1 September". */
+  resetsLabel: string;
+  periodLabel: string;
+};
+
+/** Start of the current splurge period: Monday for weekly, the 1st for monthly. */
+function splurgePeriodStart(period: SplurgeSettings["period"], now = new Date()) {
+  if (period === "monthly") return new Date(now.getFullYear(), now.getMonth(), 1);
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const back = (d.getDay() + 6) % 7; // Monday = 0
+  d.setDate(d.getDate() - back);
+  return d;
+}
+
+function splurgeNextReset(period: SplurgeSettings["period"], now = new Date()) {
+  const start = splurgePeriodStart(period, now);
+  return period === "monthly"
+    ? new Date(start.getFullYear(), start.getMonth() + 1, 1)
+    : new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
+}
 
 const INCOME_SOURCE_NAMES: Record<keyof Omit<Income, "savingsTarget">, string> = {
   allowance: "Allowance",
@@ -167,6 +209,8 @@ type Store = {
   monthExpenses: Expense[];
   status: { label: string; tone: "good" | "warn" | "bad" };
   peerAverages: PeerAverage[];
+  splurge: SplurgeState;
+  setSplurge: (s: SplurgeSettings) => void;
   shareStats: boolean;
   setShareStats: (v: boolean) => Promise<void>;
   cloud: boolean;
@@ -255,16 +299,22 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const [profile, setProfileState] = useState<Profile>(defaultProfile);
   const [peerAverages, setPeerAverages] = useState<PeerAverage[]>([]);
   const [shareStats, setShareStatsState] = useState(false);
+  const [splurgeSettings, setSplurgeSettings] = useState<SplurgeSettings>(defaultSplurge);
 
   const [history, setHistory] = useState<MonthRecord[]>(() => makeHistory());
 
   // Real current month, re-evaluated on a timer so the app rolls over on its own.
   const [currentMonthKey, setCurrentMonthKey] = useState(() => monthKeyOf(new Date()));
 
+  // Real current day, so weekly/monthly splurge windows roll over on their own.
+  const [todayKey, setTodayKey] = useState(() => iso(new Date()));
+
   useEffect(() => {
     const tick = () => {
       const key = monthKeyOf(new Date());
       setCurrentMonthKey((prev) => (prev === key ? prev : key));
+      const day = iso(new Date());
+      setTodayKey((prev) => (prev === day ? prev : day));
     };
     const id = setInterval(tick, 60_000);
     const onFocus = () => tick();
@@ -275,6 +325,11 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onFocus);
     };
+  }, []);
+
+  // Splurge settings live on the device (per browser), hydrated after mount.
+  useEffect(() => {
+    setSplurgeSettings(persisted("spendly.splurge", defaultSplurge));
   }, []);
 
   // name -> id lookups for cloud mode
@@ -466,7 +521,39 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           .filter((e) => e.category === name)
           .reduce((s, e) => s + e.amount, 0),
       }))
-      .filter((c) => c.amount > 0);
+      .filter((c) => c.amount > 0 && c.name !== SPLURGE_CATEGORY);
+
+    // ---- Splurge: a deliberate, guilt-free allowance. Spending it fully is
+    // the intended outcome, so nothing here produces a warning state.
+    const now = new Date(`${todayKey}T00:00:00`);
+    const pStart = splurgePeriodStart(splurgeSettings.period, now);
+    const pNext = splurgeNextReset(splurgeSettings.period, now);
+    const splurgeSpent = expenses
+      .filter((e) => e.category === SPLURGE_CATEGORY && (e.date ?? "") >= iso(pStart))
+      .reduce((s, e) => s + e.amount, 0);
+    const splurge: SplurgeState = {
+      ...splurgeSettings,
+      spent: splurgeSpent,
+      left: Math.max(0, splurgeSettings.amount - splurgeSpent),
+      used:
+        splurgeSettings.amount > 0
+          ? Math.min(1, splurgeSpent / splurgeSettings.amount)
+          : 0,
+      periodStart: iso(pStart),
+      periodLabel: splurgeSettings.period === "weekly" ? "this week" : "this month",
+      resetsLabel:
+        splurgeSettings.period === "weekly"
+          ? "resets Monday"
+          : `resets 1 ${MONTHS[pNext.getMonth()]}`,
+    };
+
+    const setSplurge = (s: SplurgeSettings) => {
+      setSplurgeSettings(s);
+      if (typeof window !== "undefined") {
+        localStorage.setItem("spendly.splurge", JSON.stringify(s));
+      }
+    };
+
 
     const ratio = totalIncome > 0 ? totalExpenses / totalIncome : 0;
     const status =
@@ -748,6 +835,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       monthExpenses,
       status,
       peerAverages,
+      splurge,
+      setSplurge,
       shareStats,
       setShareStats,
       cloud,
@@ -768,7 +857,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         setGoals(defaultGoals);
       },
     };
-  }, [income, expenses, goals, profile, history, currentMonthKey, peerAverages, shareStats, user, cloud, authLoading, loading, ensureCategory]);
+  }, [income, expenses, goals, profile, history, currentMonthKey, todayKey, splurgeSettings, peerAverages, shareStats, user, cloud, authLoading, loading, ensureCategory]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
