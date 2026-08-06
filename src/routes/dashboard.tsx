@@ -61,6 +61,37 @@ function Dashboard() {
         <StatusPill label={status.label} tone={status.tone} />
       </div>
 
+      {splurge.enabled && (
+        <section className="mt-10 border border-primary/30 bg-primary/[0.06] px-7 py-8">
+          <div className="flex flex-wrap items-baseline justify-between gap-4">
+            <div>
+              <p className="label-mono text-primary">Splurge budget</p>
+              <p className="mt-2 font-mono text-xs text-muted-foreground">
+                Money you're meant to spend on whatever you want — no tracking guilt.
+              </p>
+            </div>
+            <p className="font-display text-3xl text-primary">
+              {splurge.left > 0
+                ? `${inr(splurge.left)} of ${inr(splurge.amount)} left ${splurge.periodLabel}`
+                : `${inr(splurge.amount)} used ${splurge.periodLabel}`}
+            </p>
+          </div>
+
+          <div className="mt-6 h-2 w-full bg-secondary">
+            <div
+              className="h-full bg-primary/70 transition-[width]"
+              style={{ width: `${splurge.used * 100}%` }}
+            />
+          </div>
+
+          <p className="mt-4 font-mono text-xs text-muted-foreground">
+            {splurge.left > 0
+              ? `${inr(splurge.spent)} spent · ${splurge.resetsLabel}`
+              : `You've used ${splurge.period === "weekly" ? "this week's" : "this month's"} splurge — ${splurge.resetsLabel}`}
+          </p>
+        </section>
+      )}
+
       <div className="mt-12 grid gap-10 lg:grid-cols-2">
         <Card>
           <p className="label-mono text-muted-foreground">Category split</p>
