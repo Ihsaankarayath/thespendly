@@ -521,7 +521,39 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           .filter((e) => e.category === name)
           .reduce((s, e) => s + e.amount, 0),
       }))
-      .filter((c) => c.amount > 0);
+      .filter((c) => c.amount > 0 && c.name !== SPLURGE_CATEGORY);
+
+    // ---- Splurge: a deliberate, guilt-free allowance. Spending it fully is
+    // the intended outcome, so nothing here produces a warning state.
+    const now = new Date(`${todayKey}T00:00:00`);
+    const pStart = splurgePeriodStart(splurgeSettings.period, now);
+    const pNext = splurgeNextReset(splurgeSettings.period, now);
+    const splurgeSpent = expenses
+      .filter((e) => e.category === SPLURGE_CATEGORY && (e.date ?? "") >= iso(pStart))
+      .reduce((s, e) => s + e.amount, 0);
+    const splurge: SplurgeState = {
+      ...splurgeSettings,
+      spent: splurgeSpent,
+      left: Math.max(0, splurgeSettings.amount - splurgeSpent),
+      used:
+        splurgeSettings.amount > 0
+          ? Math.min(1, splurgeSpent / splurgeSettings.amount)
+          : 0,
+      periodStart: iso(pStart),
+      periodLabel: splurgeSettings.period === "weekly" ? "this week" : "this month",
+      resetsLabel:
+        splurgeSettings.period === "weekly"
+          ? "resets Monday"
+          : `resets 1 ${MONTHS[pNext.getMonth()]}`,
+    };
+
+    const setSplurge = (s: SplurgeSettings) => {
+      setSplurgeSettings(s);
+      if (typeof window !== "undefined") {
+        localStorage.setItem("spendly.splurge", JSON.stringify(s));
+      }
+    };
+
 
     const ratio = totalIncome > 0 ? totalExpenses / totalIncome : 0;
     const status =
