@@ -37,6 +37,8 @@ export type Income = {
 
 export type MonthRecord = { month: string; budget: number; expenses: number };
 
+export const SPLURGE_CATEGORY = "Splurge";
+
 export const CATEGORIES: Record<string, string[]> = {
   Accommodation: ["PG Rent", "Hostel Fee", "Electricity"],
   Food: ["Mess", "Restaurants", "Groceries", "Snacks"],
@@ -46,9 +48,49 @@ export const CATEGORIES: Record<string, string[]> = {
   Personal: ["Shopping", "Clothes", "Haircut"],
   Entertainment: ["Movies", "Cafés", "Trips", "Gaming"],
   Emergency: ["Medicine", "Hospital", "Unexpected"],
+  [SPLURGE_CATEGORY]: ["Guilt-free", "Treat", "Impulse buy"],
 };
 
 export const CATEGORY_NAMES = Object.keys(CATEGORIES);
+
+export type SplurgeSettings = {
+  enabled: boolean;
+  amount: number;
+  period: "weekly" | "monthly";
+};
+
+export const defaultSplurge: SplurgeSettings = {
+  enabled: true,
+  amount: 500,
+  period: "weekly",
+};
+
+export type SplurgeState = SplurgeSettings & {
+  spent: number;
+  left: number;
+  /** 0..1 of the allowance used this period. */
+  used: number;
+  periodStart: string;
+  /** e.g. "resets Monday" / "resets 1 September". */
+  resetsLabel: string;
+  periodLabel: string;
+};
+
+/** Start of the current splurge period: Monday for weekly, the 1st for monthly. */
+function splurgePeriodStart(period: SplurgeSettings["period"], now = new Date()) {
+  if (period === "monthly") return new Date(now.getFullYear(), now.getMonth(), 1);
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const back = (d.getDay() + 6) % 7; // Monday = 0
+  d.setDate(d.getDate() - back);
+  return d;
+}
+
+function splurgeNextReset(period: SplurgeSettings["period"], now = new Date()) {
+  const start = splurgePeriodStart(period, now);
+  return period === "monthly"
+    ? new Date(start.getFullYear(), start.getMonth() + 1, 1)
+    : new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
+}
 
 const INCOME_SOURCE_NAMES: Record<keyof Omit<Income, "savingsTarget">, string> = {
   allowance: "Allowance",
