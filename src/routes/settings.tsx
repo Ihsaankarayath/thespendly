@@ -29,7 +29,8 @@ export const Route = createFileRoute("/settings")({
 const REMINDERS = ["Monthly budget reminder", "Savings reminder", "Overspending alert"];
 
 function Settings() {
-  const { expenses, goals, income, reset, shareStats, setShareStats, cloud } = useBudget();
+  const { expenses, goals, income, reset, shareStats, setShareStats, cloud, splurge, setSplurge } =
+    useBudget();
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [savingShare, setSavingShare] = useState(false);
   const [toggles, setToggles] = useState<Record<string, boolean>>({
