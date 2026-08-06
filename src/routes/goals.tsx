@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageShell, Card, Field, ActionButton } from "../components/ui-kit";
 import { inr, useBudget } from "../lib/budget-store";
@@ -157,7 +157,13 @@ function Goals() {
               No goals yet. Add your first one on the left.
             </p>
           )}
+          <div>
+            <Link to="/dashboard">
+              <ActionButton>See dashboard →</ActionButton>
+            </Link>
+          </div>
         </div>
+
       </div>
     </PageShell>
   );

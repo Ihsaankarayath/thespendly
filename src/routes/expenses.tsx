@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import {
   Home,
@@ -261,6 +261,13 @@ function Expenses() {
               {inr(totalExpenses)}
             </span>
           </div>
+
+          <div className="mt-8">
+            <Link to="/goals">
+              <ActionButton>Set savings goals →</ActionButton>
+            </Link>
+          </div>
+
         </div>
       </div>
     </PageShell>
