@@ -97,7 +97,7 @@ function Expenses() {
 
   return (
     <PageShell
-      eyebrow="02 — Expense Categories"
+      eyebrow="03 — Expense Categories"
       title="Every rupee, filed."
       lede="Eight categories, each with the sub-categories a Bangalore student actually uses. Add what you plan to spend, correct it when reality disagrees."
     >

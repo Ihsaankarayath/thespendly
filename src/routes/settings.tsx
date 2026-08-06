@@ -79,7 +79,7 @@ function Settings() {
 
   return (
     <PageShell
-      eyebrow="08 — Settings"
+      eyebrow="09 — Settings"
       title="The small switches."
       lede="Appearance, reminders, exports and the reset button you'll want at the start of every month."
     >
