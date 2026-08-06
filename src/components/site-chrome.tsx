@@ -6,12 +6,13 @@ export const NAV = [
   { to: "/", label: "Home" },
   { to: "/planner", label: "Planner" },
   { to: "/expenses", label: "Expenses" },
+  { to: "/goals", label: "Goals" },
   { to: "/dashboard", label: "Dashboard" },
   { to: "/history", label: "History" },
-  { to: "/goals", label: "Goals" },
   { to: "/assistant", label: "AI Assistant" },
   { to: "/profile", label: "Profile" },
   { to: "/settings", label: "Settings" },
+
 ] as const;
 
 export function SiteHeader() {
