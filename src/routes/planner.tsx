@@ -33,7 +33,7 @@ function Planner() {
 
   return (
     <PageShell
-      eyebrow={`01 — Budget Planner · ${currentMonthLabel}`}
+      eyebrow={`02 — Budget Planner · ${currentMonthLabel}`}
       title="Build the month."
       lede="Put every rupee coming in on the table, set what you want to keep, and Spendly tells you where you stand before the month starts spending you."
     >
