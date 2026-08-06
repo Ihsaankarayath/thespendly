@@ -56,9 +56,10 @@ function History() {
       title="Month against month."
       lede="One month tells you nothing. Six tell you whether you're improving or quietly drifting."
     >
-      <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr] print:block">
         <div>
           <table className="w-full text-left">
+
             <thead>
               <tr className="border-b border-border">
                 {["Month", "Budget", "Expenses", "Savings"].map((h) => (
@@ -86,7 +87,7 @@ function History() {
             </tbody>
           </table>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-wrap gap-3 print:hidden">
             <ActionButton onClick={exportCsv}>Download report (CSV)</ActionButton>
             <ActionButton variant="ghost" onClick={() => window.print()}>
               Print / save as PDF
@@ -94,7 +95,8 @@ function History() {
           </div>
         </div>
 
-        <Card>
+        <Card className="print:break-before-page">
+
           <p className="label-mono text-muted-foreground">Budget trend</p>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="mt-8 h-56 w-full">
             <polyline
