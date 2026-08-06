@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { PageShell, Card, ActionButton } from "../components/ui-kit";
-import { useBudget } from "../lib/budget-store";
+import { inr, useBudget } from "../lib/budget-store";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
