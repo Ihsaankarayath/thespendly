@@ -16,17 +16,18 @@ export function PageShell({
     <div className="min-h-screen grid-bg">
       <SiteHeader />
       <main className="mx-auto max-w-[110rem] px-6 py-16 lg:px-12 lg:py-24">
-        <p className="label-mono text-primary">{eyebrow}</p>
-        <h1 className="mt-5 font-display text-5xl font-bold tracking-tighter sm:text-6xl lg:text-8xl">
+        <p className="label-mono text-primary print:hidden">{eyebrow}</p>
+        <h1 className="mt-5 font-display text-5xl font-bold tracking-tighter sm:text-6xl lg:text-8xl print:mt-0 print:text-2xl">
           {title}
         </h1>
         {lede && (
-          <p className="mt-6 max-w-3xl font-serif text-xl leading-relaxed text-muted-foreground lg:text-2xl">
+          <p className="mt-6 max-w-3xl font-serif text-xl leading-relaxed text-muted-foreground lg:text-2xl print:hidden">
             {lede}
           </p>
         )}
-        <div className="mt-16">{children}</div>
+        <div className="mt-16 print:mt-6">{children}</div>
       </main>
+
       <SiteFooter />
     </div>
   );

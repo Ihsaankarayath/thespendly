@@ -22,7 +22,7 @@ export function SiteHeader() {
   const navigate = useNavigate();
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur print:hidden">
       <div className="mx-auto grid max-w-[110rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-6 py-4 lg:px-12">
         <Link to="/" className="min-w-0 font-display text-xl font-bold tracking-tight">
           Spendly<span className="text-primary">.</span>
@@ -95,7 +95,7 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border">
+    <footer className="border-t border-border print:hidden">
       <div className="mx-auto max-w-[110rem] px-6 py-12 lg:px-12">
         <div className="grid gap-8 sm:grid-cols-2">
           <div>

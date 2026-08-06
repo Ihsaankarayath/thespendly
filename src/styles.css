@@ -101,3 +101,29 @@
   --primary-foreground: oklch(0.99 0 0);
   --grid-line: oklch(0 0 0 / 5%);
 }
+
+@media print {
+  @page {
+    margin: 16mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  .grid-bg {
+    background-image: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+    max-width: none !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
