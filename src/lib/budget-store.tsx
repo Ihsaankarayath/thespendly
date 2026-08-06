@@ -306,10 +306,15 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   // Real current month, re-evaluated on a timer so the app rolls over on its own.
   const [currentMonthKey, setCurrentMonthKey] = useState(() => monthKeyOf(new Date()));
 
+  // Real current day, so weekly/monthly splurge windows roll over on their own.
+  const [todayKey, setTodayKey] = useState(() => iso(new Date()));
+
   useEffect(() => {
     const tick = () => {
       const key = monthKeyOf(new Date());
       setCurrentMonthKey((prev) => (prev === key ? prev : key));
+      const day = iso(new Date());
+      setTodayKey((prev) => (prev === day ? prev : day));
     };
     const id = setInterval(tick, 60_000);
     const onFocus = () => tick();
@@ -320,6 +325,11 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onFocus);
     };
+  }, []);
+
+  // Splurge settings live on the device (per browser), hydrated after mount.
+  useEffect(() => {
+    setSplurgeSettings(persisted("spendly.splurge", defaultSplurge));
   }, []);
 
   // name -> id lookups for cloud mode
