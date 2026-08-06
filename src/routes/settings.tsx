@@ -164,6 +164,67 @@ function Settings() {
           )}
         </Card>
 
+        <Card>
+          <p className="label-mono text-primary">Splurge budget</p>
+          <p className="mt-2 font-mono text-xs leading-relaxed text-muted-foreground">
+            Money you're meant to spend on whatever you want — no tracking guilt. Pick an amount and
+            how often it refills; it resets on schedule instead of rolling over.
+          </p>
+
+          <div className="mt-8 flex items-start justify-between gap-6 border-y border-border py-5">
+            <p className="font-display text-lg">Use a splurge budget</p>
+            <button
+              onClick={() => setSplurge({ ...splurge, enabled: !splurge.enabled })}
+              aria-pressed={splurge.enabled}
+              className={`h-7 w-14 shrink-0 border transition-colors ${
+                splurge.enabled ? "border-primary bg-primary" : "border-border bg-secondary"
+              }`}
+            >
+              <span
+                className={`block h-5 w-5 bg-background transition-transform ${
+                  splurge.enabled ? "translate-x-8" : "translate-x-1"
+                }`}
+              />
+            </button>
+          </div>
+
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <label className="block">
+              <span className="label-mono text-muted-foreground">Amount (₹)</span>
+              <input
+                type="number"
+                value={splurge.amount || ""}
+                placeholder="500"
+                onChange={(e) => setSplurge({ ...splurge, amount: Number(e.target.value) || 0 })}
+                className="mt-3 w-full border border-border bg-background px-4 py-3 font-display text-lg text-foreground outline-none focus:border-primary"
+              />
+            </label>
+            <div>
+              <span className="label-mono text-muted-foreground">Resets</span>
+              <div className="mt-3 flex gap-3">
+                {(["weekly", "monthly"] as const).map((p) => (
+                  <button
+                    key={p}
+                    onClick={() => setSplurge({ ...splurge, period: p })}
+                    className={`label-mono border px-5 py-3 capitalize ${
+                      splurge.period === p
+                        ? "border-primary text-primary"
+                        : "border-border text-muted-foreground"
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <p className="mt-6 font-mono text-xs text-muted-foreground">
+            {splurge.enabled
+              ? `${inr(splurge.left)} of ${inr(splurge.amount)} left ${splurge.periodLabel} · ${splurge.resetsLabel}`
+              : "Turn this on to see it on your dashboard and log against it."}
+          </p>
+        </Card>
 
 
         <Card>
