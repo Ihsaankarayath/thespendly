@@ -835,6 +835,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       monthExpenses,
       status,
       peerAverages,
+      splurge,
+      setSplurge,
       shareStats,
       setShareStats,
       cloud,
