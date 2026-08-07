@@ -806,6 +806,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
             phone: p.phone,
             lifestyle: p.lifestyle,
             accommodation: p.accommodation,
+            timezone,
           },
           { onConflict: "id" },
         );
