@@ -10,6 +10,7 @@ import {
 } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "./auth";
+import { deviceTimeZone, isValidTimeZone, zonedNow, isoDate, monthKey } from "./timezone";
 
 export type Expense = {
   id: string;
@@ -167,6 +168,8 @@ export type Profile = {
   phone: string;
   lifestyle: string;
   accommodation: string;
+  /** IANA timezone, e.g. "Asia/Kolkata". Auto-detected from the device. */
+  timezone: string;
 };
 
 const defaultProfile: Profile = {
@@ -178,6 +181,7 @@ const defaultProfile: Profile = {
   phone: "+91 98860 00000",
   lifestyle: "Moderate",
   accommodation: "PG",
+  timezone: "Asia/Kolkata",
 };
 
 export type PeerAverage = { category: string; average: number; students: number };
@@ -203,6 +207,8 @@ type Store = {
   remaining: number;
   byCategory: { name: string; amount: number }[];
   history: MonthRecord[];
+  timezone: string;
+  todayKey: string;
   currentMonthKey: string;
   currentMonthName: string;
   currentMonthLabel: string;
@@ -246,10 +252,9 @@ const MONTHS = [
   "December",
 ];
 
-const iso = (d: Date) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const iso = isoDate;
 const monthStart = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
-const monthKeyOf = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+const monthKeyOf = monthKey;
 
 const isUuid = (v: string) =>
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
@@ -303,19 +308,32 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
   const [history, setHistory] = useState<MonthRecord[]>(() => makeHistory());
 
-  // Real current month, re-evaluated on a timer so the app rolls over on its own.
-  const [currentMonthKey, setCurrentMonthKey] = useState(() => monthKeyOf(new Date()));
+  // The user's real timezone. Detected from the device on mount and kept in
+  // sync with it (travelling updates it), persisted with the profile.
+  const [timezone, setTimezoneState] = useState<string>(defaultProfile.timezone);
 
-  // Real current day, so weekly/monthly splurge windows roll over on their own.
-  const [todayKey, setTodayKey] = useState(() => iso(new Date()));
+  useEffect(() => {
+    const tz = deviceTimeZone();
+    if (isValidTimeZone(tz)) setTimezoneState(tz);
+  }, []);
+
+  // Real current month in the user's timezone, re-evaluated on a timer so the
+  // app rolls over on its own.
+  const [currentMonthKey, setCurrentMonthKey] = useState(() => monthKeyOf(zonedNow(defaultProfile.timezone)));
+
+  // Real current day in the user's timezone, so weekly/monthly splurge windows
+  // roll over on their own.
+  const [todayKey, setTodayKey] = useState(() => iso(zonedNow(defaultProfile.timezone)));
 
   useEffect(() => {
     const tick = () => {
-      const key = monthKeyOf(new Date());
+      const now = zonedNow(timezone);
+      const key = monthKeyOf(now);
       setCurrentMonthKey((prev) => (prev === key ? prev : key));
-      const day = iso(new Date());
+      const day = iso(now);
       setTodayKey((prev) => (prev === day ? prev : day));
     };
+    tick();
     const id = setInterval(tick, 60_000);
     const onFocus = () => tick();
     window.addEventListener("focus", onFocus);
@@ -325,7 +343,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("focus", onFocus);
       document.removeEventListener("visibilitychange", onFocus);
     };
-  }, []);
+  }, [timezone]);
 
   // Splurge settings live on the device (per browser), hydrated after mount.
   useEffect(() => {
@@ -361,14 +379,17 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     if (!user) return;
     setLoading(true);
 
-    const now = new Date();
+    const now = zonedNow(timezone);
     const windowStart = iso(new Date(now.getFullYear(), now.getMonth() - 5, 1));
     const mStart = iso(monthStart(now));
 
     // Carry the previous month's budget forward if this month has no row yet
     // (the scheduled job does this for everyone monthly; this covers users who
     // open the app before/without the job having run for them).
-    await supabase.rpc("ensure_current_month_budget");
+    await supabase.rpc("ensure_current_month_budget", {
+      _year: now.getFullYear(),
+      _month: now.getMonth() + 1,
+    });
 
     const [cats, subs, sources, txs, budgets, goalRows, prof] = await Promise.all([
       supabase.from("categories").select("id,name"),
@@ -468,7 +489,13 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       phone: row?.phone ?? localProfile.phone,
       lifestyle: row?.lifestyle || localProfile.lifestyle,
       accommodation: row?.accommodation || localProfile.accommodation,
+      timezone,
     });
+
+    // Keep the stored timezone aligned with the device (e.g. after travelling).
+    if ((row as { timezone?: string } | null)?.timezone !== timezone) {
+      void supabase.from("profiles").upsert({ id: user.id, timezone }, { onConflict: "id" });
+    }
     setShareStatsState(
       Boolean((prof.data as { share_anonymous_stats?: boolean } | null)?.share_anonymous_stats),
     );
@@ -487,7 +514,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     setLoading(false);
     setHydrated(true);
-  }, [user, currentMonthKey]);
+  }, [user, currentMonthKey, timezone]);
 
 
   useEffect(() => {
@@ -567,7 +594,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       setIncomeState(next);
       if (!user) return;
       void (async () => {
-        const now = new Date();
+        const now = zonedNow(timezone);
         const on = iso(now);
         const mStart = iso(monthStart(now));
         const nextMonth = iso(new Date(now.getFullYear(), now.getMonth() + 1, 1));
@@ -796,8 +823,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         throw error;
       }
       const peers = await supabase.rpc("get_peer_category_averages", {
-        _year: new Date().getFullYear(),
-        _month: new Date().getMonth() + 1,
+        _year: zonedNow(timezone).getFullYear(),
+        _month: zonedNow(timezone).getMonth() + 1,
       });
       setPeerAverages(
         (peers.data ?? []).map((r) => ({
@@ -829,6 +856,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       remaining,
       byCategory,
       history,
+      timezone,
+      todayKey,
       currentMonthKey,
       currentMonthName: MONTHS[Number(currentMonthKey.slice(5, 7)) - 1],
       currentMonthLabel: `${MONTHS[Number(currentMonthKey.slice(5, 7)) - 1]} ${currentMonthKey.slice(0, 4)}`,
@@ -857,7 +886,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         setGoals(defaultGoals);
       },
     };
-  }, [income, expenses, goals, profile, history, currentMonthKey, todayKey, splurgeSettings, peerAverages, shareStats, user, cloud, authLoading, loading, ensureCategory]);
+  }, [income, expenses, goals, profile, history, timezone, currentMonthKey, todayKey, splurgeSettings, peerAverages, shareStats, user, cloud, authLoading, loading, ensureCategory]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
