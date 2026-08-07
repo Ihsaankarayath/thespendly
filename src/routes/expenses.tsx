@@ -68,7 +68,7 @@ function Expenses() {
       name: "General",
       category: quickCategory,
       amount: value,
-      date: new Date().toISOString().slice(0, 10),
+      date: todayKey,
     });
     setQuickAmount("");
   };
@@ -92,7 +92,7 @@ function Expenses() {
       name,
       category,
       amount: value,
-      date: new Date().toISOString().slice(0, 10),
+      date: todayKey,
     });
     setAmount("");
   };

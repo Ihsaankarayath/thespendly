@@ -68,6 +68,7 @@ function Assistant() {
             content: m.text,
           })),
           snapshot: {
+            timezone,
             totalIncome,
             totalExpenses,
             remaining,
