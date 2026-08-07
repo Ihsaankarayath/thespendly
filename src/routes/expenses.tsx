@@ -50,7 +50,8 @@ export const Route = createFileRoute("/expenses")({
 });
 
 function Expenses() {
-  const { expenses, addExpense, updateExpense, removeExpense, totalExpenses } = useBudget();
+  const { expenses, addExpense, updateExpense, removeExpense, totalExpenses, todayKey } =
+    useBudget();
   const [category, setCategory] = useState(CATEGORY_NAMES[0]);
   const [name, setName] = useState(CATEGORIES[CATEGORY_NAMES[0]][0]);
   const [amount, setAmount] = useState("");
@@ -68,7 +69,7 @@ function Expenses() {
       name: "General",
       category: quickCategory,
       amount: value,
-      date: new Date().toISOString().slice(0, 10),
+      date: todayKey,
     });
     setQuickAmount("");
   };
@@ -92,7 +93,7 @@ function Expenses() {
       name,
       category,
       amount: value,
-      date: new Date().toISOString().slice(0, 10),
+      date: todayKey,
     });
     setAmount("");
   };

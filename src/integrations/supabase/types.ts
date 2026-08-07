@@ -119,6 +119,7 @@ export type Database = {
           name: string
           phone: string
           share_anonymous_stats: boolean
+          timezone: string
           updated_at: string
           year: string
         }
@@ -133,6 +134,7 @@ export type Database = {
           name?: string
           phone?: string
           share_anonymous_stats?: boolean
+          timezone?: string
           updated_at?: string
           year?: string
         }
@@ -147,6 +149,7 @@ export type Database = {
           name?: string
           phone?: string
           share_anonymous_stats?: boolean
+          timezone?: string
           updated_at?: string
           year?: string
         }
@@ -382,7 +385,10 @@ export type Database = {
     }
     Functions: {
       carry_forward_monthly_budgets: { Args: never; Returns: number }
-      ensure_current_month_budget: { Args: never; Returns: boolean }
+      ensure_current_month_budget: {
+        Args: { _month?: number; _year?: number }
+        Returns: boolean
+      }
       generate_due_recurring_transactions: { Args: never; Returns: number }
       get_monthly_summary: {
         Args: { _month: number; _year: number }
