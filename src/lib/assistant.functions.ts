@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 
 export type BudgetSnapshot = {
+  /** The user's IANA timezone, detected on their device. */
+  timezone?: string;
   totalIncome: number;
   totalExpenses: number;
   remaining: number;
@@ -31,13 +33,30 @@ export const askAssistant = createServerFn({ method: "POST" })
     const s = data.snapshot;
 
     // Real-world "today" computed on the server at request time.
-    const now = new Date();
-    const todayISO = now.toISOString().slice(0, 10);
+    // "Now" in the user's own timezone, not the server's UTC clock.
+    const tz = (() => {
+      const candidate = data.snapshot.timezone;
+      if (!candidate) return "Asia/Kolkata";
+      try {
+        new Intl.DateTimeFormat("en-US", { timeZone: candidate });
+        return candidate;
+      } catch {
+        return "Asia/Kolkata";
+      }
+    })();
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: tz,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(new Date());
+    const part = (t: string) => Number(parts.find((p) => p.type === t)?.value ?? "0");
+    const now = new Date(part("year"), part("month") - 1, part("day"));
+    const todayISO = `${part("year")}-${String(part("month")).padStart(2, "0")}-${String(part("day")).padStart(2, "0")}`;
     const todayLabel = now.toLocaleDateString("en-IN", {
       day: "numeric",
       month: "long",
       year: "numeric",
-      timeZone: "Asia/Kolkata",
     });
 
     // Whole calendar months between today and a deadline (rounded up, min 1).
@@ -66,7 +85,7 @@ export const askAssistant = createServerFn({ method: "POST" })
       .join("; ");
 
     const context = [
-      `TODAY'S REAL DATE: ${todayISO} (${todayLabel}, IST). Use this exact date for every date/time calculation.`,
+      `TODAY'S REAL DATE: ${todayISO} (${todayLabel}, ${tz}). Use this exact date for every date/time calculation.`,
 
       `Total income this month: ₹${Math.round(s.totalIncome)}`,
       `Total expenses this month: ₹${Math.round(s.totalExpenses)}`,
