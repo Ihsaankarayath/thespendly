@@ -72,10 +72,19 @@ export type SplurgeState = SplurgeSettings & {
   /** 0..1 of the allowance used this period. */
   used: number;
   periodStart: string;
+  /** ISO date the allowance refills on. */
+  nextReset: string;
+  /** Whole days until the allowance refills (0 = today). */
+  daysUntilReset: number;
+  /** e.g. "Resets in 3 days" / "Resets tomorrow". */
+  countdownLabel: string;
   /** e.g. "resets Monday" / "resets 1 September". */
   resetsLabel: string;
   periodLabel: string;
+  /** Subtle caption, e.g. "No guilt spending — resets weekly." */
+  caption: string;
 };
+
 
 /** Start of the current splurge period: Monday for weekly, the 1st for monthly. */
 function splurgePeriodStart(period: SplurgeSettings["period"], now = new Date()) {
