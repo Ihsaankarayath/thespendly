@@ -67,14 +67,18 @@ function Dashboard() {
             <div>
               <p className="label-mono text-primary">Splurge budget</p>
               <p className="mt-2 font-mono text-xs text-muted-foreground">
-                Money you're meant to spend on whatever you want — no tracking guilt.
+                Money that's meant to be spent — no tracking, no guilt. Use it on whatever you
+                want, whenever you want, until it resets.
               </p>
             </div>
-            <p className="font-display text-3xl text-primary">
-              {splurge.left > 0
-                ? `${inr(splurge.left)} of ${inr(splurge.amount)} left ${splurge.periodLabel}`
-                : `${inr(splurge.amount)} used ${splurge.periodLabel}`}
-            </p>
+            <div className="text-right">
+              <p className="font-display text-3xl text-primary">
+                {splurge.left > 0
+                  ? `${inr(splurge.left)} of ${inr(splurge.amount)} left ${splurge.periodLabel}`
+                  : `${inr(splurge.amount)} used ${splurge.periodLabel}`}
+              </p>
+              <p className="mt-2 label-mono text-muted-foreground">{splurge.countdownLabel}</p>
+            </div>
           </div>
 
           <div className="mt-6 h-2 w-full bg-secondary">
@@ -89,8 +93,10 @@ function Dashboard() {
               ? `${inr(splurge.spent)} spent · ${splurge.resetsLabel}`
               : `You've used ${splurge.period === "weekly" ? "this week's" : "this month's"} splurge — ${splurge.resetsLabel}`}
           </p>
+          <p className="mt-2 font-mono text-xs text-muted-foreground">{splurge.caption}</p>
         </section>
       )}
+
 
       <div className="mt-12 grid gap-10 lg:grid-cols-2">
         <Card>
