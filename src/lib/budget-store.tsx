@@ -567,6 +567,10 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     const splurgeSpent = expenses
       .filter((e) => e.category === SPLURGE_CATEGORY && (e.date ?? "") >= iso(pStart))
       .reduce((s, e) => s + e.amount, 0);
+    const daysUntilReset = Math.max(
+      0,
+      Math.round((pNext.getTime() - now.getTime()) / 86_400_000),
+    );
     const splurge: SplurgeState = {
       ...splurgeSettings,
       spent: splurgeSpent,
@@ -576,12 +580,22 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           ? Math.min(1, splurgeSpent / splurgeSettings.amount)
           : 0,
       periodStart: iso(pStart),
+      nextReset: iso(pNext),
+      daysUntilReset,
+      countdownLabel:
+        daysUntilReset === 0
+          ? "Resets today"
+          : daysUntilReset === 1
+            ? "Resets tomorrow"
+            : `Resets in ${daysUntilReset} days`,
       periodLabel: splurgeSettings.period === "weekly" ? "this week" : "this month",
       resetsLabel:
         splurgeSettings.period === "weekly"
           ? "resets Monday"
           : `resets 1 ${MONTHS[pNext.getMonth()]}`,
+      caption: `No guilt spending — resets ${splurgeSettings.period}.`,
     };
+
 
     const setSplurge = (s: SplurgeSettings) => {
       setSplurgeSettings(s);
