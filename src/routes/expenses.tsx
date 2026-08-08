@@ -50,8 +50,9 @@ export const Route = createFileRoute("/expenses")({
 });
 
 function Expenses() {
-  const { expenses, addExpense, updateExpense, removeExpense, totalExpenses, todayKey } =
+  const { expenses, addExpense, updateExpense, removeExpense, totalExpenses, todayKey, splurge } =
     useBudget();
+
   const [category, setCategory] = useState(CATEGORY_NAMES[0]);
   const [name, setName] = useState(CATEGORIES[CATEGORY_NAMES[0]][0]);
   const [amount, setAmount] = useState("");
