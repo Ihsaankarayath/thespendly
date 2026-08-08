@@ -223,9 +223,11 @@ function Settings() {
 
           <p className="mt-6 font-mono text-xs text-muted-foreground">
             {splurge.enabled
-              ? `${inr(splurge.left)} of ${inr(splurge.amount)} left ${splurge.periodLabel} · ${splurge.resetsLabel}`
+              ? `${inr(splurge.left)} of ${inr(splurge.amount)} left ${splurge.periodLabel} · ${splurge.countdownLabel.toLowerCase()} (${splurge.resetsLabel})`
               : "Turn this on to see it on your dashboard and log against it."}
           </p>
+          <p className="mt-2 font-mono text-xs text-muted-foreground">{splurge.caption}</p>
+
         </Card>
 
 
