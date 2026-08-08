@@ -72,10 +72,19 @@ export type SplurgeState = SplurgeSettings & {
   /** 0..1 of the allowance used this period. */
   used: number;
   periodStart: string;
+  /** ISO date the allowance refills on. */
+  nextReset: string;
+  /** Whole days until the allowance refills (0 = today). */
+  daysUntilReset: number;
+  /** e.g. "Resets in 3 days" / "Resets tomorrow". */
+  countdownLabel: string;
   /** e.g. "resets Monday" / "resets 1 September". */
   resetsLabel: string;
   periodLabel: string;
+  /** Subtle caption, e.g. "No guilt spending — resets weekly." */
+  caption: string;
 };
+
 
 /** Start of the current splurge period: Monday for weekly, the 1st for monthly. */
 function splurgePeriodStart(period: SplurgeSettings["period"], now = new Date()) {
@@ -558,6 +567,10 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     const splurgeSpent = expenses
       .filter((e) => e.category === SPLURGE_CATEGORY && (e.date ?? "") >= iso(pStart))
       .reduce((s, e) => s + e.amount, 0);
+    const daysUntilReset = Math.max(
+      0,
+      Math.round((pNext.getTime() - now.getTime()) / 86_400_000),
+    );
     const splurge: SplurgeState = {
       ...splurgeSettings,
       spent: splurgeSpent,
@@ -567,12 +580,22 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           ? Math.min(1, splurgeSpent / splurgeSettings.amount)
           : 0,
       periodStart: iso(pStart),
+      nextReset: iso(pNext),
+      daysUntilReset,
+      countdownLabel:
+        daysUntilReset === 0
+          ? "Resets today"
+          : daysUntilReset === 1
+            ? "Resets tomorrow"
+            : `Resets in ${daysUntilReset} days`,
       periodLabel: splurgeSettings.period === "weekly" ? "this week" : "this month",
       resetsLabel:
         splurgeSettings.period === "weekly"
           ? "resets Monday"
           : `resets 1 ${MONTHS[pNext.getMonth()]}`,
+      caption: `No guilt spending — resets ${splurgeSettings.period}.`,
     };
+
 
     const setSplurge = (s: SplurgeSettings) => {
       setSplurgeSettings(s);

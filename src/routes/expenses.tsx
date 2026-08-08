@@ -50,8 +50,9 @@ export const Route = createFileRoute("/expenses")({
 });
 
 function Expenses() {
-  const { expenses, addExpense, updateExpense, removeExpense, totalExpenses, todayKey } =
+  const { expenses, addExpense, updateExpense, removeExpense, totalExpenses, todayKey, splurge } =
     useBudget();
+
   const [category, setCategory] = useState(CATEGORY_NAMES[0]);
   const [name, setName] = useState(CATEGORIES[CATEGORY_NAMES[0]][0]);
   const [amount, setAmount] = useState("");
@@ -140,7 +141,14 @@ function Expenses() {
             />
             <ActionButton onClick={quickSubmit}>Add</ActionButton>
           </div>
+          {splurge.enabled && quickCategory === SPLURGE_CATEGORY && (
+            <p className="mt-4 font-mono text-xs text-muted-foreground">
+              {splurge.caption} {inr(splurge.left)} left {splurge.periodLabel} ·{" "}
+              {splurge.countdownLabel.toLowerCase()}.
+            </p>
+          )}
         </div>
+
 
         <Card>
 

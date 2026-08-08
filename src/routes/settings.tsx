@@ -167,9 +167,11 @@ function Settings() {
         <Card>
           <p className="label-mono text-primary">Splurge budget</p>
           <p className="mt-2 font-mono text-xs leading-relaxed text-muted-foreground">
-            Money you're meant to spend on whatever you want — no tracking guilt. Pick an amount and
-            how often it refills; it resets on schedule instead of rolling over.
+            Money that's meant to be spent — no tracking, no guilt. Use it on whatever you want,
+            whenever you want, until it resets. Pick an amount and how often it refills; it resets
+            on schedule instead of rolling over.
           </p>
+
 
           <div className="mt-8 flex items-start justify-between gap-6 border-y border-border py-5">
             <p className="font-display text-lg">Use a splurge budget</p>
@@ -221,9 +223,11 @@ function Settings() {
 
           <p className="mt-6 font-mono text-xs text-muted-foreground">
             {splurge.enabled
-              ? `${inr(splurge.left)} of ${inr(splurge.amount)} left ${splurge.periodLabel} · ${splurge.resetsLabel}`
+              ? `${inr(splurge.left)} of ${inr(splurge.amount)} left ${splurge.periodLabel} · ${splurge.countdownLabel.toLowerCase()} (${splurge.resetsLabel})`
               : "Turn this on to see it on your dashboard and log against it."}
           </p>
+          <p className="mt-2 font-mono text-xs text-muted-foreground">{splurge.caption}</p>
+
         </Card>
 
 
