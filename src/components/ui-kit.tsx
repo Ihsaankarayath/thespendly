@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SiteFooter, SiteHeader } from "./site-chrome";
+import { MonthRolloverNotice } from "./month-rollover-notice";
 
 export function PageShell({
   eyebrow,
