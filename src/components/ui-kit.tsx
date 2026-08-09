@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SiteFooter, SiteHeader } from "./site-chrome";
+import { MonthRolloverNotice } from "./month-rollover-notice";
 
 export function PageShell({
   eyebrow,
@@ -16,7 +17,9 @@ export function PageShell({
     <div className="min-h-screen grid-bg">
       <SiteHeader />
       <main className="mx-auto max-w-[110rem] px-6 py-16 lg:px-12 lg:py-24">
+        <MonthRolloverNotice />
         <p className="label-mono text-primary print:hidden">{eyebrow}</p>
+
         <h1 className="mt-5 font-display text-5xl font-bold tracking-tighter sm:text-6xl lg:text-8xl print:mt-0 print:text-2xl">
           {title}
         </h1>
