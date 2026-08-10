@@ -40,7 +40,7 @@ export const Route = createFileRoute("/expenses")({
       { property: "og:title", content: "Expense Categories — Spendly" },
       {
         property: "og:description",
-        content: "Track student spending across eight categories with full add, edit and search.",
+        content: "Track your spending across eight categories with full add, edit and search.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -103,7 +103,7 @@ function Expenses() {
     <PageShell
       eyebrow="03 — Expense Categories"
       title="Every rupee, filed."
-      lede="Eight categories, each with the sub-categories a Bangalore student actually uses. Add what you plan to spend, correct it when reality disagrees."
+      lede="Eight categories, each with the sub-categories you actually use. Add what you plan to spend, correct it when reality disagrees."
     >
       <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr]">
         <div className="space-y-6">

@@ -41,8 +41,8 @@ export type MonthRecord = { month: string; budget: number; expenses: number };
 export const SPLURGE_CATEGORY = "Splurge";
 
 export const CATEGORIES: Record<string, string[]> = {
-  Accommodation: ["PG Rent", "Hostel Fee", "Electricity"],
-  Food: ["Mess", "Restaurants", "Groceries", "Snacks"],
+  Accommodation: ["Rent", "Maintenance", "Electricity"],
+  Food: ["Canteen", "Restaurants", "Groceries", "Snacks"],
   Transport: ["Metro", "BMTC Bus", "Auto", "Fuel", "Rapido/Uber"],
   Bills: ["Mobile Recharge", "Internet", "OTT Subscriptions"],
   Education: ["Books", "Stationery", "Lab Fees", "Online Courses"],
@@ -126,8 +126,8 @@ const defaultIncome: Income = {
 };
 
 const demoSeed: { id: string; name: string; category: string; amount: number; day: number }[] = [
-  { id: "e1", name: "PG Rent", category: "Accommodation", amount: 8000, day: 1 },
-  { id: "e2", name: "Mess", category: "Food", amount: 2600, day: 2 },
+  { id: "e1", name: "Rent", category: "Accommodation", amount: 8000, day: 1 },
+  { id: "e2", name: "Canteen", category: "Food", amount: 2600, day: 2 },
   { id: "e3", name: "Restaurants", category: "Food", amount: 1400, day: 9 },
   { id: "e4", name: "Metro", category: "Transport", amount: 900, day: 5 },
   { id: "e5", name: "BMTC Bus", category: "Transport", amount: 600, day: 12 },
@@ -149,7 +149,7 @@ function makeDefaultExpenses(now = new Date()): Expense[] {
 const defaultGoals: Goal[] = [
   { id: "g1", name: "New Laptop", target: 80000, saved: 28000, deadline: "December 2026" },
   { id: "g2", name: "Emergency Fund", target: 20000, saved: 9500, deadline: "March 2027" },
-  { id: "g3", name: "College Trip", target: 12000, saved: 4200, deadline: "October 2026" },
+  { id: "g3", name: "Trip", target: 12000, saved: 4200, deadline: "October 2026" },
 ];
 
 const DEMO_HISTORY_TOTALS = [15000, 16200, 13500, 14800, 12900, 15600];
@@ -183,13 +183,13 @@ export type Profile = {
 
 const defaultProfile: Profile = {
   name: "Ihsan Karayath",
-  college: "Christ University",
-  course: "BCA",
+  college: "Acme Corp",
+  course: "Analyst",
   year: "2nd Year",
-  email: "ihsan@student.christ.in",
+  email: "ihsan@example.com",
   phone: "+91 98860 00000",
   lifestyle: "Moderate",
-  accommodation: "PG",
+  accommodation: "Shared Flat",
   timezone: "Asia/Kolkata",
 };
 

@@ -138,7 +138,7 @@ function Settings() {
             <div>
               <p className="font-display text-lg">Anonymous spending comparison</p>
               <p className="mt-2 font-mono text-xs leading-relaxed text-muted-foreground">
-                Opt in to add your monthly category totals to the student averages shown on the
+                Opt in to add your monthly category totals to the anonymous averages shown on the
                 dashboard. Only averages are ever shared — never your transactions, name or email.
               </p>
             </div>

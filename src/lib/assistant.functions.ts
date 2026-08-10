@@ -115,11 +115,11 @@ export const askAssistant = createServerFn({ method: "POST" })
           .map((h) => `${h.month}: budget ₹${Math.round(h.budget)}, spent ₹${Math.round(h.expenses)}`)
           .join("; ") || "none"
       }`,
-      `Anonymous peer averages this month (average spend per category across opted-in students, aggregate only): ${
+      `Anonymous peer averages this month (average spend per category across opted-in users, aggregate only): ${
         (s.peerAverages ?? [])
           .map(
             (p) =>
-              `${p.category} ₹${Math.round(p.average)} (${p.students} students)`,
+              `${p.category} ₹${Math.round(p.average)} (${p.students} users)`,
           )
           .join(", ") || "not available"
       }`,
@@ -140,7 +140,7 @@ export const askAssistant = createServerFn({ method: "POST" })
           {
             role: "system",
             content:
-              "You are Spendly, a budgeting assistant for a student in Bangalore, India. " +
+              "You are Spendly, a budgeting assistant for a user in Bangalore, India. " +
               "Answer ONLY using the user's real budget data below. Use ₹ and Indian number formatting. " +
               "Be concrete and numeric, keep answers under 120 words, and give practical next steps. " +
               `Today is ${todayISO}. Never assume any other current date. ` +

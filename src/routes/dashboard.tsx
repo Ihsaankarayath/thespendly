@@ -14,7 +14,7 @@ export const Route = createFileRoute("/dashboard")({
       { property: "og:title", content: "Dashboard — Spendly" },
       {
         property: "og:description",
-        content: "Your student budget at a glance: cards, charts and spending insights.",
+        content: "Your monthly budget at a glance: cards, charts and spending insights.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -102,7 +102,7 @@ function Dashboard() {
         <Card>
           <p className="label-mono text-muted-foreground">Category split</p>
           <p className="mt-2 font-mono text-xs text-muted-foreground">
-            Compared with the anonymous average of students who opted in.
+            Compared with the anonymous average of users who opted in.
           </p>
           <ul className="mt-8 space-y-5">
             {byCategory.map((c) => {
@@ -121,12 +121,12 @@ function Dashboard() {
                   </div>
                   <p className="mt-2 font-mono text-xs text-muted-foreground">
                     {peer
-                      ? `avg. among students: ${inr(peer.average)} · ${
+                      ? `avg. among users: ${inr(peer.average)} · ${
                           c.amount > peer.average
                             ? `${inr(c.amount - peer.average)} above`
                             : `${inr(peer.average - c.amount)} below`
                         } (${peer.students} opted in)`
-                      : "avg. among students: not enough data yet"}
+                      : "avg. among users: not enough data yet"}
                   </p>
                 </li>
               );

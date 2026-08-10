@@ -11,12 +11,12 @@ export const Route = createFileRoute("/profile")({
       {
         name: "description",
         content:
-          "Store your college details, financial profile and budgeting preferences so every new month starts pre-filled.",
+          "Store your personal details, financial profile and budgeting preferences so every new month starts pre-filled.",
       },
       { property: "og:title", content: "Profile — Spendly" },
       {
         property: "og:description",
-        content: "Save your student and financial profile so budgets fill themselves in.",
+        content: "Save your personal and financial profile so budgets fill themselves in.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -67,7 +67,7 @@ function ProfilePage() {
     <PageShell
       eyebrow="08 — Profile"
       title="Set it once."
-      lede="Your college details and typical finances live here, so the planner opens pre-filled every month."
+      lede="Your personal details and typical finances live here, so the planner opens pre-filled every month."
     >
       <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
         <Stat label="Member since" value="Aug 2026" />
@@ -81,13 +81,13 @@ function ProfilePage() {
           <p className="label-mono text-muted-foreground">Personal information</p>
           <div className="mt-8 space-y-6">
             <Field label="Name" type="text" value={draft.name} onChange={set("name")} />
-            <Field label="College" type="text" value={draft.college} onChange={set("college")} />
-            <Field label="Course" type="text" value={draft.course} onChange={set("course")} />
+            <Field label="Organisation" type="text" value={draft.college} onChange={set("college")} />
+            <Field label="Occupation" type="text" value={draft.course} onChange={set("course")} />
             <Select
-              label="Year of study"
+              label="Experience"
               value={draft.year}
               onChange={set("year")}
-              options={["1st Year", "2nd Year", "3rd Year", "4th Year", "Postgraduate"]}
+              options={["1st Year", "2nd Year", "3rd Year", "4th Year", "5+ Years"]}
             />
             <Field label="Email" type="email" value={draft.email} onChange={set("email")} />
             <Field label="Phone" type="tel" value={draft.phone} onChange={set("phone")} />
@@ -115,7 +115,7 @@ function ProfilePage() {
           <p className="label-mono text-muted-foreground">Financial profile</p>
           <div className="mt-8 space-y-6">
             <Field label="Monthly allowance" value={income.allowance} onChange={setMoney("allowance")} />
-            <Field label="Scholarship" value={income.scholarship} onChange={setMoney("scholarship")} />
+            <Field label="Other income" value={income.scholarship} onChange={setMoney("scholarship")} />
             <Field label="Part-time income" value={income.partTime} onChange={setMoney("partTime")} />
             <Field label="From parents" value={income.parents} onChange={setMoney("parents")} />
             <Field
@@ -133,13 +133,13 @@ function ProfilePage() {
               label="Lifestyle"
               value={profile.lifestyle}
               onChange={setPref("lifestyle")}
-              options={["Budget Student", "Moderate", "Premium"]}
+              options={["Budget", "Moderate", "Premium"]}
             />
             <Select
               label="Accommodation"
               value={profile.accommodation}
               onChange={setPref("accommodation")}
-              options={["Hostel", "PG", "Shared Flat", "Individual Flat"]}
+              options={["Rented Room", "Shared Room", "Shared Flat", "Individual Flat"]}
             />
           </div>
           <p className="mt-10 border-t border-border pt-6 font-serif text-lg text-muted-foreground">

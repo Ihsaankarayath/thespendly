@@ -12,7 +12,7 @@ export const Route = createFileRoute("/auth")({
       {
         name: "description",
         content:
-          "Create your Spendly account to sync your student budget, expenses, savings goals and monthly history securely across devices.",
+          "Create your Spendly account to sync your budget, expenses, savings goals and monthly history securely across devices.",
       },
       { property: "og:title", content: "Sign In or Create Account — Spendly" },
       {
@@ -149,7 +149,7 @@ function AuthPage() {
               type="email"
               value={email}
               onChange={setEmail}
-              placeholder="you@college.edu"
+              placeholder="you@example.com"
             />
             <Field
               label="Password"
