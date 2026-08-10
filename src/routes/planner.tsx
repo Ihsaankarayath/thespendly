@@ -9,12 +9,12 @@ export const Route = createFileRoute("/planner")({
       {
         name: "description",
         content:
-          "Enter your allowance, scholarship, parental support and part-time income, set a savings target, and see your remaining balance and budget health instantly.",
+          "Enter your salary, allowances, transfers and side income, set a savings target, and see your remaining balance and budget health instantly.",
       },
       { property: "og:title", content: "Budget Planner — Spendly" },
       {
         property: "og:description",
-        content: "Plan your monthly student budget and see your budget health instantly.",
+        content: "Plan your monthly budget and see your budget health instantly.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -42,7 +42,7 @@ function Planner() {
           <p className="label-mono text-muted-foreground">Money coming in</p>
           <div className="mt-8 grid gap-6 sm:grid-cols-2">
             <Field label="Monthly allowance" value={income.allowance} onChange={set("allowance")} />
-            <Field label="Scholarship" value={income.scholarship} onChange={set("scholarship")} />
+            <Field label="Other income" value={income.scholarship} onChange={set("scholarship")} />
             <Field label="From parents" value={income.parents} onChange={set("parents")} />
             <Field label="Part-time income" value={income.partTime} onChange={set("partTime")} />
             <Field

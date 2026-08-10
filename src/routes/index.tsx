@@ -10,13 +10,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "A student budget planner built for Bangalore: allocate rent, food and transport up front, track categories, set savings goals, and get AI budget guidance.",
+          "A budget planner built for Bangalore: allocate rent, food and transport up front, track categories, set savings goals, and get AI budget guidance.",
       },
       { property: "og:title", content: "Spendly — Plan Your Month Before You Spend It" },
       {
         property: "og:description",
         content:
-          "A student budget planner built for Bangalore: allocate rent, food and transport up front, track categories, set savings goals, and get AI budget guidance.",
+          "A budget planner built for Bangalore: allocate rent, food and transport up front, track categories, set savings goals, and get AI budget guidance.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -25,12 +25,12 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const chips = ["Student budget planner", "Built for Bangalore", "Plan before you spend"];
+const chips = ["Budget planner", "Built for Bangalore", "Plan before you spend"];
 
 const questions = [
   "Is ₹12,000 enough for a month?",
   "How much should I spend on food?",
-  "Can I afford a PG near my college?",
+  "Can I afford a bigger place?",
   "How much do I keep aside for transport?",
   "What's left after paying rent?",
 ];
@@ -40,7 +40,7 @@ const features = [
     n: "01",
     to: "/planner",
     title: "Budget Planner",
-    body: "Allowance, scholarship, money from parents and part-time income in — savings target and budget health out.",
+    body: "Salary, allowances, transfers and side income in — savings target and budget health out.",
   },
   {
     n: "02",
@@ -103,7 +103,7 @@ function Index() {
                 <span className="text-primary">less.</span>
               </h1>
               <p className="mt-10 max-w-2xl font-serif text-2xl leading-[1.35] lg:text-4xl">
-                We help students plan a month before they live it — rent, food, transport and
+                We help you plan a month before you live it — rent, food, transport and
                 savings, allocated up front instead of regretted later.
               </p>
               <div className="mt-10 flex flex-wrap gap-3">

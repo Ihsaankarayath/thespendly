@@ -10,7 +10,7 @@ export const Route = createFileRoute("/goals")({
       {
         name: "description",
         content:
-          "Set savings goals for a laptop, phone, bike, college trip or emergency fund, add a target and deadline, and log progress every month.",
+          "Set savings goals for a laptop, phone, bike, trip or emergency fund, add a target and deadline, and log progress every month.",
       },
       { property: "og:title", content: "Savings Goals — Spendly" },
       {
@@ -69,7 +69,7 @@ function Goals() {
             <ActionButton onClick={create}>Add goal</ActionButton>
           </div>
           <p className="mt-10 border-t border-border pt-6 font-mono text-xs leading-relaxed text-muted-foreground">
-            Ideas: New Laptop · Phone · Bike · College Trip · Emergency Fund
+            Ideas: New Laptop · Phone · Bike · Trip · Emergency Fund
           </p>
         </Card>
 

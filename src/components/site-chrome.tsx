@@ -103,7 +103,7 @@ export function SiteFooter() {
               Spendly<span className="text-primary">.</span>
             </p>
             <p className="mt-3 max-w-sm font-serif text-lg text-muted-foreground">
-              A student budget planner built for Bangalore — plan the month before you live it.
+              A budget planner built for Bangalore — plan the month before you live it.
             </p>
           </div>
           <div className="grid grid-cols-2 gap-3">
