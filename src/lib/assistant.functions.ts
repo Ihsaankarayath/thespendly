@@ -119,7 +119,7 @@ export const askAssistant = createServerFn({ method: "POST" })
         (s.peerAverages ?? [])
           .map(
             (p) =>
-              `${p.category} ₹${Math.round(p.average)} (${p.students} students)`,
+              `${p.category} ₹${Math.round(p.average)} (${p.students} users)`,
           )
           .join(", ") || "not available"
       }`,
