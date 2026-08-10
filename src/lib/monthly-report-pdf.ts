@@ -1,0 +1,150 @@
+/**
+ * Server-side generator for the Monthly Report PDF.
+ *
+ * Mirrors the "Print / save as PDF" output of the Monthly History page:
+ * just the report table and the budget trend graph — no navigation, no
+ * buttons, no footer.
+ */
+import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+
+export type ReportRow = {
+  month: string;
+  budget: number;
+  expenses: number;
+  savings: number;
+};
+
+const MINT = rgb(0.204, 0.827, 0.6);
+const INK = rgb(0.08, 0.09, 0.09);
+const MUTED = rgb(0.45, 0.47, 0.47);
+const LINE = rgb(0.85, 0.86, 0.86);
+
+const money = (n: number) =>
+  `Rs ${Math.round(n).toLocaleString("en-IN")}`;
+
+export async function buildMonthlyReportPdf(opts: {
+  name: string;
+  reportMonthLabel: string;
+  rows: ReportRow[];
+}): Promise<Uint8Array> {
+  const { name, reportMonthLabel, rows } = opts;
+
+  const pdf = await PDFDocument.create();
+  pdf.setTitle(`Spendly — ${reportMonthLabel} report`);
+  const sans = await pdf.embedFont(StandardFonts.Helvetica);
+  const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+
+  const W = 595.28;
+  const H = 841.89;
+  const M = 56;
+
+  // ---------- Page 1: report table ----------
+  const page = pdf.addPage([W, H]);
+  let y = H - M;
+
+  page.drawText("SPENDLY", { x: M, y, size: 9, font: bold, color: MINT });
+  y -= 34;
+  page.drawText(`${reportMonthLabel} report`, { x: M, y, size: 24, font: bold, color: INK });
+  y -= 18;
+  page.drawText(name ? `Prepared for ${name}` : "Monthly budget report", {
+    x: M,
+    y,
+    size: 10,
+    font: sans,
+    color: MUTED,
+  });
+
+  y -= 40;
+  const cols = [M, M + 200, M + 300, M + 400];
+  const headers = ["Month", "Budget", "Expenses", "Savings"];
+  headers.forEach((h, i) => {
+    page.drawText(h.toUpperCase(), {
+      x: cols[i]!,
+      y,
+      size: 8,
+      font: bold,
+      color: MUTED,
+    });
+  });
+  y -= 10;
+  page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.7, color: LINE });
+
+  for (const r of rows) {
+    y -= 26;
+    page.drawText(r.month, { x: cols[0]!, y, size: 11, font: sans, color: INK });
+    page.drawText(money(r.budget), { x: cols[1]!, y, size: 10, font: sans, color: INK });
+    page.drawText(money(r.expenses), { x: cols[2]!, y, size: 10, font: sans, color: INK });
+    page.drawText(money(r.savings), {
+      x: cols[3]!,
+      y,
+      size: 10,
+      font: sans,
+      color: r.savings >= 0 ? MINT : rgb(0.78, 0.28, 0.28),
+    });
+    y -= 10;
+    page.drawLine({ start: { x: M, y }, end: { x: W - M, y }, thickness: 0.4, color: LINE });
+  }
+
+  const best = [...rows].sort((a, b) => b.savings - a.savings)[0];
+  if (best) {
+    y -= 44;
+    page.drawText(`Best month: ${best.month} — saved ${money(best.savings)}`, {
+      x: M,
+      y,
+      size: 12,
+      font: sans,
+      color: INK,
+    });
+  }
+
+  // ---------- Page 2: budget trend ----------
+  const chart = pdf.addPage([W, H]);
+  let cy = H - M;
+  chart.drawText("BUDGET TREND", { x: M, y: cy, size: 9, font: bold, color: MUTED });
+  cy -= 30;
+  chart.drawText("Expenses over time", { x: M, y: cy, size: 18, font: bold, color: INK });
+
+  const plotX = M;
+  const plotW = W - M * 2;
+  const plotTop = cy - 40;
+  const plotH = 300;
+  const plotBottom = plotTop - plotH;
+  const max = Math.max(1, ...rows.map((r) => Math.max(r.budget, r.expenses)));
+
+  chart.drawLine({
+    start: { x: plotX, y: plotBottom },
+    end: { x: plotX + plotW, y: plotBottom },
+    thickness: 0.7,
+    color: LINE,
+  });
+
+  const pts = rows.map((r, i) => ({
+    x: plotX + (rows.length === 1 ? plotW / 2 : (i / (rows.length - 1)) * plotW),
+    y: plotBottom + (r.expenses / max) * plotH * 0.9,
+  }));
+
+  for (let i = 1; i < pts.length; i++) {
+    chart.drawLine({
+      start: pts[i - 1]!,
+      end: pts[i]!,
+      thickness: 1.4,
+      color: MINT,
+    });
+  }
+  for (const p of pts) {
+    chart.drawCircle({ x: p.x, y: p.y, size: 2.4, color: MINT });
+  }
+  rows.forEach((r, i) => {
+    const label = r.month.slice(0, 3);
+    const w = sans.widthOfTextAtSize(label, 8);
+    chart.drawText(label, {
+      x: Math.min(Math.max(pts[i]!.x - w / 2, plotX), plotX + plotW - w),
+      y: plotBottom - 16,
+      size: 8,
+      font: sans,
+      color: MUTED,
+    });
+  });
+
+  return pdf.save();
+}
