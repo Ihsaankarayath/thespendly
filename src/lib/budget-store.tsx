@@ -950,7 +950,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         setGoals(defaultGoals);
       },
     };
-  }, [income, expenses, goals, profile, history, timezone, currentMonthKey, todayKey, splurgeSettings, peerAverages, shareStats, user, cloud, authLoading, loading, ensureCategory]);
+  }, [income, expenses, goals, profile, history, timezone, currentMonthKey, todayKey, splurgeSettings, peerAverages, stats, shareStats, user, cloud, authLoading, loading, ensureCategory]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
