@@ -242,6 +242,7 @@ type Store = {
   monthExpenses: Expense[];
   status: { label: string; tone: "good" | "warn" | "bad" };
   peerAverages: PeerAverage[];
+  stats: AccountStats;
   splurge: SplurgeState;
   setSplurge: (s: SplurgeSettings) => void;
   shareStats: boolean;
