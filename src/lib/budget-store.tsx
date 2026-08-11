@@ -540,6 +540,25 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       })),
     );
 
+    // Real account stats: signup date, budget rows created, months since signup.
+    const createdAt =
+      (prof.data as { created_at?: string } | null)?.created_at || user.created_at || null;
+    if (createdAt) {
+      const c = new Date(createdAt);
+      const months =
+        (now.getFullYear() - c.getFullYear()) * 12 + (now.getMonth() - c.getMonth()) + 1;
+      const streak = Math.max(1, months);
+      setStats({
+        memberSince: createdAt,
+        memberSinceLabel: `${MONTHS[c.getMonth()].slice(0, 3)} ${c.getFullYear()}`,
+        budgetsCreated: (budgets.data ?? []).length,
+        savingsStreak: streak,
+        savingsStreakLabel: `${streak} ${streak === 1 ? "month" : "months"}`,
+      });
+    } else {
+      setStats({ ...emptyStats, budgetsCreated: (budgets.data ?? []).length });
+    }
+
     setLoading(false);
     setHydrated(true);
   }, [user, currentMonthKey, timezone]);
