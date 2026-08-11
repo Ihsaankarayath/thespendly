@@ -330,6 +330,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const [goals, setGoals] = useState<Goal[]>(defaultGoals);
   const [profile, setProfileState] = useState<Profile>(defaultProfile);
   const [peerAverages, setPeerAverages] = useState<PeerAverage[]>([]);
+  const [stats, setStats] = useState<AccountStats>(emptyStats);
   const [shareStats, setShareStatsState] = useState(false);
   const [splurgeSettings, setSplurgeSettings] = useState<SplurgeSettings>(defaultSplurge);
 
