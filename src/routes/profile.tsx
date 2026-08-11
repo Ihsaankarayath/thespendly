@@ -65,7 +65,7 @@ function ProfilePage() {
 
   return (
     <PageShell
-      eyebrow="08 — Profile"
+      eyebrow="07 — Profile"
       title="Set it once."
       lede="Your personal details and typical finances live here, so the planner opens pre-filled every month."
     >

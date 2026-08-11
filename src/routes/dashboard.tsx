@@ -46,7 +46,7 @@ function Dashboard() {
 
   return (
     <PageShell
-      eyebrow={`05 — Dashboard · ${currentMonthLabel}`}
+      eyebrow={`04 — Dashboard · ${currentMonthLabel}`}
       title="The whole month, one screen."
       lede="Cards for the numbers you check daily, charts for the pattern you only notice monthly."
     >

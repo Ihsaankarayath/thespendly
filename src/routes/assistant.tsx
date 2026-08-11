@@ -113,7 +113,7 @@ function Assistant() {
 
   return (
     <PageShell
-      eyebrow="07 — AI Budget Assistant"
+      eyebrow="06 — AI Budget Assistant"
       title="Ask your own money."
       lede="Not another chatbot. It reads the budget you built on this device and answers with your figures."
     >

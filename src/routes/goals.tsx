@@ -43,7 +43,7 @@ function Goals() {
 
   return (
     <PageShell
-      eyebrow="04 — Savings Goals"
+      eyebrow="03 — Goals"
       title="Save for the thing."
       lede="A goal without a number is a wish. Give it a target, a date, and a bar that only moves when you actually save."
     >
