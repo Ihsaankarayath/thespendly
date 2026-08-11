@@ -195,6 +195,24 @@ const defaultProfile: Profile = {
 
 export type PeerAverage = { category: string; average: number; students: number };
 
+export type AccountStats = {
+  /** ISO timestamp of when the account was created, or null when unknown. */
+  memberSince: string | null;
+  memberSinceLabel: string;
+  budgetsCreated: number;
+  /** Whole months elapsed since signup, counting the signup month. */
+  savingsStreak: number;
+  savingsStreakLabel: string;
+};
+
+const emptyStats: AccountStats = {
+  memberSince: null,
+  memberSinceLabel: "—",
+  budgetsCreated: 0,
+  savingsStreak: 0,
+  savingsStreakLabel: "—",
+};
+
 type Store = {
 
   income: Income;
