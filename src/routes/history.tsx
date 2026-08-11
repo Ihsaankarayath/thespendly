@@ -52,7 +52,7 @@ function History() {
 
   return (
     <PageShell
-      eyebrow="06 — Monthly History"
+      eyebrow="05 — History"
       title="Month against month."
       lede="One month tells you nothing. Six tell you whether you're improving or quietly drifting."
     >
