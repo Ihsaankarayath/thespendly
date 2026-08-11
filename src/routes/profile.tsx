@@ -26,7 +26,7 @@ export const Route = createFileRoute("/profile")({
 });
 
 function ProfilePage() {
-  const { profile, setProfile, saveProfile, income, setIncome, goals, cloud } = useBudget();
+  const { profile, setProfile, saveProfile, income, setIncome, goals, cloud, stats } = useBudget();
   const [draft, setDraft] = useState<Profile>(profile);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
