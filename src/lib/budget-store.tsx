@@ -195,6 +195,24 @@ const defaultProfile: Profile = {
 
 export type PeerAverage = { category: string; average: number; students: number };
 
+export type AccountStats = {
+  /** ISO timestamp of when the account was created, or null when unknown. */
+  memberSince: string | null;
+  memberSinceLabel: string;
+  budgetsCreated: number;
+  /** Whole months elapsed since signup, counting the signup month. */
+  savingsStreak: number;
+  savingsStreakLabel: string;
+};
+
+const emptyStats: AccountStats = {
+  memberSince: null,
+  memberSinceLabel: "—",
+  budgetsCreated: 0,
+  savingsStreak: 0,
+  savingsStreakLabel: "—",
+};
+
 type Store = {
 
   income: Income;
@@ -224,6 +242,7 @@ type Store = {
   monthExpenses: Expense[];
   status: { label: string; tone: "good" | "warn" | "bad" };
   peerAverages: PeerAverage[];
+  stats: AccountStats;
   splurge: SplurgeState;
   setSplurge: (s: SplurgeSettings) => void;
   shareStats: boolean;
@@ -312,6 +331,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const [goals, setGoals] = useState<Goal[]>(defaultGoals);
   const [profile, setProfileState] = useState<Profile>(defaultProfile);
   const [peerAverages, setPeerAverages] = useState<PeerAverage[]>([]);
+  const [stats, setStats] = useState<AccountStats>(emptyStats);
   const [shareStats, setShareStatsState] = useState(false);
   const [splurgeSettings, setSplurgeSettings] = useState<SplurgeSettings>(defaultSplurge);
 
@@ -520,6 +540,25 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         students: Number(r.student_count),
       })),
     );
+
+    // Real account stats: signup date, budget rows created, months since signup.
+    const createdAt =
+      (prof.data as { created_at?: string } | null)?.created_at || user.created_at || null;
+    if (createdAt) {
+      const c = new Date(createdAt);
+      const months =
+        (now.getFullYear() - c.getFullYear()) * 12 + (now.getMonth() - c.getMonth()) + 1;
+      const streak = Math.max(1, months);
+      setStats({
+        memberSince: createdAt,
+        memberSinceLabel: `${MONTHS[c.getMonth()].slice(0, 3)} ${c.getFullYear()}`,
+        budgetsCreated: (budgets.data ?? []).length,
+        savingsStreak: streak,
+        savingsStreakLabel: `${streak} ${streak === 1 ? "month" : "months"}`,
+      });
+    } else {
+      setStats({ ...emptyStats, budgetsCreated: (budgets.data ?? []).length });
+    }
 
     setLoading(false);
     setHydrated(true);
@@ -888,6 +927,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       monthExpenses,
       status,
       peerAverages,
+      stats,
       splurge,
       setSplurge,
       shareStats,
@@ -910,7 +950,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         setGoals(defaultGoals);
       },
     };
-  }, [income, expenses, goals, profile, history, timezone, currentMonthKey, todayKey, splurgeSettings, peerAverages, shareStats, user, cloud, authLoading, loading, ensureCategory]);
+  }, [income, expenses, goals, profile, history, timezone, currentMonthKey, todayKey, splurgeSettings, peerAverages, stats, shareStats, user, cloud, authLoading, loading, ensureCategory]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
