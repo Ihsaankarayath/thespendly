@@ -70,10 +70,10 @@ function ProfilePage() {
       lede="Your personal details and typical finances live here, so the planner opens pre-filled every month."
     >
       <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Member since" value="Aug 2026" />
-        <Stat label="Budgets created" value="8" />
+        <Stat label="Member since" value={stats.memberSinceLabel} />
+        <Stat label="Budgets created" value={String(stats.budgetsCreated)} />
         <Stat label="Saved across goals" value={inr(totalSaved)} accent />
-        <Stat label="Savings streak" value="4 months" />
+        <Stat label="Savings streak" value={stats.savingsStreakLabel} />
       </div>
 
       <div className="mt-12 grid gap-10 lg:grid-cols-3">
