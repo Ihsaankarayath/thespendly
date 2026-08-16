@@ -1,6 +1,7 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { sendWelcomeEmail } from "@/lib/welcome-email.functions";
 
 type AuthValue = {
   user: User | null;
@@ -24,15 +25,27 @@ const AuthCtx = createContext<AuthValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const welcomedRef = useRef<string | null>(null);
+
+  // Fires the welcome email once per user, right after signup completes
+  // (i.e. the first authenticated session). Server-side log keeps it idempotent.
+  const maybeSendWelcome = (s: Session | null) => {
+    const uid = s?.user?.id;
+    if (!uid || welcomedRef.current === uid) return;
+    welcomedRef.current = uid;
+    void sendWelcomeEmail().catch((e) => console.error("welcome email", e));
+  };
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
       setSession(s);
       setLoading(false);
+      setTimeout(() => maybeSendWelcome(s), 0);
     });
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setLoading(false);
+      maybeSendWelcome(data.session);
     });
     return () => sub.subscription.unsubscribe();
   }, []);
