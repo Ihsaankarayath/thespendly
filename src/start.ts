@@ -11,6 +11,16 @@ const errorMiddleware = createMiddleware().server(async ({ next, request }) => {
   try {
     return await next();
   } catch (error) {
+    // A browser refresh or route change can cancel an in-flight SSR request.
+    // Let the framework handle that cancellation instead of converting it into
+    // a 500 response that leaves the client router in its error boundary.
+    if (
+      error instanceof Response ||
+      (error instanceof Error &&
+        (error.name === "AbortError" || /^(aborted|aborterror)$/i.test(error.message.trim())))
+    ) {
+      throw error;
+    }
     if (error != null && typeof error === "object" && "statusCode" in error) {
       throw error;
     }
