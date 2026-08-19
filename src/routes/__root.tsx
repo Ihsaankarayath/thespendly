@@ -40,9 +40,26 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
+  const isCancelledNavigation =
+    error.name === "AbortError" || /^(aborted|aborterror)$/i.test(error.message.trim());
+
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
+    if (!isCancelledNavigation) return;
+
+    const retry = window.setTimeout(() => {
+      void router.invalidate().finally(reset);
+    }, 0);
+    return () => window.clearTimeout(retry);
+  }, [error, isCancelledNavigation, reset, router]);
+
+  if (isCancelledNavigation) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-4">
+        <p className="text-sm text-muted-foreground">Reloading Spendly…</p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
