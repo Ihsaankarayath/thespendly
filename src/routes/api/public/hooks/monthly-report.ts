@@ -10,7 +10,7 @@
  */
 import { createFileRoute } from "@tanstack/react-router";
 
-import { buildMonthlyReportPdf, type ReportRow } from "@/lib/monthly-report-pdf";
+import type { ReportRow } from "@/lib/monthly-report-pdf";
 import {
   monthlyReportHtml,
   monthlyReportSubject,
@@ -89,6 +89,10 @@ export const Route = createFileRoute("/api/public/hooks/monthly-report")({
         const nextMonth = monthName(nextKey);
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        // pdf-lib is only needed when this scheduled endpoint runs. Keeping it
+        // out of the route module prevents its Node-oriented helpers from being
+        // evaluated during global Worker startup for every website request.
+        const { buildMonthlyReportPdf } = await import("@/lib/monthly-report-pdf");
 
         let profileQuery = supabaseAdmin
           .from("profiles")
