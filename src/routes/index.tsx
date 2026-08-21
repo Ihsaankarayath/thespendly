@@ -98,9 +98,14 @@ function Index() {
           <div className="mt-14 grid gap-12 lg:mt-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
             <div>
               <h1 className="font-display text-[17vw] leading-[0.84] font-bold tracking-[-0.05em] lg:text-[11rem]">
-                Spend
-                <br />
-                <span className="text-primary">less.</span>
+                <span className="sr-only">
+                  Spendly — monthly budget planner for Bangalore
+                </span>
+                <span aria-hidden="true">
+                  Spend
+                  <br />
+                  <span className="text-primary">less.</span>
+                </span>
               </h1>
               <p className="mt-10 max-w-2xl font-serif text-2xl leading-[1.35] lg:text-4xl">
                 We help you plan a month before you live it — rent, food, transport and
