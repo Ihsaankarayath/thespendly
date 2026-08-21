@@ -241,6 +241,9 @@ function Index() {
         <section className="border-t border-border">
           <div className="mx-auto max-w-[110rem] px-6 py-24 lg:px-12">
             <p className="label-mono text-primary">Categories</p>
+            <h2 className="mt-5 font-display text-4xl font-bold tracking-tighter lg:text-6xl">
+              Every rupee sorted into eight categories
+            </h2>
             <div className="mt-10 grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
               {Object.entries(CATEGORIES).map(([name, subs]) => (
                 <Link key={name} to="/expenses" className="bg-background p-8 hover:bg-card">
