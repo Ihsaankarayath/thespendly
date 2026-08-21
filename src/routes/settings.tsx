@@ -145,8 +145,10 @@ function Settings() {
               </p>
             </div>
             <button
+              type="button"
               onClick={() => void toggleShare()}
               aria-pressed={shareStats}
+              aria-label="Toggle anonymous spending comparison"
               disabled={!cloud || savingShare}
               className={`h-7 w-14 shrink-0 border transition-colors disabled:opacity-40 ${
                 shareStats ? "border-primary bg-primary" : "border-border bg-secondary"
