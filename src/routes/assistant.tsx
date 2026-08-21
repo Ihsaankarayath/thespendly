@@ -14,7 +14,7 @@ export const Route = createFileRoute("/assistant")({
       {
         name: "description",
         content:
-          "Ask about your own budget: where you overspend, how much to save each month for a goal, and a category-by-category plan for your allowance.",
+          "Ask about your own budget: where you overspend, how much to save each month for a goal, and a category-by-category plan.",
       },
       { property: "og:title", content: "AI Budget Assistant — Spendly" },
       {
