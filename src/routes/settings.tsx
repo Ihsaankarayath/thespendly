@@ -115,8 +115,10 @@ function Settings() {
               <li key={r} className="flex items-center justify-between gap-4 py-5">
                 <span className="font-display text-lg">{r}</span>
                 <button
+                  type="button"
                   onClick={() => setToggles((t) => ({ ...t, [r]: !t[r] }))}
                   aria-pressed={toggles[r]}
+                  aria-label={`Toggle reminder: ${r}`}
                   className={`h-7 w-14 shrink-0 border transition-colors ${
                     toggles[r] ? "border-primary bg-primary" : "border-border bg-secondary"
                   }`}
