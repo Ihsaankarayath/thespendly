@@ -174,6 +174,9 @@ function Index() {
 
         <section className="mx-auto max-w-[110rem] px-6 py-24 lg:px-12">
           <p className="label-mono text-primary">The questions</p>
+          <h2 className="mt-5 font-display text-4xl font-bold tracking-tighter lg:text-6xl">
+            The money questions Spendly answers
+          </h2>
           <div className="mt-10 grid gap-14 lg:grid-cols-[1.2fr_1fr]">
             <ul className="divide-y divide-border border-y border-border">
               {questions.map((q) => (
