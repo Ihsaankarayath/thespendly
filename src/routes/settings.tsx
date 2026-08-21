@@ -180,8 +180,10 @@ function Settings() {
           <div className="mt-8 flex items-start justify-between gap-6 border-y border-border py-5">
             <p className="font-display text-lg">Use a splurge budget</p>
             <button
+              type="button"
               onClick={() => setSplurge({ ...splurge, enabled: !splurge.enabled })}
               aria-pressed={splurge.enabled}
+              aria-label="Toggle splurge budget"
               className={`h-7 w-14 shrink-0 border transition-colors ${
                 splurge.enabled ? "border-primary bg-primary" : "border-border bg-secondary"
               }`}
