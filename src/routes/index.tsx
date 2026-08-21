@@ -19,8 +19,16 @@ export const Route = createFileRoute("/")({
           "A budget planner built for Bangalore: allocate rent, food and transport up front, track categories, set savings goals, and get AI budget guidance.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://www.thespendly.com/" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Spendly — Plan Your Month Before You Spend It" },
+      {
+        name: "twitter:description",
+        content:
+          "A budget planner built for Bangalore: allocate rent, food and transport up front, track categories, set savings goals, and get AI budget guidance.",
+      },
     ],
+    links: [{ rel: "canonical", href: "https://www.thespendly.com/" }],
   }),
   component: Index,
 });
