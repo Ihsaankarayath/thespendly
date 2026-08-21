@@ -97,24 +97,31 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Spendly — Plan Your Month Before You Spend It" },
-      {
-        name: "description",
-        content:
-          "A budget planner built for Bangalore: allocate rent, food and transport up front, track categories, set savings goals, and get AI budget guidance.",
-      },
       { name: "author", content: "Spendly" },
-      { property: "og:title", content: "Spendly — Plan Your Month Before You Spend It" },
-      {
-        property: "og:description",
-        content: "A budget planner built for Bangalore: allocate rent, food and transport up front, track categories, set savings goals, and get AI budget guidance.",
-      },
+      { property: "og:site_name", content: "Spendly" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Spendly — Plan Your Month Before You Spend It" },
-      { name: "twitter:description", content: "A budget planner built for Bangalore: allocate rent, food and transport up front, track categories, set savings goals, and get AI budget guidance." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/f345d566-9af7-47e4-8108-3f39d7bcfb7d/id-preview-d5abfa99--a4304c7a-c8ab-4b04-a893-92bb79af04e2.lovable.app-1785101271078.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/f345d566-9af7-47e4-8108-3f39d7bcfb7d/id-preview-d5abfa99--a4304c7a-c8ab-4b04-a893-92bb79af04e2.lovable.app-1785101271078.png" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@graph": [
+            {
+              "@type": "WebSite",
+              name: "Spendly",
+              url: "https://www.thespendly.com",
+            },
+            {
+              "@type": "Organization",
+              name: "Spendly",
+              url: "https://www.thespendly.com",
+              logo: "https://www.thespendly.com/favicon.png",
+            },
+          ],
+        }),
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

@@ -19,8 +19,16 @@ export const Route = createFileRoute("/")({
           "A budget planner built for Bangalore: allocate rent, food and transport up front, track categories, set savings goals, and get AI budget guidance.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://www.thespendly.com/" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Spendly — Plan Your Month Before You Spend It" },
+      {
+        name: "twitter:description",
+        content:
+          "A budget planner built for Bangalore: allocate rent, food and transport up front, track categories, set savings goals, and get AI budget guidance.",
+      },
     ],
+    links: [{ rel: "canonical", href: "https://www.thespendly.com/" }],
   }),
   component: Index,
 });
@@ -98,9 +106,14 @@ function Index() {
           <div className="mt-14 grid gap-12 lg:mt-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
             <div>
               <h1 className="font-display text-[17vw] leading-[0.84] font-bold tracking-[-0.05em] lg:text-[11rem]">
-                Spend
-                <br />
-                <span className="text-primary">less.</span>
+                <span className="sr-only">
+                  Spendly — monthly budget planner for Bangalore
+                </span>
+                <span aria-hidden="true">
+                  Spend
+                  <br />
+                  <span className="text-primary">less.</span>
+                </span>
               </h1>
               <p className="mt-10 max-w-2xl font-serif text-2xl leading-[1.35] lg:text-4xl">
                 We help you plan a month before you live it — rent, food, transport and
@@ -169,6 +182,9 @@ function Index() {
 
         <section className="mx-auto max-w-[110rem] px-6 py-24 lg:px-12">
           <p className="label-mono text-primary">The questions</p>
+          <h2 className="mt-5 font-display text-4xl font-bold tracking-tighter lg:text-6xl">
+            The money questions Spendly answers
+          </h2>
           <div className="mt-10 grid gap-14 lg:grid-cols-[1.2fr_1fr]">
             <ul className="divide-y divide-border border-y border-border">
               {questions.map((q) => (
@@ -233,6 +249,9 @@ function Index() {
         <section className="border-t border-border">
           <div className="mx-auto max-w-[110rem] px-6 py-24 lg:px-12">
             <p className="label-mono text-primary">Categories</p>
+            <h2 className="mt-5 font-display text-4xl font-bold tracking-tighter lg:text-6xl">
+              Every rupee sorted into eight categories
+            </h2>
             <div className="mt-10 grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
               {Object.entries(CATEGORIES).map(([name, subs]) => (
                 <Link key={name} to="/expenses" className="bg-background p-8 hover:bg-card">
