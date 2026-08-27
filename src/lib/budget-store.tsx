@@ -43,7 +43,7 @@ export const SPLURGE_CATEGORY = "Splurge";
 export const CATEGORIES: Record<string, string[]> = {
   Accommodation: ["Rent", "Maintenance", "Electricity", "Laundry"],
   Food: ["Canteen", "Restaurants", "Groceries", "Snacks", "Meat"],
-  Transport: ["Metro", "BMTC Bus", "Auto", "Fuel", "Petrol", "Rapido/Uber"],
+  Transport: ["Metro", "BMTC Bus", "Auto", "Fuel", "Rapido/Uber"],
   Bills: ["Mobile Recharge", "Internet", "OTT Subscriptions"],
   Education: ["Books", "Stationery", "Lab Fees", "Online Courses"],
   Personal: ["Shopping", "Clothes", "Haircut"],
