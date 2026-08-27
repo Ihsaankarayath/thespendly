@@ -41,9 +41,9 @@ export type MonthRecord = { month: string; budget: number; expenses: number };
 export const SPLURGE_CATEGORY = "Splurge";
 
 export const CATEGORIES: Record<string, string[]> = {
-  Accommodation: ["Rent", "Maintenance", "Electricity"],
-  Food: ["Canteen", "Restaurants", "Groceries", "Snacks"],
-  Transport: ["Metro", "BMTC Bus", "Auto", "Fuel", "Rapido/Uber"],
+  Accommodation: ["Rent", "Maintenance", "Electricity", "Laundry"],
+  Food: ["Canteen", "Restaurants", "Groceries", "Snacks", "Meat"],
+  Transport: ["Metro", "BMTC Bus", "Auto", "Fuel", "Petrol", "Rapido/Uber"],
   Bills: ["Mobile Recharge", "Internet", "OTT Subscriptions"],
   Education: ["Books", "Stationery", "Lab Fees", "Online Courses"],
   Personal: ["Shopping", "Clothes", "Haircut"],
