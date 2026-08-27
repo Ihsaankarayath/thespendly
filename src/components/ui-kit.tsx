@@ -68,15 +68,18 @@ export function Field({
   type?: string;
   placeholder?: string;
 }) {
+  const isNumber = type === "number";
+  // Show 0 as a grey placeholder, not a real editable value
+  const displayValue = isNumber && (value === 0 || value === "0") ? "" : value;
   return (
     <label className="block">
       <span className="label-mono text-muted-foreground">{label}</span>
       <input
         type={type}
-        value={value}
-        placeholder={placeholder}
+        value={displayValue}
+        placeholder={placeholder ?? (isNumber ? "0" : undefined)}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-3 w-full border border-border bg-secondary px-4 py-3 font-display text-lg text-foreground outline-none focus:border-primary"
+        className="mt-3 w-full border border-border bg-secondary px-4 py-3 font-display text-lg text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
       />
     </label>
   );
