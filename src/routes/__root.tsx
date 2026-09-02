@@ -14,6 +14,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { BudgetProvider } from "../lib/budget-store";
 import { AuthProvider } from "../lib/auth";
 import { Toaster } from "../components/ui/sonner";
+import { applyTheme, getStoredTheme } from "../lib/theme";
 
 function NotFoundComponent() {
   return (
@@ -160,6 +161,10 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => {
+    applyTheme(getStoredTheme());
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
