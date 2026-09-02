@@ -179,6 +179,23 @@ function Settings() {
               </li>
             ))}
           </ul>
+          <div className="mt-8 border-t border-border pt-6">
+            <p className="font-display text-lg">Weekly summary email</p>
+            <p className="mt-2 font-mono text-xs leading-relaxed text-muted-foreground">
+              Get the last 7 days — income, expenses, net saved and savings-goal progress —
+              emailed to you now.
+            </p>
+            <div className="mt-5">
+              <ActionButton onClick={() => void emailWeeklySummary()} disabled={!cloud || sendingSummary}>
+                {sendingSummary ? "Sending…" : "Email me a weekly summary"}
+              </ActionButton>
+            </div>
+            {!cloud && (
+              <p className="mt-4 font-mono text-xs text-muted-foreground">
+                Sign in to email yourself a summary.
+              </p>
+            )}
+          </div>
         </Card>
 
         <Card>
