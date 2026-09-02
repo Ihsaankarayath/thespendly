@@ -4,6 +4,7 @@ import { toast } from "sonner";
 
 import { PageShell, Card, ActionButton } from "../components/ui-kit";
 import { inr, useBudget } from "../lib/budget-store";
+import { getStoredTheme, setStoredTheme, type Theme } from "../lib/theme";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -31,7 +32,7 @@ const REMINDERS = ["Monthly budget reminder", "Savings reminder", "Overspending 
 function Settings() {
   const { expenses, goals, income, reset, shareStats, setShareStats, cloud, splurge, setSplurge } =
     useBudget();
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<Theme>("dark");
   const [savingShare, setSavingShare] = useState(false);
   const [toggles, setToggles] = useState<Record<string, boolean>>({
     "Monthly budget reminder": true,
@@ -58,8 +59,8 @@ function Settings() {
 
 
   useEffect(() => {
-    document.documentElement.classList.toggle("light-mode", theme === "light");
-  }, [theme]);
+    setTheme(getStoredTheme());
+  }, []);
 
   const download = (kind: "csv" | "json") => {
     const data =
@@ -91,7 +92,10 @@ function Settings() {
             {(["dark", "light"] as const).map((t) => (
               <button
                 key={t}
-                onClick={() => setTheme(t)}
+                onClick={() => {
+                  setTheme(t);
+                  setStoredTheme(t);
+                }}
                 className={`label-mono border px-6 py-4 capitalize ${
                   theme === t
                     ? "border-primary text-primary"
