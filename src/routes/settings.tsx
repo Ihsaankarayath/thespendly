@@ -143,7 +143,7 @@ function Settings() {
                 <span className="font-display text-lg">{r}</span>
                 <button
                   type="button"
-                  onClick={() => setToggles((t) => ({ ...t, [r]: !t[r] }))}
+                  onClick={() => setReminder(r, !toggles[r])}
                   aria-pressed={toggles[r]}
                   aria-label={`Toggle reminder: ${r}`}
                   className={`h-7 w-14 shrink-0 border transition-colors ${
