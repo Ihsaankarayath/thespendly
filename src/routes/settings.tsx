@@ -92,7 +92,10 @@ function Settings() {
             {(["dark", "light"] as const).map((t) => (
               <button
                 key={t}
-                onClick={() => setTheme(t)}
+                onClick={() => {
+                  setTheme(t);
+                  setStoredTheme(t);
+                }}
                 className={`label-mono border px-6 py-4 capitalize ${
                   theme === t
                     ? "border-primary text-primary"
