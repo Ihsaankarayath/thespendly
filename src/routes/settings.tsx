@@ -44,6 +44,23 @@ function Settings() {
   const [theme, setTheme] = useState<Theme>("dark");
   const [savingShare, setSavingShare] = useState(false);
   const [toggles, setToggles] = useState<Record<string, boolean>>(DEFAULT_TOGGLES);
+  const [sendingSummary, setSendingSummary] = useState(false);
+  const sendSummary = useServerFn(sendWeeklySummaryEmail);
+
+  const emailWeeklySummary = async () => {
+    if (sendingSummary) return;
+    setSendingSummary(true);
+    try {
+      const res = await sendSummary({ data: undefined } as never);
+      if (res?.sent) toast.success(`Weekly summary sent to ${res.email}.`);
+      else if (res?.reason === "no_email") toast.error("No email address on your account.");
+      else toast.error("That address can't receive emails right now.");
+    } catch {
+      toast.error("Couldn't send the summary. Try again in a moment.");
+    } finally {
+      setSendingSummary(false);
+    }
+  };
 
   useEffect(() => {
     try {
