@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
+
+import { sendWeeklySummaryEmail } from "../lib/weekly-summary.functions";
 
 import { PageShell, Card, ActionButton } from "../components/ui-kit";
 import { inr, useBudget } from "../lib/budget-store";
@@ -41,6 +44,23 @@ function Settings() {
   const [theme, setTheme] = useState<Theme>("dark");
   const [savingShare, setSavingShare] = useState(false);
   const [toggles, setToggles] = useState<Record<string, boolean>>(DEFAULT_TOGGLES);
+  const [sendingSummary, setSendingSummary] = useState(false);
+  const sendSummary = useServerFn(sendWeeklySummaryEmail);
+
+  const emailWeeklySummary = async () => {
+    if (sendingSummary) return;
+    setSendingSummary(true);
+    try {
+      const res = await sendSummary({ data: undefined } as never);
+      if (res?.sent) toast.success(`Weekly summary sent to ${res.email}.`);
+      else if (res?.reason === "no_email") toast.error("No email address on your account.");
+      else toast.error("That address can't receive emails right now.");
+    } catch {
+      toast.error("Couldn't send the summary. Try again in a moment.");
+    } finally {
+      setSendingSummary(false);
+    }
+  };
 
   useEffect(() => {
     try {
@@ -159,6 +179,23 @@ function Settings() {
               </li>
             ))}
           </ul>
+          <div className="mt-8 border-t border-border pt-6">
+            <p className="font-display text-lg">Weekly summary email</p>
+            <p className="mt-2 font-mono text-xs leading-relaxed text-muted-foreground">
+              Get the last 7 days — income, expenses, net saved and savings-goal progress —
+              emailed to you now.
+            </p>
+            <div className="mt-5">
+              <ActionButton onClick={() => void emailWeeklySummary()} disabled={!cloud || sendingSummary}>
+                {sendingSummary ? "Sending…" : "Email me a weekly summary"}
+              </ActionButton>
+            </div>
+            {!cloud && (
+              <p className="mt-4 font-mono text-xs text-muted-foreground">
+                Sign in to email yourself a summary.
+              </p>
+            )}
+          </div>
         </Card>
 
         <Card>
