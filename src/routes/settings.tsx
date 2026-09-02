@@ -28,17 +28,40 @@ export const Route = createFileRoute("/settings")({
 });
 
 const REMINDERS = ["Monthly budget reminder", "Savings reminder", "Overspending alert"];
+const REMINDERS_KEY = "spendly-reminders";
+const DEFAULT_TOGGLES: Record<string, boolean> = {
+  "Monthly budget reminder": true,
+  "Savings reminder": true,
+  "Overspending alert": false,
+};
 
 function Settings() {
   const { expenses, goals, income, reset, shareStats, setShareStats, cloud, splurge, setSplurge } =
     useBudget();
   const [theme, setTheme] = useState<Theme>("dark");
   const [savingShare, setSavingShare] = useState(false);
-  const [toggles, setToggles] = useState<Record<string, boolean>>({
-    "Monthly budget reminder": true,
-    "Savings reminder": true,
-    "Overspending alert": false,
-  });
+  const [toggles, setToggles] = useState<Record<string, boolean>>(DEFAULT_TOGGLES);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(REMINDERS_KEY);
+      if (raw) setToggles({ ...DEFAULT_TOGGLES, ...(JSON.parse(raw) as Record<string, boolean>) });
+    } catch {
+      /* ignore malformed storage */
+    }
+  }, []);
+
+  const setReminder = (name: string, on: boolean) => {
+    setToggles((t) => {
+      const next = { ...t, [name]: on };
+      try {
+        localStorage.setItem(REMINDERS_KEY, JSON.stringify(next));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  };
 
   const toggleShare = async () => {
     if (savingShare) return;
@@ -120,7 +143,7 @@ function Settings() {
                 <span className="font-display text-lg">{r}</span>
                 <button
                   type="button"
-                  onClick={() => setToggles((t) => ({ ...t, [r]: !t[r] }))}
+                  onClick={() => setReminder(r, !toggles[r])}
                   aria-pressed={toggles[r]}
                   aria-label={`Toggle reminder: ${r}`}
                   className={`h-7 w-14 shrink-0 border transition-colors ${
