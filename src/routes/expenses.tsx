@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { PageShell, Card, Field, Select, ActionButton } from "../components/ui-kit";
 import { CATEGORIES, CATEGORY_NAMES, SPLURGE_CATEGORY, inr, useBudget } from "../lib/budget-store";
+import { groupByDay } from "../lib/expense-days";
 
 const QUICK_ICONS: Record<string, typeof Wallet> = {
   Accommodation: Home,
