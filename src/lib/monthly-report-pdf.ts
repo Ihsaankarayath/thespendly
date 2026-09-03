@@ -106,8 +106,84 @@ export async function buildMonthlyReportPdf(opts: {
     });
   }
 
-  // ---------- Page 2: budget trend ----------
+  // ---------- Page 2: daily overview ----------
+  {
+    let dp = pdf.addPage([W, H]);
+    let dy = H - M;
+    const heading = () => {
+      dp.drawText("DAILY OVERVIEW", { x: M, y: dy, size: 9, font: bold, color: MUTED });
+      dy -= 30;
+      dp.drawText(`${reportMonthLabel} day by day`, {
+        x: M,
+        y: dy,
+        size: 18,
+        font: bold,
+        color: INK,
+      });
+      dy -= 34;
+    };
+    heading();
+
+    const need = (space: number) => {
+      if (dy - space < M) {
+        dp = pdf.addPage([W, H]);
+        dy = H - M;
+        heading();
+      }
+    };
+
+    if (days.length === 0) {
+      dp.drawText("No expenses recorded this month.", {
+        x: M,
+        y: dy,
+        size: 11,
+        font: sans,
+        color: MUTED,
+      });
+    }
+
+    for (const day of days) {
+      need(46);
+      dp.drawText(day.label, { x: M, y: dy, size: 11, font: bold, color: INK });
+      const totalText = money(day.total);
+      dp.drawText(totalText, {
+        x: W - M - bold.widthOfTextAtSize(totalText, 11),
+        y: dy,
+        size: 11,
+        font: bold,
+        color: MINT,
+      });
+      dy -= 8;
+      dp.drawLine({ start: { x: M, y: dy }, end: { x: W - M, y: dy }, thickness: 0.6, color: LINE });
+      dy -= 16;
+
+      for (const item of day.items) {
+        need(20);
+        dp.drawText(item.name, { x: M + 12, y: dy, size: 10, font: sans, color: INK });
+        dp.drawText(item.category, {
+          x: M + 220,
+          y: dy,
+          size: 9,
+          font: sans,
+          color: MUTED,
+        });
+        const amt = money(item.amount);
+        dp.drawText(amt, {
+          x: W - M - sans.widthOfTextAtSize(amt, 10),
+          y: dy,
+          size: 10,
+          font: sans,
+          color: INK,
+        });
+        dy -= 18;
+      }
+      dy -= 12;
+    }
+  }
+
+  // ---------- Page 3: budget trend ----------
   const chart = pdf.addPage([W, H]);
+
   let cy = H - M;
   chart.drawText("BUDGET TREND", { x: M, y: cy, size: 9, font: bold, color: MUTED });
   cy -= 30;
