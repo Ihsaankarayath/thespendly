@@ -14,6 +14,13 @@ export type ReportRow = {
   savings: number;
 };
 
+export type ReportDay = {
+  label: string;
+  total: number;
+  items: { name: string; category: string; amount: number }[];
+};
+
+
 const MINT = rgb(0.204, 0.827, 0.6);
 const INK = rgb(0.08, 0.09, 0.09);
 const MUTED = rgb(0.45, 0.47, 0.47);
