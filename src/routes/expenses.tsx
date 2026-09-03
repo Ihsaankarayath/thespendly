@@ -211,60 +211,67 @@ function Expenses() {
                 No expenses match. Add one on the left.
               </p>
             )}
-            {filtered.map((e) => (
-              <div
-                key={e.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border py-5"
-              >
-                <div className="min-w-0">
-                  <p className="truncate font-display text-lg">{e.name}</p>
-                  <p className="label-mono text-muted-foreground">
-                    {e.category} · {e.date}
-                  </p>
+            {days.map((day) => (
+              <section key={day.key} className="pt-8 first:pt-6">
+                <div className="flex items-baseline justify-between gap-4 border-b border-border pb-3">
+                  <h2 className="label-mono text-primary">{day.label}</h2>
+                  <span className="font-display text-2xl font-bold">{inr(day.total)}</span>
                 </div>
-                <div className="flex shrink-0 items-center gap-4">
-                  {editing === e.id ? (
-                    <>
-                      <input
-                        type="number"
-                        value={editAmount}
-                        onChange={(ev) => setEditAmount(ev.target.value)}
-                        className="w-28 border border-border bg-secondary px-3 py-2 font-display outline-none focus:border-primary"
-                      />
-                      <button
-                        onClick={() => {
-                          updateExpense(e.id, { amount: Number(editAmount) || e.amount });
-                          setEditing(null);
-                        }}
-                        className="label-mono text-primary"
-                      >
-                        Save
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <span className="font-display text-xl">{inr(e.amount)}</span>
-                      <button
-                        onClick={() => {
-                          setEditing(e.id);
-                          setEditAmount(String(e.amount));
-                        }}
-                        className="label-mono text-muted-foreground hover:text-primary"
-                      >
-                        Edit
-                      </button>
-                    </>
-                  )}
-                  <button
-                    onClick={() => removeExpense(e.id)}
-                    className="label-mono text-muted-foreground hover:text-destructive"
+                {day.items.map((e) => (
+                  <div
+                    key={e.id}
+                    className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border/60 py-5 pl-4"
                   >
-                    Delete
-                  </button>
-                </div>
-              </div>
+                    <div className="min-w-0">
+                      <p className="truncate font-display text-lg">{e.name}</p>
+                      <p className="label-mono text-muted-foreground">{e.category}</p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-4">
+                      {editing === e.id ? (
+                        <>
+                          <input
+                            type="number"
+                            value={editAmount}
+                            onChange={(ev) => setEditAmount(ev.target.value)}
+                            className="w-28 border border-border bg-secondary px-3 py-2 font-display outline-none focus:border-primary"
+                          />
+                          <button
+                            onClick={() => {
+                              updateExpense(e.id, { amount: Number(editAmount) || e.amount });
+                              setEditing(null);
+                            }}
+                            className="label-mono text-primary"
+                          >
+                            Save
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <span className="font-display text-xl">{inr(e.amount)}</span>
+                          <button
+                            onClick={() => {
+                              setEditing(e.id);
+                              setEditAmount(String(e.amount));
+                            }}
+                            className="label-mono text-muted-foreground hover:text-primary"
+                          >
+                            Edit
+                          </button>
+                        </>
+                      )}
+                      <button
+                        onClick={() => removeExpense(e.id)}
+                        className="label-mono text-muted-foreground hover:text-destructive"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </section>
             ))}
           </div>
+
 
           <div className="mt-8 flex items-baseline justify-between">
             <span className="label-mono text-muted-foreground">Total spent</span>
