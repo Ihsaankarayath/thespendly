@@ -33,8 +33,10 @@ export async function buildMonthlyReportPdf(opts: {
   name: string;
   reportMonthLabel: string;
   rows: ReportRow[];
+  days?: ReportDay[];
 }): Promise<Uint8Array> {
-  const { name, reportMonthLabel, rows } = opts;
+  const { name, reportMonthLabel, rows, days = [] } = opts;
+
 
   const pdf = await PDFDocument.create();
   pdf.setTitle(`Spendly — ${reportMonthLabel} report`);
