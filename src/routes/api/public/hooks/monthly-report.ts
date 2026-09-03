@@ -11,6 +11,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import type { ReportRow } from "@/lib/monthly-report-pdf";
+import { groupByDay } from "@/lib/expense-days";
 import {
   monthlyReportHtml,
   monthlyReportSubject,
