@@ -112,7 +112,7 @@ export const Route = createFileRoute("/api/public/hooks/monthly-report")({
 
         for (const profile of profiles ?? []) {
           try {
-            const [{ data: txns }, { data: budgets }] = await Promise.all([
+            const [{ data: txns }, { data: budgets }, { data: dayTxns }] = await Promise.all([
               supabaseAdmin
                 .from("transactions")
                 .select("amount, type, occurred_on")
@@ -123,6 +123,16 @@ export const Route = createFileRoute("/api/public/hooks/monthly-report")({
                 .from("monthly_budgets")
                 .select("year, month, total_budget")
                 .eq("user_id", profile.id),
+              supabaseAdmin
+                .from("transactions")
+                .select(
+                  "amount, type, occurred_on, description, categories(name), subcategories(name)",
+                )
+                .eq("user_id", profile.id)
+                .eq("type", "expense")
+                .gte("occurred_on", `${reportKey}-01`)
+                .lt("occurred_on", `${nextKey}-01`)
+                .order("occurred_on", { ascending: false }),
             ]);
 
             const rows: ReportRow[] = keys.map((key) => {
@@ -140,11 +150,26 @@ export const Route = createFileRoute("/api/public/hooks/monthly-report")({
               return { month: monthLabel(key), budget, expenses, savings: budget - expenses };
             });
 
+            const days = groupByDay(
+              (dayTxns ?? []).map((t) => {
+                const sub = t.subcategories as { name: string } | null;
+                const cat = t.categories as { name: string } | null;
+                return {
+                  date: t.occurred_on,
+                  name: sub?.name ?? t.description ?? "Expense",
+                  category: cat?.name ?? "Uncategorised",
+                  amount: Number(t.amount),
+                };
+              }),
+            );
+
             const pdf = await buildMonthlyReportPdf({
               name: profile.name ?? "",
               reportMonthLabel: monthLabel(reportKey),
               rows,
+              days,
             });
+
 
             if (body.dryRun) {
               results.push({ email: profile.email, status: "dry-run", detail: `${pdf.length} bytes` });
