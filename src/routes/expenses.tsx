@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { PageShell, Card, Field, Select, ActionButton } from "../components/ui-kit";
 import { CATEGORIES, CATEGORY_NAMES, SPLURGE_CATEGORY, inr, useBudget } from "../lib/budget-store";
+import { groupByDay } from "../lib/expense-days";
 
 const QUICK_ICONS: Record<string, typeof Wallet> = {
   Accommodation: Home,
@@ -87,35 +88,8 @@ function Expenses() {
     [expenses, query, filter],
   );
 
-  const days = useMemo(() => {
-    const map = new Map<string, { total: number; items: typeof filtered }>();
-    for (const e of filtered) {
-      const entry = map.get(e.date) ?? { total: 0, items: [] };
-      entry.total += e.amount;
-      entry.items.push(e);
-      map.set(e.date, entry);
-    }
-    const yesterday = (() => {
-      const [y, m, d] = todayKey.split("-").map(Number);
-      const dt = new Date(y, m - 1, d - 1);
-      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
-    })();
-    const fmt = (key: string) => {
-      const [y, m, d] = key.split("-").map(Number);
-      const label = new Intl.DateTimeFormat("en-GB", {
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }).format(new Date(y, m - 1, d));
-      if (key === todayKey) return `Today · ${label}`;
-      if (key === yesterday) return `Yesterday · ${label}`;
-      return label;
-    };
-    return [...map.entries()]
-      .sort((a, b) => (a[0] < b[0] ? 1 : -1))
-      .map(([key, v]) => ({ key, label: fmt(key), total: v.total, items: v.items }));
-  }, [filtered, todayKey]);
+  const days = useMemo(() => groupByDay(filtered, todayKey), [filtered, todayKey]);
+
 
 
   const submit = () => {
