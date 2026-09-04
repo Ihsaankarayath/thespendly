@@ -83,3 +83,20 @@ export async function downloadStatementPdf(d: StatementData, name: string) {
     `spendly-statement-${d.monthKey}.pdf`,
   );
 }
+
+export const MONTH_NAMES = [
+  "January","February","March","April","May","June",
+  "July","August","September","October","November","December",
+];
+
+/** Shift a YYYY-MM key by a number of months. */
+export function shiftMonthKey(key: string, delta: number) {
+  const y = Number(key.slice(0, 4));
+  const m = Number(key.slice(5, 7)) - 1 + delta;
+  const d = new Date(y, m, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+}
+
+export function monthLabel(key: string) {
+  return `${MONTH_NAMES[Number(key.slice(5, 7)) - 1]} ${key.slice(0, 4)}`;
+}
