@@ -204,36 +204,6 @@ function History() {
           </section>
 
 
-          <section className="mt-14 print:mt-0 print:break-before-page">
-            <h2 className="label-mono text-muted-foreground">
-              Daily overview — {currentMonthName}
-            </h2>
-            {days.length === 0 && (
-              <p className="mt-6 font-serif text-xl text-muted-foreground">
-                No expenses recorded this month yet.
-              </p>
-            )}
-            {days.map((day) => (
-              <div key={day.key} className="pt-8">
-                <div className="flex items-baseline justify-between gap-4 border-b border-border pb-3">
-                  <h3 className="label-mono text-primary">{day.label}</h3>
-                  <span className="font-display text-xl font-bold">{inr(day.total)}</span>
-                </div>
-                {day.items.map((e) => (
-                  <div
-                    key={e.id}
-                    className="flex items-center justify-between gap-4 border-b border-border/60 py-4 pl-4"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-display">{e.name}</p>
-                      <p className="label-mono text-muted-foreground">{e.category}</p>
-                    </div>
-                    <span className="shrink-0 font-display">{inr(e.amount)}</span>
-                  </div>
-                ))}
-              </div>
-            ))}
-          </section>
         </div>
 
         <Card className="print:break-before-page">
