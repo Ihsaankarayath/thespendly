@@ -100,14 +100,6 @@ function History() {
     { month: `${currentMonthName} (current)`, budget: totalIncome, expenses: totalExpenses },
   ].map((r) => ({ ...r, savings: r.budget - r.expenses }));
 
-  const days = useMemo(
-    () =>
-      groupByDay(
-        expenses.filter((e) => (e.date ?? "").slice(0, 7) === currentMonthKey),
-        todayKey,
-      ),
-    [expenses, currentMonthKey, todayKey],
-  );
 
   const months = useStatementMonths();
   const [showAll, setShowAll] = useState(false);
