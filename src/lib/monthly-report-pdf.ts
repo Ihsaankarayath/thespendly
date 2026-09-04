@@ -20,6 +20,12 @@ export type ReportDay = {
   items: { name: string; category: string; amount: number }[];
 };
 
+export type ReportCategory = {
+  category: string;
+  total: number;
+  subcategories: { name: string; total: number }[];
+};
+
 
 const MINT = rgb(0.204, 0.827, 0.6);
 const INK = rgb(0.08, 0.09, 0.09);
@@ -34,8 +40,9 @@ export async function buildMonthlyReportPdf(opts: {
   reportMonthLabel: string;
   rows: ReportRow[];
   days?: ReportDay[];
+  categories?: ReportCategory[];
 }): Promise<Uint8Array> {
-  const { name, reportMonthLabel, rows, days = [] } = opts;
+  const { name, reportMonthLabel, rows, days = [], categories = [] } = opts;
 
 
   const pdf = await PDFDocument.create();
@@ -47,9 +54,82 @@ export async function buildMonthlyReportPdf(opts: {
   const H = 841.89;
   const M = 56;
 
-  // ---------- Page 1: report table ----------
+  // ---------- Page 1: summary + category totals ----------
+  if (categories.length) {
+    let sp = pdf.addPage([W, H]);
+    let sy = H - M;
+    sp.drawText("SPENDLY", { x: M, y: sy, size: 9, font: bold, color: MINT });
+    sy -= 34;
+    sp.drawText(`${reportMonthLabel} statement`, { x: M, y: sy, size: 24, font: bold, color: INK });
+    sy -= 40;
+
+    const total = categories.reduce((s, c) => s + c.total, 0);
+    const highest = categories[0]!;
+    const lowest = categories[categories.length - 1]!;
+    const stats: [string, string][] = [
+      ["TOTAL SPENT", money(total)],
+      [`HIGHEST — ${highest.category.toUpperCase()}`, money(highest.total)],
+      [`LOWEST — ${lowest.category.toUpperCase()}`, money(lowest.total)],
+    ];
+    const colW = (W - M * 2) / 3;
+    stats.forEach(([label, value], i) => {
+      const x = M + colW * i;
+      sp.drawText(label.slice(0, 30), { x, y: sy, size: 7, font: bold, color: MUTED });
+      sp.drawText(value, { x, y: sy - 20, size: 15, font: bold, color: i === 0 ? MINT : INK });
+    });
+    sy -= 54;
+    sp.drawLine({ start: { x: M, y: sy }, end: { x: W - M, y: sy }, thickness: 0.7, color: LINE });
+    sy -= 26;
+
+    const catHeading = () => {
+      sp.drawText("CATEGORY TOTALS", { x: M, y: sy, size: 8, font: bold, color: MUTED });
+      sy -= 22;
+    };
+    catHeading();
+
+    for (const c of categories) {
+      if (sy - 40 < M) {
+        sp = pdf.addPage([W, H]);
+        sy = H - M;
+        catHeading();
+      }
+      sp.drawText(c.category, { x: M, y: sy, size: 12, font: bold, color: INK });
+      const ct = money(c.total);
+      sp.drawText(ct, {
+        x: W - M - bold.widthOfTextAtSize(ct, 12),
+        y: sy,
+        size: 12,
+        font: bold,
+        color: INK,
+      });
+      sy -= 8;
+      sp.drawLine({ start: { x: M, y: sy }, end: { x: W - M, y: sy }, thickness: 0.5, color: LINE });
+      sy -= 16;
+      for (const s of c.subcategories) {
+        if (sy - 18 < M) {
+          sp = pdf.addPage([W, H]);
+          sy = H - M;
+          catHeading();
+        }
+        sp.drawText(s.name, { x: M + 16, y: sy, size: 9, font: sans, color: MUTED });
+        const st = money(s.total);
+        sp.drawText(st, {
+          x: W - M - sans.widthOfTextAtSize(st, 9),
+          y: sy,
+          size: 9,
+          font: sans,
+          color: MUTED,
+        });
+        sy -= 15;
+      }
+      sy -= 12;
+    }
+  }
+
+  // ---------- Page: report table ----------
   const page = pdf.addPage([W, H]);
   let y = H - M;
+
 
   page.drawText("SPENDLY", { x: M, y, size: 9, font: bold, color: MINT });
   y -= 34;

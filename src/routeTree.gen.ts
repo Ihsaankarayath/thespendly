@@ -20,6 +20,7 @@ import { Route as PlannerRouteImport } from './routes/planner'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as StatementMonthRouteImport } from './routes/statement.$month'
 import { Route as ApiPublicHooksMonthlyReportRouteImport } from './routes/api/public/hooks/monthly-report'
 import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/lovable/email/transactional/preview'
 
@@ -78,6 +79,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StatementMonthRoute = StatementMonthRouteImport.update({
+  id: '/statement/$month',
+  path: '/statement/$month',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHooksMonthlyReportRoute =
   ApiPublicHooksMonthlyReportRouteImport.update({
     id: '/api/public/hooks/monthly-report',
@@ -103,6 +109,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/statement/$month': typeof StatementMonthRoute
   '/api/public/hooks/monthly-report': typeof ApiPublicHooksMonthlyReportRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -118,6 +125,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/statement/$month': typeof StatementMonthRoute
   '/api/public/hooks/monthly-report': typeof ApiPublicHooksMonthlyReportRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -134,6 +142,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/statement/$month': typeof StatementMonthRoute
   '/api/public/hooks/monthly-report': typeof ApiPublicHooksMonthlyReportRoute
   '/lovable/email/transactional/preview': typeof LovableEmailTransactionalPreviewRoute
 }
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/settings'
     | '/sitemap.xml'
+    | '/statement/$month'
     | '/api/public/hooks/monthly-report'
     | '/lovable/email/transactional/preview'
   fileRoutesByTo: FileRoutesByTo
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/settings'
     | '/sitemap.xml'
+    | '/statement/$month'
     | '/api/public/hooks/monthly-report'
     | '/lovable/email/transactional/preview'
   id:
@@ -181,6 +192,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/settings'
     | '/sitemap.xml'
+    | '/statement/$month'
     | '/api/public/hooks/monthly-report'
     | '/lovable/email/transactional/preview'
   fileRoutesById: FileRoutesById
@@ -197,6 +209,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   SettingsRoute: typeof SettingsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  StatementMonthRoute: typeof StatementMonthRoute
   ApiPublicHooksMonthlyReportRoute: typeof ApiPublicHooksMonthlyReportRoute
   LovableEmailTransactionalPreviewRoute: typeof LovableEmailTransactionalPreviewRoute
 }
@@ -280,6 +293,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/statement/$month': {
+      id: '/statement/$month'
+      path: '/statement/$month'
+      fullPath: '/statement/$month'
+      preLoaderRoute: typeof StatementMonthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/hooks/monthly-report': {
       id: '/api/public/hooks/monthly-report'
       path: '/api/public/hooks/monthly-report'
@@ -309,6 +329,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   SettingsRoute: SettingsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  StatementMonthRoute: StatementMonthRoute,
   ApiPublicHooksMonthlyReportRoute: ApiPublicHooksMonthlyReportRoute,
   LovableEmailTransactionalPreviewRoute: LovableEmailTransactionalPreviewRoute,
 }
