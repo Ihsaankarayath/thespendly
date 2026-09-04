@@ -109,6 +109,11 @@ function History() {
     [expenses, currentMonthKey, todayKey],
   );
 
+  const months = useStatementMonths();
+  const [showAll, setShowAll] = useState(false);
+  const visibleMonths = showAll ? months : months.slice(0, 3);
+
+
   const max = Math.max(...rows.map((r) => r.budget));
   const points = rows
     .map((r, i) => `${(i / (rows.length - 1)) * 100},${100 - (r.expenses / max) * 90}`)
