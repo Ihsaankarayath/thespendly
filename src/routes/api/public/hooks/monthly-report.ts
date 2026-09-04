@@ -11,7 +11,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import type { ReportRow } from "@/lib/monthly-report-pdf";
-import { groupByDay } from "@/lib/expense-days";
+import { categoryBreakdown, groupByDay } from "@/lib/expense-days";
 import {
   monthlyReportHtml,
   monthlyReportSubject,
@@ -151,24 +151,25 @@ export const Route = createFileRoute("/api/public/hooks/monthly-report")({
               return { month: monthLabel(key), budget, expenses, savings: budget - expenses };
             });
 
-            const days = groupByDay(
-              (dayTxns ?? []).map((t) => {
+            const dayItems = (dayTxns ?? []).map((t) => {
                 const sub = t.subcategories as { name: string } | null;
                 const cat = t.categories as { name: string } | null;
                 return {
                   date: t.occurred_on,
                   name: sub?.name ?? t.description ?? "Expense",
                   category: cat?.name ?? "Uncategorised",
-                  amount: Number(t.amount),
-                };
-              }),
-            );
+                amount: Number(t.amount),
+              };
+            });
+            const days = groupByDay(dayItems);
+            const categories = categoryBreakdown(dayItems);
 
             const pdf = await buildMonthlyReportPdf({
               name: profile.name ?? "",
               reportMonthLabel: monthLabel(reportKey),
               rows,
               days,
+              categories,
             });
 
 
