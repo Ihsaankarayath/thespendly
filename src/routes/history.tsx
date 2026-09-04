@@ -115,15 +115,6 @@ function History() {
     const lines = ["Month,Budget,Expenses,Savings"].concat(
       rows.map((r) => `${r.month},${r.budget},${r.expenses},${r.savings}`),
     );
-    lines.push("");
-    lines.push(`Daily overview — ${currentMonthName}`);
-    lines.push("Date,Subcategory,Category,Amount");
-    for (const day of days) {
-      for (const e of day.items) {
-        lines.push(`${day.key},"${e.name}","${e.category}",${e.amount}`);
-      }
-      lines.push(`${day.key},TOTAL,,${day.total}`);
-    }
     const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
     const a = document.createElement("a");
     a.href = url;
