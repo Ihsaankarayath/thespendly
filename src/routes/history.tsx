@@ -1,8 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { PageShell, Card, ActionButton } from "../components/ui-kit";
 import { inr, useBudget } from "../lib/budget-store";
-import { groupByDay } from "../lib/expense-days";
 import { useStatementData, useStatementMonths } from "../lib/use-statement";
 import { downloadStatementCsv, downloadStatementPdf, monthLabel } from "../lib/statement";
 
@@ -70,12 +69,12 @@ export const Route = createFileRoute("/history")({
       {
         name: "description",
         content:
-          "Compare budgets, expenses and savings across months, see a day-by-day breakdown of the current month, follow the budget trend line, and export a monthly report.",
+          "Compare budgets, expenses and savings across months, follow the budget trend line, and download per-month statements.",
       },
       { property: "og:title", content: "Monthly History — Spendly" },
       {
         property: "og:description",
-        content: "Compare months, review daily spending, and export your budget report.",
+        content: "Compare months, track the budget trend, and download per-month statements.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -90,9 +89,6 @@ function History() {
     totalExpenses,
     history,
     currentMonthName,
-    currentMonthKey,
-    todayKey,
-    expenses,
   } = useBudget();
 
   const rows = [
