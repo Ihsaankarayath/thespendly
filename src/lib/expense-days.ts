@@ -50,3 +50,52 @@ export function groupByDay<T extends DayItem & { date: string }>(
     .sort((a, b) => (a[0] < b[0] ? 1 : -1))
     .map(([key, v]) => ({ key, label: formatDayLabel(key, todayKey), total: v.total, items: v.items }));
 }
+
+export type CategoryTotal = {
+  category: string;
+  total: number;
+  subcategories: { name: string; total: number }[];
+};
+
+/** Category totals with nested subcategory totals; zero-value entries removed. */
+export function categoryBreakdown(items: DayItem[]): CategoryTotal[] {
+  const map = new Map<string, Map<string, number>>();
+  for (const e of items) {
+    if (!e.amount) continue;
+    const subs = map.get(e.category) ?? new Map<string, number>();
+    subs.set(e.name, (subs.get(e.name) ?? 0) + e.amount);
+    map.set(e.category, subs);
+  }
+  return [...map.entries()]
+    .map(([category, subs]) => ({
+      category,
+      total: [...subs.values()].reduce((s, n) => s + n, 0),
+      subcategories: [...subs.entries()]
+        .filter(([, total]) => total > 0)
+        .map(([name, total]) => ({ name, total }))
+        .sort((a, b) => b.total - a.total),
+    }))
+    .filter((c) => c.total > 0)
+    .sort((a, b) => b.total - a.total);
+}
+
+export type StatementSummary = {
+  total: number;
+  highest: { category: string; total: number } | null;
+  lowest: { category: string; total: number } | null;
+};
+
+export function summaryStats(categories: CategoryTotal[]): StatementSummary {
+  const total = categories.reduce((s, c) => s + c.total, 0);
+  return {
+    total,
+    highest: categories[0] ? { category: categories[0].category, total: categories[0].total } : null,
+    lowest: categories.length
+      ? {
+          category: categories[categories.length - 1]!.category,
+          total: categories[categories.length - 1]!.total,
+        }
+      : null,
+  };
+}
+
