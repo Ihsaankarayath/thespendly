@@ -122,6 +122,24 @@ function History() {
             </ActionButton>
           </div>
 
+          <section className="mt-14 print:hidden">
+            <h2 className="label-mono text-muted-foreground">Monthly statement</h2>
+            <div className="mt-6">
+              {visibleMonths.map((key) => (
+                <StatementMonthRow key={key} monthKey={key} />
+              ))}
+            </div>
+            {months.length > 3 && (
+              <button
+                onClick={() => setShowAll((v) => !v)}
+                className="label-mono mt-6 text-primary hover:opacity-80"
+              >
+                {showAll ? "Show less" : "View more"}
+              </button>
+            )}
+          </section>
+
+
           <section className="mt-14 print:mt-0 print:break-before-page">
             <h2 className="label-mono text-muted-foreground">
               Daily overview — {currentMonthName}
