@@ -1,8 +1,67 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useMemo } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
 import { PageShell, Card, ActionButton } from "../components/ui-kit";
 import { inr, useBudget } from "../lib/budget-store";
 import { groupByDay } from "../lib/expense-days";
+import { useStatementData, useStatementMonths } from "../lib/use-statement";
+import { downloadStatementCsv, downloadStatementPdf, monthLabel } from "../lib/statement";
+
+function StatementMonthRow({ monthKey }: { monthKey: string }) {
+  const { profile } = useBudget();
+  const data = useStatementData(monthKey);
+  const [menu, setMenu] = useState(false);
+
+  return (
+    <div className="relative flex items-center justify-between gap-4 border-b border-border py-4">
+      <Link
+        to="/statement/$month"
+        params={{ month: monthKey }}
+        className="font-display hover:text-primary"
+      >
+        {monthLabel(monthKey)}
+      </Link>
+      <div className="flex shrink-0 items-center gap-5">
+        <button
+          onClick={() => setMenu((v) => !v)}
+          className="label-mono text-muted-foreground hover:text-primary"
+        >
+          Download
+        </button>
+        <Link
+          to="/statement/$month"
+          params={{ month: monthKey }}
+          search={{ print: "1" }}
+          className="label-mono text-muted-foreground hover:text-primary"
+        >
+          Print
+        </Link>
+      </div>
+      {menu && (
+        <div className="absolute right-0 top-full z-10 mt-1 border border-border bg-card">
+          <button
+            className="label-mono block w-full px-5 py-3 text-left hover:text-primary"
+            onClick={() => {
+              downloadStatementCsv(data);
+              setMenu(false);
+            }}
+          >
+            CSV
+          </button>
+          <button
+            className="label-mono block w-full border-t border-border px-5 py-3 text-left hover:text-primary"
+            onClick={() => {
+              void downloadStatementPdf(data, profile.name);
+              setMenu(false);
+            }}
+          >
+            PDF
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 
 export const Route = createFileRoute("/history")({
   head: () => ({
