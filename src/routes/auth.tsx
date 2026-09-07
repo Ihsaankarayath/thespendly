@@ -133,6 +133,27 @@ function AuthPage() {
               </svg>
               Continue with Google
             </button>
+            <button
+              type="button"
+              onClick={async () => {
+                setMsg(null);
+                const result = await lovable.auth.signInWithOAuth("apple", {
+                  redirect_uri: window.location.origin,
+                });
+                if (result.error) {
+                  setMsg(result.error.message ?? "Apple sign-in failed.");
+                  return;
+                }
+                if (result.redirected) return;
+                void navigate({ to: "/planner" });
+              }}
+              className="mt-3 flex w-full items-center justify-center gap-3 border border-border bg-secondary px-5 py-3 font-mono text-xs uppercase tracking-[0.14em] text-foreground transition-opacity hover:opacity-80"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4 fill-current" aria-hidden="true">
+                <path d="M17.05 20.28c-.98.95-2.05.86-3.08.38-1.09-.5-2.08-.48-3.24 0-1.44.62-2.2.44-3.06-.38C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8.98-.2 1.92-.86 3.24-.77 1.58.13 2.77.75 3.55 1.9-3.27 1.96-2.5 6.27.52 7.5-.6 1.57-1.36 3.12-2.39 4.54ZM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25.29 2.58-2.34 4.5-3.74 4.25Z" />
+              </svg>
+              Continue with Apple
+            </button>
             <div className="mt-8 flex items-center gap-4">
               <span className="h-px flex-1 bg-border" />
               <span className="label-mono text-muted-foreground">or</span>
