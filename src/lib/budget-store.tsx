@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { useAuth } from "./auth";
 import { deviceTimeZone, isValidTimeZone, zonedNow, isoDate, monthKey } from "./timezone";
 
@@ -843,8 +844,32 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
 
     const removeGoal = (id: string) => {
+      const removed = goals.find((g) => g.id === id);
       setGoals((p) => p.filter((g) => g.id !== id));
-      if (user) void supabase.from("savings_goals").delete().eq("id", id);
+      if (!user) return;
+      void (async () => {
+        let query = supabase.from("savings_goals").delete().eq("user_id", user.id);
+        if (isUuid(id)) {
+          query = query.eq("id", id);
+        } else if (removed) {
+          // Goal only ever existed locally — match the database row by content.
+          query = query.eq("name", removed.name).eq("target_amount", removed.target);
+        } else {
+          return;
+        }
+        const { data, error } = await query.select("id");
+        if (error) {
+          console.error("[goals] delete failed", error);
+          if (removed) setGoals((p) => [...p, removed]);
+          toast.error("Couldn't remove the goal — it wasn't deleted. Try again.");
+          return;
+        }
+        if (!data || data.length === 0) {
+          console.error("[goals] delete matched no rows", { id });
+          if (removed) setGoals((p) => [...p, removed]);
+          toast.error("Couldn't remove the goal — it wasn't deleted. Try again.");
+        }
+      })();
     };
 
     const setProfile = (p: Profile) => setProfileState(p);
