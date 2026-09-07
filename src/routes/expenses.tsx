@@ -11,6 +11,7 @@ import {
   Siren,
   Sparkles,
   Wallet,
+  Pencil,
 } from "lucide-react";
 import { PageShell, Card, Field, Select, ActionButton } from "../components/ui-kit";
 import { CATEGORIES, CATEGORY_NAMES, SPLURGE_CATEGORY, inr, useBudget } from "../lib/budget-store";
@@ -63,6 +64,19 @@ function Expenses() {
   const [editAmount, setEditAmount] = useState("");
   const [quickCategory, setQuickCategory] = useState(CATEGORY_NAMES[0]);
   const [quickAmount, setQuickAmount] = useState("");
+  const [dayAdd, setDayAdd] = useState<string | null>(null);
+  const [dayCategory, setDayCategory] = useState(CATEGORY_NAMES[0]);
+  const [dayName, setDayName] = useState(CATEGORIES[CATEGORY_NAMES[0]][0]);
+  const [dayAmount, setDayAmount] = useState("");
+
+  const submitDay = (dayKey: string) => {
+    const value = Number(dayAmount);
+    if (!value) return;
+    addExpense({ name: dayName, category: dayCategory, amount: value, date: dayKey });
+    setDayAmount("");
+    setDayAdd(null);
+  };
+
 
   const quickSubmit = () => {
     const value = Number(quickAmount);
@@ -220,8 +234,63 @@ function Expenses() {
               <section key={day.key} className="pt-8 first:pt-6">
                 <div className="flex items-baseline justify-between gap-4 border-b border-border pb-3">
                   <h2 className="label-mono text-primary">{day.label}</h2>
-                  <span className="font-display text-2xl font-bold">{inr(day.total)}</span>
+                  <span className="flex items-baseline gap-2">
+                    <span className="font-display text-2xl font-bold">{inr(day.total)}</span>
+                    {day.key !== todayKey && (
+                      <button
+                        type="button"
+                        aria-label={`Add an expense to ${day.label}`}
+                        title="Add a missed expense to this day"
+                        onClick={() => {
+                          setDayAdd(dayAdd === day.key ? null : day.key);
+                          setDayAmount("");
+                        }}
+                        className="text-primary transition-opacity hover:opacity-70"
+                      >
+                        <Pencil size={16} />
+                      </button>
+                    )}
+                  </span>
                 </div>
+                {dayAdd === day.key && (
+                  <div className="grid gap-3 border-b border-border/60 bg-secondary/30 p-4 sm:grid-cols-[1fr_1fr_auto_auto]">
+                    <select
+                      value={dayCategory}
+                      onChange={(ev) => {
+                        setDayCategory(ev.target.value);
+                        setDayName(CATEGORIES[ev.target.value][0]);
+                      }}
+                      className="border border-border bg-background px-3 py-2 font-mono text-xs uppercase tracking-[0.12em] text-foreground outline-none focus:border-primary"
+                    >
+                      {CATEGORY_NAMES.map((c) => (
+                        <option key={c} value={c}>
+                          {c}
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      value={dayName}
+                      onChange={(ev) => setDayName(ev.target.value)}
+                      className="border border-border bg-background px-3 py-2 font-mono text-xs uppercase tracking-[0.12em] text-foreground outline-none focus:border-primary"
+                    >
+                      {CATEGORIES[dayCategory].map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="number"
+                      value={dayAmount}
+                      placeholder="0"
+                      onChange={(ev) => setDayAmount(ev.target.value)}
+                      onKeyDown={(ev) => ev.key === "Enter" && submitDay(day.key)}
+                      className="w-28 border border-border bg-background px-3 py-2 font-display text-lg text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
+                    />
+                    <ActionButton onClick={() => submitDay(day.key)}>Add</ActionButton>
+                  </div>
+                )}
+
                 {day.items.map((e) => (
                   <div
                     key={e.id}
