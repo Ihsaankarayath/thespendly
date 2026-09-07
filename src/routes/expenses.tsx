@@ -11,6 +11,7 @@ import {
   Siren,
   Sparkles,
   Wallet,
+  Pencil,
 } from "lucide-react";
 import { PageShell, Card, Field, Select, ActionButton } from "../components/ui-kit";
 import { CATEGORIES, CATEGORY_NAMES, SPLURGE_CATEGORY, inr, useBudget } from "../lib/budget-store";
@@ -63,6 +64,19 @@ function Expenses() {
   const [editAmount, setEditAmount] = useState("");
   const [quickCategory, setQuickCategory] = useState(CATEGORY_NAMES[0]);
   const [quickAmount, setQuickAmount] = useState("");
+  const [dayAdd, setDayAdd] = useState<string | null>(null);
+  const [dayCategory, setDayCategory] = useState(CATEGORY_NAMES[0]);
+  const [dayName, setDayName] = useState(CATEGORIES[CATEGORY_NAMES[0]][0]);
+  const [dayAmount, setDayAmount] = useState("");
+
+  const submitDay = (dayKey: string) => {
+    const value = Number(dayAmount);
+    if (!value) return;
+    addExpense({ name: dayName, category: dayCategory, amount: value, date: dayKey });
+    setDayAmount("");
+    setDayAdd(null);
+  };
+
 
   const quickSubmit = () => {
     const value = Number(quickAmount);
