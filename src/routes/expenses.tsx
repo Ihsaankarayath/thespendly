@@ -350,7 +350,9 @@ function Expenses() {
                           onChange={(ev) => setEditName(ev.target.value)}
                           className="border border-border bg-background px-3 py-2 font-mono text-xs uppercase tracking-[0.12em] text-foreground outline-none focus:border-primary"
                         >
-                          {(CATEGORIES[editCategory] ?? []).map((s) => (
+                          {Array.from(
+                            new Set([...(CATEGORIES[editCategory] ?? []), editName]),
+                          ).map((s) => (
                             <option key={s} value={s}>
                               {s}
                             </option>
