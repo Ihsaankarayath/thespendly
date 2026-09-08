@@ -62,6 +62,8 @@ function Expenses() {
   const [filter, setFilter] = useState("All categories");
   const [editing, setEditing] = useState<string | null>(null);
   const [editAmount, setEditAmount] = useState("");
+  const [editCategory, setEditCategory] = useState(CATEGORY_NAMES[0]);
+  const [editName, setEditName] = useState(CATEGORIES[CATEGORY_NAMES[0]][0]);
   const [quickCategory, setQuickCategory] = useState(CATEGORY_NAMES[0]);
   const [quickAmount, setQuickAmount] = useState("");
   const [dayAdd, setDayAdd] = useState<string | null>(null);
