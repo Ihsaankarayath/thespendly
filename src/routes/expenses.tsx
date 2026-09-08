@@ -294,54 +294,96 @@ function Expenses() {
                 {day.items.map((e) => (
                   <div
                     key={e.id}
-                    className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b border-border/60 py-5 pl-4"
+                    className="border-b border-border/60 py-5 pl-4"
                   >
-                    <div className="min-w-0">
-                      <p className="truncate font-display text-lg">{e.name}</p>
-                      <p className="label-mono text-muted-foreground">{e.category}</p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-4">
-                      {editing === e.id ? (
-                        <>
-                          <input
-                            type="number"
-                            value={editAmount}
-                            onChange={(ev) => setEditAmount(ev.target.value)}
-                            className="w-28 border border-border bg-secondary px-3 py-2 font-display outline-none focus:border-primary"
-                          />
-                          <button
-                            onClick={() => {
-                              updateExpense(e.id, { amount: Number(editAmount) || e.amount });
-                              setEditing(null);
-                            }}
-                            className="label-mono text-primary"
-                          >
-                            Save
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <span className="font-display text-xl">{inr(e.amount)}</span>
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
+                      <div className="min-w-0">
+                        <p className="truncate font-display text-lg">{e.name}</p>
+                        <p className="label-mono text-muted-foreground">{e.category}</p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-4">
+                        <span className="font-display text-xl">{inr(e.amount)}</span>
+                        {editing !== e.id && (
                           <button
                             onClick={() => {
                               setEditing(e.id);
                               setEditAmount(String(e.amount));
+                              setEditCategory(e.category);
+                              setEditName(e.name);
                             }}
                             className="label-mono text-muted-foreground hover:text-primary"
                           >
                             Edit
                           </button>
-                        </>
-                      )}
-                      <button
-                        onClick={() => removeExpense(e.id)}
-                        className="label-mono text-muted-foreground hover:text-destructive"
-                      >
-                        Delete
-                      </button>
+                        )}
+                        <button
+                          onClick={() => removeExpense(e.id)}
+                          className="label-mono text-muted-foreground hover:text-destructive"
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </div>
+
+                    {editing === e.id && (
+                      <div className="mt-4 grid gap-3 border border-border/60 bg-secondary/30 p-4 sm:grid-cols-[1fr_1fr_auto_auto_auto]">
+                        <select
+                          aria-label="Category"
+                          value={editCategory}
+                          onChange={(ev) => {
+                            setEditCategory(ev.target.value);
+                            setEditName(CATEGORIES[ev.target.value][0]);
+                          }}
+                          className="border border-border bg-background px-3 py-2 font-mono text-xs uppercase tracking-[0.12em] text-foreground outline-none focus:border-primary"
+                        >
+                          {CATEGORY_NAMES.map((c) => (
+                            <option key={c} value={c}>
+                              {c}
+                            </option>
+                          ))}
+                        </select>
+                        <select
+                          aria-label="Sub-category"
+                          value={editName}
+                          onChange={(ev) => setEditName(ev.target.value)}
+                          className="border border-border bg-background px-3 py-2 font-mono text-xs uppercase tracking-[0.12em] text-foreground outline-none focus:border-primary"
+                        >
+                          {(CATEGORIES[editCategory] ?? []).map((s) => (
+                            <option key={s} value={s}>
+                              {s}
+                            </option>
+                          ))}
+                        </select>
+                        <input
+                          type="number"
+                          aria-label="Amount"
+                          value={editAmount}
+                          onChange={(ev) => setEditAmount(ev.target.value)}
+                          className="w-28 border border-border bg-background px-3 py-2 font-display text-lg text-foreground outline-none focus:border-primary"
+                        />
+                        <ActionButton
+                          onClick={() => {
+                            updateExpense(e.id, {
+                              amount: Number(editAmount) || e.amount,
+                              category: editCategory,
+                              name: editName,
+                            });
+                            setEditing(null);
+                          }}
+                        >
+                          Save
+                        </ActionButton>
+                        <button
+                          onClick={() => setEditing(null)}
+                          className="label-mono text-muted-foreground hover:text-primary"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ))}
+
               </section>
             ))}
           </div>
