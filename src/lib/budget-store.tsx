@@ -726,26 +726,83 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     };
 
     const updateExpense = (id: string, patch: Partial<Expense>) => {
+      const before = expenses.find((e) => e.id === id);
       setExpenses((p) => p.map((e) => (e.id === id ? { ...e, ...patch } : e)));
       if (!user) return;
       void (async () => {
+        const nextCategory = patch.category ?? before?.category;
+        const nextName = patch.name ?? before?.name;
         const categoryId = patch.category ? await ensureCategory(patch.category) : undefined;
-        await supabase
+        // Category or subcategory changed: re-resolve the subcategory link so a
+        // renamed pairing never keeps the old one attached.
+        const touchesTaxonomy = patch.category !== undefined || patch.name !== undefined;
+        const subId =
+          touchesTaxonomy && nextCategory && nextName
+            ? (subIds.current.get(`${nextCategory}::${nextName}`) ?? null)
+            : undefined;
+        const { error } = await supabase
           .from("transactions")
           .update({
             ...(patch.amount !== undefined ? { amount: patch.amount } : {}),
             ...(patch.name !== undefined ? { description: patch.name } : {}),
             ...(patch.date !== undefined ? { occurred_on: patch.date } : {}),
             ...(categoryId ? { category_id: categoryId } : {}),
+            ...(subId !== undefined ? { subcategory_id: subId } : {}),
           })
-          .eq("id", id);
+          .eq("id", id)
+          .eq("user_id", user.id);
+        if (error) {
+          console.error("[expenses] update failed", error);
+          toast.error("Couldn't save that change. Try again.");
+        }
       })();
     };
 
     const removeExpense = (id: string) => {
+      const target = expenses.find((e) => e.id === id);
       setExpenses((p) => p.filter((e) => e.id !== id));
-      if (user) void supabase.from("transactions").delete().eq("id", id);
+      if (!user || !target) return;
+      void (async () => {
+        const restore = () => setExpenses((p) => (p.some((e) => e.id === id) ? p : [target, ...p]));
+        let deleted: { id: string }[] | null = null;
+        let failure: unknown = null;
+
+        if (isUuid(id)) {
+          const { data, error } = await supabase
+            .from("transactions")
+            .delete()
+            .eq("id", id)
+            .eq("user_id", user.id)
+            .select("id");
+          deleted = data;
+          failure = error;
+        }
+
+        // Locally-created ids match no row; fall back to the matching row.
+        if (!failure && (!deleted || deleted.length === 0)) {
+          const categoryId = catIds.current.get(target.category) ?? null;
+          let q = supabase
+            .from("transactions")
+            .delete()
+            .eq("user_id", user.id)
+            .eq("type", "expense")
+            .eq("amount", target.amount)
+            .eq("occurred_on", target.date)
+            .eq("description", target.name);
+          if (categoryId) q = q.eq("category_id", categoryId);
+          const { data, error } = await q.select("id");
+          deleted = data;
+          failure = error;
+        }
+
+        if (failure || !deleted || deleted.length === 0) {
+          console.error("[expenses] delete failed", failure);
+          restore();
+          toast.error("Couldn't remove that expense — it wasn't deleted. Try again.");
+        }
+      })();
     };
+
 
     const addGoal = (g: Omit<Goal, "id">) => {
       const normalized: Omit<Goal, "id"> = {
