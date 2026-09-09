@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { PageShell, Card, Field, Select, ActionButton } from "../components/ui-kit";
 import { CATEGORIES, CATEGORY_NAMES, SPLURGE_CATEGORY, inr, useBudget } from "../lib/budget-store";
-import { groupByDay } from "../lib/expense-days";
+import { groupByDay, shiftDay } from "../lib/expense-days";
 
 const QUICK_ICONS: Record<string, typeof Wallet> = {
   Accommodation: Home,
@@ -70,6 +70,9 @@ function Expenses() {
   const [dayCategory, setDayCategory] = useState(CATEGORY_NAMES[0]);
   const [dayName, setDayName] = useState(CATEGORIES[CATEGORY_NAMES[0]][0]);
   const [dayAmount, setDayAmount] = useState("");
+  const [showAllDays, setShowAllDays] = useState(false);
+
+
 
   const submitDay = (dayKey: string) => {
     const value = Number(dayAmount);
@@ -105,6 +108,11 @@ function Expenses() {
   );
 
   const days = useMemo(() => groupByDay(filtered, todayKey), [filtered, todayKey]);
+
+  const yesterdayKey = shiftDay(todayKey, -1);
+  const visibleDays = days.filter((d) => d.key === todayKey || d.key === yesterdayKey);
+  const hiddenDays = days.filter((d) => d.key !== todayKey && d.key !== yesterdayKey);
+  const displayDays = showAllDays ? days : visibleDays;
 
 
 
@@ -232,7 +240,7 @@ function Expenses() {
                 No expenses match. Add one on the left.
               </p>
             )}
-            {days.map((day) => (
+            {displayDays.map((day) => (
               <section key={day.key} className="pt-8 first:pt-6">
                 <div className="flex items-baseline justify-between gap-4 border-b border-border pb-3">
                   <h2 className="label-mono text-primary">{day.label}</h2>
@@ -390,6 +398,17 @@ function Expenses() {
 
               </section>
             ))}
+            {hiddenDays.length > 0 && !showAllDays && (
+              <div className="pt-8">
+                <button
+                  type="button"
+                  onClick={() => setShowAllDays(true)}
+                  className="label-mono text-primary hover:opacity-80"
+                >
+                  View more
+                </button>
+              </div>
+            )}
           </div>
 
 

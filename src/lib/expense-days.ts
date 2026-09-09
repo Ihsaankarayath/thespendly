@@ -13,7 +13,7 @@ export type ExpenseDay<T extends DayItem = DayItem> = {
   items: T[];
 };
 
-const shiftDay = (key: string, delta: number) => {
+export const shiftDay = (key: string, delta: number) => {
   const [y, m, d] = key.split("-").map(Number);
   const dt = new Date(y!, m! - 1, d! + delta);
   return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(
