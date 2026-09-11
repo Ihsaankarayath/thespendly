@@ -385,7 +385,6 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const subIds = useRef<Map<string, string>>(new Map());
   const srcIds = useRef<Map<string, string>>(new Map());
   const incomeRevision = useRef(0);
-  const confirmedIncome = useRef<Income>(defaultIncome);
   const pendingIncome = useRef<Income | null>(null);
   const incomeSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const incomeSaveRunning = useRef(false);
@@ -393,22 +392,22 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
   // ---------- guest mode (localStorage) ----------
   useEffect(() => {
-    if (cloud) return;
+    if (authLoading || cloud) return;
     setIncomeState(persisted("spendly.income", defaultIncome));
     setExpenses(persisted("spendly.expenses", makeDefaultExpenses()));
     setGoals(persisted("spendly.goals", defaultGoals));
     setProfileState(persisted("spendly.profile", defaultProfile));
     setHistory(makeHistory());
     setHydrated(true);
-  }, [cloud, currentMonthKey]);
+  }, [authLoading, cloud, currentMonthKey]);
 
   useEffect(() => {
-    if (cloud || !hydrated) return;
+    if (authLoading || cloud || !hydrated) return;
     localStorage.setItem("spendly.income", JSON.stringify(income));
     localStorage.setItem("spendly.expenses", JSON.stringify(expenses));
     localStorage.setItem("spendly.goals", JSON.stringify(goals));
     localStorage.setItem("spendly.profile", JSON.stringify(profile));
-  }, [cloud, hydrated, income, expenses, goals, profile]);
+  }, [authLoading, cloud, hydrated, income, expenses, goals, profile]);
 
   // ---------- cloud mode ----------
   const load = useCallback(async (force = false) => {
@@ -489,7 +488,6 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         loadedSources.add(key);
       }
     }
-    confirmedIncome.current = nextIncome;
     setIncomeState(nextIncome);
 
     setGoals(
@@ -637,7 +635,6 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     } else {
       const saved = data?.[0];
       incomeRevision.current = Number(saved?.revision ?? incomeRevision.current + 1);
-      confirmedIncome.current = next;
     }
 
     incomeSaveRunning.current = false;
