@@ -79,6 +79,7 @@ export type Database = {
           created_at: string
           id: string
           month: number
+          revision: number
           savings_target: number
           total_budget: number
           updated_at: string
@@ -89,6 +90,7 @@ export type Database = {
           created_at?: string
           id?: string
           month: number
+          revision?: number
           savings_target?: number
           total_budget?: number
           updated_at?: string
@@ -99,6 +101,7 @@ export type Database = {
           created_at?: string
           id?: string
           month?: number
+          revision?: number
           savings_target?: number
           total_budget?: number
           updated_at?: string
@@ -436,6 +439,23 @@ export type Database = {
           avg_amount: number
           category: string
           student_count: number
+        }[]
+      }
+      save_monthly_income: {
+        Args: {
+          _allowance: number
+          _expected_revision: number
+          _month: number
+          _occurred_on: string
+          _parents: number
+          _part_time: number
+          _savings_target: number
+          _scholarship: number
+          _year: number
+        }
+        Returns: {
+          revision: number
+          updated_at: string
         }[]
       }
     }

@@ -384,29 +384,38 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const catIds = useRef<Map<string, string>>(new Map());
   const subIds = useRef<Map<string, string>>(new Map());
   const srcIds = useRef<Map<string, string>>(new Map());
+  const incomeRevision = useRef(0);
+  const pendingIncome = useRef<Income | null>(null);
+  const incomeSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const incomeSaveRunning = useRef(false);
+  const reloadAfterIncomeSave = useRef(false);
 
   // ---------- guest mode (localStorage) ----------
   useEffect(() => {
-    if (cloud) return;
+    if (authLoading || cloud) return;
     setIncomeState(persisted("spendly.income", defaultIncome));
     setExpenses(persisted("spendly.expenses", makeDefaultExpenses()));
     setGoals(persisted("spendly.goals", defaultGoals));
     setProfileState(persisted("spendly.profile", defaultProfile));
     setHistory(makeHistory());
     setHydrated(true);
-  }, [cloud, currentMonthKey]);
+  }, [authLoading, cloud, currentMonthKey]);
 
   useEffect(() => {
-    if (cloud || !hydrated) return;
+    if (authLoading || cloud || !hydrated) return;
     localStorage.setItem("spendly.income", JSON.stringify(income));
     localStorage.setItem("spendly.expenses", JSON.stringify(expenses));
     localStorage.setItem("spendly.goals", JSON.stringify(goals));
     localStorage.setItem("spendly.profile", JSON.stringify(profile));
-  }, [cloud, hydrated, income, expenses, goals, profile]);
+  }, [authLoading, cloud, hydrated, income, expenses, goals, profile]);
 
   // ---------- cloud mode ----------
-  const load = useCallback(async () => {
+  const load = useCallback(async (force = false) => {
     if (!user) return;
+    if (!force && (incomeSaveRunning.current || pendingIncome.current)) {
+      reloadAfterIncomeSave.current = true;
+      return;
+    }
     setLoading(true);
 
     const now = zonedNow(timezone);
@@ -427,9 +436,10 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       supabase.from("income_sources").select("id,name"),
       supabase
         .from("transactions")
-        .select("id,amount,type,category_id,subcategory_id,income_source_id,description,occurred_on")
+        .select("id,amount,type,category_id,subcategory_id,income_source_id,description,occurred_on,created_at")
         .gte("occurred_on", windowStart)
-        .order("occurred_on", { ascending: false }),
+        .order("occurred_on", { ascending: false })
+        .order("created_at", { ascending: false }),
       supabase.from("monthly_budgets").select("*"),
       supabase.from("savings_goals").select("*").order("created_at"),
       supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
@@ -461,15 +471,22 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     const monthBudget = (budgets.data ?? []).find(
       (b) => b.year === now.getFullYear() && b.month === now.getMonth() + 1,
     );
+    incomeRevision.current = Number(monthBudget?.revision ?? 0);
 
     const nextIncome: Income = { ...emptyIncome, savingsTarget: Number(monthBudget?.savings_target ?? 0) };
+    const loadedSources = new Set<keyof typeof INCOME_SOURCE_NAMES>();
     for (const t of rows) {
       if (t.type !== "income" || t.occurred_on < mStart) continue;
       const srcName = t.income_source_id ? srcNameById.get(t.income_source_id) : undefined;
       const key = (Object.keys(INCOME_SOURCE_NAMES) as (keyof typeof INCOME_SOURCE_NAMES)[]).find(
         (k) => INCOME_SOURCE_NAMES[k] === srcName,
       );
-      if (key) nextIncome[key] += Number(t.amount);
+      // Planner income sources are snapshots, not additive ledger entries. If
+      // an older racing client created duplicates, use only the newest row.
+      if (key && !loadedSources.has(key)) {
+        nextIncome[key] = Number(t.amount);
+        loadedSources.add(key);
+      }
     }
     setIncomeState(nextIncome);
 
@@ -570,6 +587,72 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     if (cloud) void load();
   }, [cloud, load]);
 
+  useEffect(() => {
+    if (!cloud) return;
+    const refresh = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [cloud, load]);
+
+  const flushIncomeSave = useCallback(async () => {
+    if (!user || incomeSaveRunning.current) return;
+    const next = pendingIncome.current;
+    if (!next) return;
+
+    pendingIncome.current = null;
+    incomeSaveRunning.current = true;
+    const now = zonedNow(timezone);
+    const { data, error } = await supabase.rpc("save_monthly_income", {
+      _year: now.getFullYear(),
+      _month: now.getMonth() + 1,
+      _expected_revision: incomeRevision.current,
+      _allowance: next.allowance,
+      _scholarship: next.scholarship,
+      _parents: next.parents,
+      _part_time: next.partTime,
+      _savings_target: next.savingsTarget,
+      _occurred_on: iso(now),
+    });
+
+    if (error) {
+      const conflict = error.message.includes("PLANNER_CONFLICT");
+      console.error("[planner] income save failed", error);
+      pendingIncome.current = null;
+      if (incomeSaveTimer.current) clearTimeout(incomeSaveTimer.current);
+      incomeSaveTimer.current = null;
+      await load(true);
+      toast.error(
+        conflict
+          ? "Newer Planner values were saved on another device. We reloaded them."
+          : "Couldn't save your Planner values. Your last saved values were restored.",
+      );
+    } else {
+      const saved = data?.[0];
+      incomeRevision.current = Number(saved?.revision ?? incomeRevision.current + 1);
+    }
+
+    incomeSaveRunning.current = false;
+    if (pendingIncome.current) {
+      incomeSaveTimer.current = setTimeout(() => void flushIncomeSave(), 0);
+    } else if (reloadAfterIncomeSave.current) {
+      reloadAfterIncomeSave.current = false;
+      void load(true);
+    }
+  }, [load, timezone, user]);
+
+  useEffect(
+    () => () => {
+      if (incomeSaveTimer.current) clearTimeout(incomeSaveTimer.current);
+    },
+    [],
+  );
+
   const ensureCategory = useCallback(async (name: string) => {
     const existing = catIds.current.get(name);
     if (existing) return existing;
@@ -656,48 +739,9 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     const setIncome = (next: Income) => {
       setIncomeState(next);
       if (!user) return;
-      void (async () => {
-        const now = zonedNow(timezone);
-        const on = iso(now);
-        const mStart = iso(monthStart(now));
-        const nextMonth = iso(new Date(now.getFullYear(), now.getMonth() + 1, 1));
-
-        const total =
-          next.allowance + next.scholarship + next.parents + next.partTime;
-
-        await supabase.from("monthly_budgets").upsert(
-          {
-            user_id: user.id,
-            year: now.getFullYear(),
-            month: now.getMonth() + 1,
-            total_budget: total,
-            savings_target: next.savingsTarget,
-          },
-          { onConflict: "user_id,year,month" },
-        );
-
-        for (const key of Object.keys(INCOME_SOURCE_NAMES) as (keyof typeof INCOME_SOURCE_NAMES)[]) {
-          const srcId = srcIds.current.get(INCOME_SOURCE_NAMES[key]);
-          if (!srcId) continue;
-          await supabase
-            .from("transactions")
-            .delete()
-            .eq("income_source_id", srcId)
-            .eq("type", "income")
-            .gte("occurred_on", mStart)
-            .lt("occurred_on", nextMonth);
-          if (next[key] > 0) {
-            await supabase.from("transactions").insert({
-              user_id: user.id,
-              amount: next[key],
-              type: "income",
-              income_source_id: srcId,
-              description: INCOME_SOURCE_NAMES[key],
-              occurred_on: on,
-            });
-          }
-        }
-      })();
+      pendingIncome.current = next;
+      if (incomeSaveTimer.current) clearTimeout(incomeSaveTimer.current);
+      incomeSaveTimer.current = setTimeout(() => void flushIncomeSave(), 650);
     };
 
     const addExpense = (e: Omit<Expense, "id">) => {
@@ -1032,7 +1076,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         setGoals(defaultGoals);
       },
     };
-  }, [income, expenses, goals, profile, history, timezone, currentMonthKey, todayKey, splurgeSettings, peerAverages, stats, shareStats, user, cloud, authLoading, loading, ensureCategory]);
+  }, [income, expenses, goals, profile, history, timezone, currentMonthKey, todayKey, splurgeSettings, peerAverages, stats, shareStats, user, cloud, authLoading, loading, ensureCategory, flushIncomeSave]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
