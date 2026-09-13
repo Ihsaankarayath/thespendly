@@ -2,6 +2,16 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageShell, Card, Field, ActionButton } from "../components/ui-kit";
 import { inr, useBudget } from "../lib/budget-store";
+import { GoalDatePicker } from "../components/goal-date-picker";
+
+function displayDeadline(value: string) {
+  const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!match) return value;
+  return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])).toLocaleDateString(
+    "en-IN",
+    { day: "numeric", month: "long", year: "numeric" },
+  );
+}
 
 export const Route = createFileRoute("/goals")({
   head: () => ({
@@ -25,7 +35,7 @@ export const Route = createFileRoute("/goals")({
 });
 
 function Goals() {
-  const { goals, addGoal, contribute, removeGoal, updateGoal } = useBudget();
+  const { goals, addGoal, contribute, removeGoal, updateGoal, timezone } = useBudget();
   const [name, setName] = useState("");
   const [target, setTarget] = useState("");
   const [deadline, setDeadline] = useState("");
@@ -66,12 +76,11 @@ function Goals() {
               placeholder="80000"
               min={0}
             />
-            <Field
+            <GoalDatePicker
               label="Target date"
-              type="text"
               value={deadline}
               onChange={setDeadline}
-              placeholder="December 2026"
+              timezone={timezone}
             />
             <ActionButton onClick={create}>Add goal</ActionButton>
           </div>
@@ -89,15 +98,15 @@ function Goals() {
                   <div className="min-w-0">
                     <h3 className="truncate font-display text-2xl font-medium">{g.name}</h3>
                     <p className="label-mono mt-2 text-muted-foreground">
-                      Target {inr(g.target)} · {g.deadline}
+                      Target {inr(g.target)} · {displayDeadline(g.deadline)}
                     </p>
                     {editingId === g.id ? (
                       <div className="mt-3 flex flex-wrap items-center gap-2">
-                        <input
-                          type="month"
+                        <GoalDatePicker
                           value={editDeadline}
-                          onChange={(e) => setEditDeadline(e.target.value)}
-                          className="label-mono border border-border bg-transparent px-3 py-2 text-foreground"
+                          onChange={setEditDeadline}
+                          timezone={timezone}
+                          compact
                         />
                         <button
                           onClick={() => {
@@ -119,7 +128,7 @@ function Goals() {
                       <button
                         onClick={() => {
                           setEditingId(g.id);
-                          setEditDeadline("");
+                          setEditDeadline(/^\d{4}-\d{2}-\d{2}$/.test(g.deadline) ? g.deadline : "");
                         }}
                         className="label-mono mt-3 text-muted-foreground underline underline-offset-4 hover:text-primary"
                       >
