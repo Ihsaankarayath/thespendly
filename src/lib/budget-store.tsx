@@ -48,7 +48,7 @@ export const CATEGORIES: Record<string, string[]> = {
   Bills: ["Mobile Recharge", "Internet", "OTT Subscriptions"],
   Education: ["Books", "Stationery", "Lab Fees", "Online Courses"],
   Personal: ["Shopping", "Clothes", "Haircut"],
-  Entertainment: ["Movies", "Cafés", "Trips", "Gaming"],
+  Entertainment: ["Movies", "Cafés", "Trips", "Gaming", "Matches"],
   Emergency: ["Medicine", "Hospital", "Unexpected"],
   [SPLURGE_CATEGORY]: ["Guilt-free", "Treat", "Impulse buy"],
 };
