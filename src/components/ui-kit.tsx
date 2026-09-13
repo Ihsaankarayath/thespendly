@@ -61,12 +61,14 @@ export function Field({
   onChange,
   type = "number",
   placeholder,
+  min,
 }: {
   label: string;
   value: string | number;
   onChange: (v: string) => void;
   type?: string;
   placeholder?: string;
+  min?: number;
 }) {
   const isNumber = type === "number";
   // Show 0 as a grey placeholder, not a real editable value
@@ -76,6 +78,7 @@ export function Field({
       <span className="label-mono text-muted-foreground">{label}</span>
       <input
         type={type}
+        min={min}
         value={displayValue}
         placeholder={placeholder ?? (isNumber ? "0" : undefined)}
         onChange={(e) => onChange(e.target.value)}

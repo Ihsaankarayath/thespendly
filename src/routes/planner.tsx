@@ -27,7 +27,7 @@ function Planner() {
   const { income, setIncome, totalIncome, totalExpenses, remaining, status, currentMonthLabel } =
     useBudget();
   const set = (key: keyof typeof income) => (v: string) =>
-    setIncome({ ...income, [key]: Number(v) || 0 });
+    setIncome({ ...income, [key]: Math.max(0, Number(v) || 0) });
 
   const savingsPct = totalIncome ? Math.max(0, (remaining / totalIncome) * 100) : 0;
 
@@ -41,14 +41,15 @@ function Planner() {
         <Card>
           <p className="label-mono text-muted-foreground">Money coming in</p>
           <div className="mt-8 grid gap-6 sm:grid-cols-2">
-            <Field label="Monthly allowance" value={income.allowance} onChange={set("allowance")} />
-            <Field label="Other income" value={income.scholarship} onChange={set("scholarship")} />
-            <Field label="From parents" value={income.parents} onChange={set("parents")} />
-            <Field label="Part-time income" value={income.partTime} onChange={set("partTime")} />
+            <Field label="Monthly allowance" value={income.allowance} onChange={set("allowance")} min={0} />
+            <Field label="Other income" value={income.scholarship} onChange={set("scholarship")} min={0} />
+            <Field label="From parents" value={income.parents} onChange={set("parents")} min={0} />
+            <Field label="Part-time income" value={income.partTime} onChange={set("partTime")} min={0} />
             <Field
               label="Monthly savings target"
               value={income.savingsTarget}
               onChange={set("savingsTarget")}
+              min={0}
             />
           </div>
           <div className="mt-8 flex flex-wrap gap-3">

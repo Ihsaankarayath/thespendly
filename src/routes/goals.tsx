@@ -33,8 +33,9 @@ function Goals() {
   const [editDeadline, setEditDeadline] = useState("");
 
   const create = () => {
-    if (!name || !Number(target)) return;
-    addGoal({ name, target: Number(target), saved: 0, deadline: deadline || "No deadline" });
+    const targetAmount = Number(target);
+    if (!name || targetAmount <= 0) return;
+    addGoal({ name, target: targetAmount, saved: 0, deadline: deadline || "No deadline" });
     setName("");
     setTarget("");
     setDeadline("");
@@ -58,7 +59,13 @@ function Goals() {
               onChange={setName}
               placeholder="New Laptop"
             />
-            <Field label="Target amount (₹)" value={target} onChange={setTarget} placeholder="80000" />
+            <Field
+              label="Target amount (₹)"
+              value={target}
+              onChange={(value) => setTarget(value === "" ? "" : String(Math.max(0, Number(value) || 0)))}
+              placeholder="80000"
+              min={0}
+            />
             <Field
               label="Target date"
               type="text"
