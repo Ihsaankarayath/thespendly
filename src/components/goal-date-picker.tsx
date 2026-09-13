@@ -14,6 +14,11 @@ function dateFromValue(value: string): Date | undefined {
   return Number.isNaN(date.getTime()) ? undefined : date;
 }
 
+function startOfToday(timezone: string) {
+  const now = zonedNow(timezone);
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+}
+
 export function GoalDatePicker({
   value,
   onChange,
@@ -28,11 +33,11 @@ export function GoalDatePicker({
   compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const [today, setToday] = useState(() => zonedNow(timezone));
+  const [today, setToday] = useState(() => startOfToday(timezone));
   const selected = dateFromValue(value);
 
   const handleOpenChange = (nextOpen: boolean) => {
-    if (nextOpen) setToday(zonedNow(timezone));
+    if (nextOpen) setToday(startOfToday(timezone));
     setOpen(nextOpen);
   };
 
