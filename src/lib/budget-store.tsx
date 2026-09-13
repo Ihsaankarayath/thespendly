@@ -292,7 +292,7 @@ function formatDeadline(date: string | null) {
   if (!date) return "No deadline";
   const d = new Date(`${date}T00:00:00`);
   if (Number.isNaN(d.getTime())) return "No deadline";
-  return `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  return iso(d);
 }
 
 function parseDeadline(text: string): string | null {
@@ -496,7 +496,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         name: g.name,
         target: Number(g.target_amount),
         saved: Number(g.saved_amount),
-        deadline: formatDeadline(g.deadline),
+        deadline: g.deadline ?? "No deadline",
       })),
     );
 
