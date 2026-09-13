@@ -52,7 +52,10 @@ export function GoalDatePicker({
           {selected ? format(selected, "d MMMM yyyy") : "Choose a date"}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-auto border-border bg-popover p-0 shadow-xl" align="start">
+      <PopoverContent
+        className="z-[100] w-auto border-border bg-popover p-0 shadow-xl"
+        align="start"
+      >
         <Calendar
           mode="single"
           selected={selected}
@@ -64,7 +67,7 @@ export function GoalDatePicker({
             onChange(isoDate(date));
             setOpen(false);
           }}
-          className="pointer-events-auto font-mono"
+          className="pointer-events-auto bg-popover font-mono"
           initialFocus
         />
       </PopoverContent>
