@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { SiteHeader, SiteFooter } from "../components/site-chrome";
 import { Card, Field, ActionButton } from "../components/ui-kit";
@@ -182,6 +182,19 @@ function AuthPage() {
             <ActionButton onClick={submit}>
               {busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
             </ActionButton>
+            {mode === "signup" && (
+              <p className="font-mono text-xs leading-relaxed text-muted-foreground">
+                By creating an account, you agree to our{" "}
+                <Link to="/terms" className="text-primary underline underline-offset-4">
+                  Terms & Conditions
+                </Link>{" "}
+                and acknowledge our{" "}
+                <Link to="/privacy" className="text-primary underline underline-offset-4">
+                  Privacy Policy
+                </Link>
+                .
+              </p>
+            )}
             {msg && <p className="font-mono text-xs text-muted-foreground">{msg}</p>}
             {pendingEmail && (
               <div className="border border-primary/40 bg-primary/5 p-5">
