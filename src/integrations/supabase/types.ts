@@ -418,6 +418,10 @@ export type Database = {
     }
     Functions: {
       carry_forward_monthly_budgets: { Args: never; Returns: number }
+      consume_monthly_report_token: {
+        Args: { _token: string }
+        Returns: boolean
+      }
       ensure_current_month_budget: {
         Args: { _month?: number; _year?: number }
         Returns: boolean
