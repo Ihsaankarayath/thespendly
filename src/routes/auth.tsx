@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { SiteHeader, SiteFooter } from "../components/site-chrome";
 import { Card, Field, ActionButton } from "../components/ui-kit";
@@ -185,13 +185,13 @@ function AuthPage() {
             {mode === "signup" && (
               <p className="font-mono text-xs leading-relaxed text-muted-foreground">
                 By creating an account, you agree to our{" "}
-                <a href="/terms" className="text-primary underline underline-offset-4">
+                <Link to="/terms" className="text-primary underline underline-offset-4">
                   Terms & Conditions
-                </a>{" "}
+                </Link>{" "}
                 and acknowledge our{" "}
-                <a href="/privacy" className="text-primary underline underline-offset-4">
+                <Link to="/privacy" className="text-primary underline underline-offset-4">
                   Privacy Policy
-                </a>
+                </Link>
                 .
               </p>
             )}
