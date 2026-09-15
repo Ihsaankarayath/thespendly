@@ -1,14 +1,18 @@
-# Welcome to your Lovable project
+# Spendly
+
+please create me a website for the uploaded pdf.make it premium and minimal as in the screenshot I have uploaded but change the fonts also into a premium and minimal one also use the color mint/teal-green (#34D399)
 
 This project was built with [Lovable](https://lovable.dev).
 
+**Live app**: https://thespendly.lovable.app
+
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/a4304c7a-c8ab-4b04-a893-92bb79af04e2).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +24,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
