@@ -94,6 +94,11 @@ export function SiteHeader() {
 }
 
 export function SiteFooter() {
+  const legalLinks = [
+    { to: "/privacy", label: "Privacy Policy" },
+    { to: "/terms", label: "Terms & Conditions" },
+  ] as const;
+
   return (
     <footer className="border-t border-border print:hidden">
       <div className="mx-auto max-w-[110rem] px-6 py-12 lg:px-12">
@@ -118,9 +123,20 @@ export function SiteFooter() {
             ))}
           </div>
         </div>
-        <p className="label-mono mt-12 border-t border-border pt-6 text-muted-foreground">
-          Spendly · Bangalore · 2026
-        </p>
+        <div className="mt-12 flex flex-col gap-5 border-t border-border pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="label-mono text-muted-foreground">Spendly · Bangalore · 2026</p>
+          <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-3">
+            {legalLinks.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="label-mono text-muted-foreground transition-colors hover:text-primary"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
       </div>
     </footer>
   );

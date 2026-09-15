@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
-const BASE_URL = "https://thespendly.lovable.app";
+const BASE_URL = "https://www.thespendly.com";
 
 interface SitemapEntry {
   path: string;
@@ -24,6 +24,8 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/assistant", changefreq: "monthly", priority: "0.8" },
           { path: "/profile", changefreq: "yearly", priority: "0.5" },
           { path: "/settings", changefreq: "yearly", priority: "0.4" },
+          { path: "/privacy", changefreq: "yearly", priority: "0.3" },
+          { path: "/terms", changefreq: "yearly", priority: "0.3" },
         ];
 
 

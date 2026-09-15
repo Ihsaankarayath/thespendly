@@ -182,6 +182,19 @@ function AuthPage() {
             <ActionButton onClick={submit}>
               {busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
             </ActionButton>
+            {mode === "signup" && (
+              <p className="font-mono text-xs leading-relaxed text-muted-foreground">
+                By creating an account, you agree to our{" "}
+                <a href="/terms" className="text-primary underline underline-offset-4">
+                  Terms & Conditions
+                </a>{" "}
+                and acknowledge our{" "}
+                <a href="/privacy" className="text-primary underline underline-offset-4">
+                  Privacy Policy
+                </a>
+                .
+              </p>
+            )}
             {msg && <p className="font-mono text-xs text-muted-foreground">{msg}</p>}
             {pendingEmail && (
               <div className="border border-primary/40 bg-primary/5 p-5">
