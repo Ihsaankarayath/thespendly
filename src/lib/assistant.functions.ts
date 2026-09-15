@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type BudgetSnapshot = {
   /** The user's IANA timezone, detected on their device. */
@@ -22,6 +23,7 @@ export type AssistantInput = {
 };
 
 export const askAssistant = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((input: AssistantInput) => {
     if (!input?.question?.trim()) throw new Error("Question is required");
     return input;
