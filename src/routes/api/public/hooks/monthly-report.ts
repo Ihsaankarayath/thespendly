@@ -58,12 +58,17 @@ export const Route = createFileRoute("/api/public/hooks/monthly-report")({
   server: {
     handlers: {
       POST: async ({ request }) => {
-        const expectedKey =
-          process.env["SUPABASE_PUBLISHABLE_KEY"] ?? process.env["SUPABASE_ANON_KEY"];
-        const providedKey =
-          request.headers.get("apikey") ??
-          request.headers.get("authorization")?.replace(/^Bearer /, "");
-        if (!expectedKey || providedKey !== expectedKey) {
+        const providedToken = request.headers.get("x-report-token")?.trim();
+        if (!providedToken || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(providedToken)) {
+          return json({ error: "Unauthorized" }, 401);
+        }
+
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: tokenAccepted, error: tokenError } = await supabaseAdmin.rpc(
+          "consume_monthly_report_token",
+          { _token: providedToken },
+        );
+        if (tokenError || tokenAccepted !== true) {
           return json({ error: "Unauthorized" }, 401);
         }
 
@@ -89,7 +94,6 @@ export const Route = createFileRoute("/api/public/hooks/monthly-report")({
         const reportMonth = monthName(reportKey);
         const nextMonth = monthName(nextKey);
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         // pdf-lib is only needed when this scheduled endpoint runs. Keeping it
         // out of the route module prevents its Node-oriented helpers from being
         // evaluated during global Worker startup for every website request.
@@ -109,7 +113,7 @@ export const Route = createFileRoute("/api/public/hooks/monthly-report")({
         const windowEnd = `${nextKey}-01`;
         const keys = Array.from({ length: 6 }, (_, i) => shiftMonth(firstKey, i));
 
-        const results: Array<{ email: string; status: string; detail?: string }> = [];
+        const results: Array<{ status: string }> = [];
 
         for (const profile of profiles ?? []) {
           try {
@@ -174,11 +178,11 @@ export const Route = createFileRoute("/api/public/hooks/monthly-report")({
 
 
             if (body.dryRun) {
-              results.push({ email: profile.email, status: "dry-run", detail: `${pdf.length} bytes` });
+              results.push({ status: "dry-run" });
               continue;
             }
             if (!resendKey) {
-              results.push({ email: profile.email, status: "skipped", detail: "RESEND_API_KEY missing" });
+              results.push({ status: "skipped" });
               continue;
             }
 
@@ -216,21 +220,21 @@ export const Route = createFileRoute("/api/public/hooks/monthly-report")({
             if (!res.ok) {
               const detail = await res.text();
               console.error(`Resend failed [${res.status}]: ${detail}`);
-              results.push({ email: profile.email, status: `error ${res.status}`, detail });
+              results.push({ status: "error" });
             } else {
-              results.push({ email: profile.email, status: "sent" });
+              results.push({ status: "sent" });
             }
           } catch (err) {
             console.error("monthly-report failure", err);
-            results.push({
-              email: profile.email,
-              status: "error",
-              detail: err instanceof Error ? err.message : String(err),
-            });
+            results.push({ status: "error" });
           }
         }
 
-        return json({ reportMonth, nextMonth, reportKey, count: results.length, results });
+        const counts = results.reduce<Record<string, number>>((summary, result) => {
+          summary[result.status] = (summary[result.status] ?? 0) + 1;
+          return summary;
+        }, {});
+        return json({ reportMonth, reportKey, count: results.length, counts });
       },
     },
   },
