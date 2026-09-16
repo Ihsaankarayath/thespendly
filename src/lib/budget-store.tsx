@@ -219,7 +219,7 @@ type Store = {
   income: Income;
   setIncome: (i: Income) => void;
   expenses: Expense[];
-  addExpense: (e: Omit<Expense, "id">) => void;
+  addExpense: (e: Omit<Expense, "id">) => Promise<boolean>;
   updateExpense: (id: string, e: Partial<Expense>) => void;
   removeExpense: (id: string) => void;
   goals: Goal[];
@@ -744,15 +744,15 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       incomeSaveTimer.current = setTimeout(() => void flushIncomeSave(), 650);
     };
 
-    const addExpense = (e: Omit<Expense, "id">) => {
+    const addExpense = async (e: Omit<Expense, "id">) => {
       if (!user) {
         setExpenses((p) => [{ ...e, id: crypto.randomUUID() }, ...p]);
-        return;
+        return true;
       }
-      void (async () => {
+      try {
         const categoryId = await ensureCategory(e.category);
         const subId = subIds.current.get(`${e.category}::${e.name}`) ?? null;
-        const { data } = await supabase
+        const { data, error } = await supabase
           .from("transactions")
           .insert({
             user_id: user.id,
@@ -765,8 +765,18 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           })
           .select("id")
           .single();
-        setExpenses((p) => [{ ...e, id: data?.id ?? crypto.randomUUID() }, ...p]);
-      })();
+        if (error || !data) {
+          console.error("[expenses] insert failed", error);
+          toast.error("Couldn't add that expense. Try again.");
+          return false;
+        }
+        setExpenses((p) => [{ ...e, id: data.id }, ...p]);
+        return true;
+      } catch (error) {
+        console.error("[expenses] insert failed", error);
+        toast.error("Couldn't add that expense. Try again.");
+        return false;
+      }
     };
 
     const updateExpense = (id: string, patch: Partial<Expense>) => {
