@@ -12,10 +12,12 @@ import {
   Sparkles,
   Wallet,
   Pencil,
+  CalendarPlus,
 } from "lucide-react";
 import { PageShell, Card, Field, Select, ActionButton } from "../components/ui-kit";
 import { CATEGORIES, CATEGORY_NAMES, SPLURGE_CATEGORY, inr, useBudget } from "../lib/budget-store";
 import { groupByDay, shiftDay } from "../lib/expense-days";
+import { PastExpenseDatePicker } from "../components/past-expense-date-picker";
 
 const QUICK_ICONS: Record<string, typeof Wallet> = {
   Accommodation: Home,
@@ -52,7 +54,7 @@ export const Route = createFileRoute("/expenses")({
 });
 
 function Expenses() {
-  const { expenses, addExpense, updateExpense, removeExpense, totalExpenses, todayKey, splurge } =
+  const { expenses, addExpense, updateExpense, removeExpense, totalExpenses, todayKey, timezone, splurge } =
     useBudget();
 
   const [category, setCategory] = useState(CATEGORY_NAMES[0]);
@@ -71,13 +73,20 @@ function Expenses() {
   const [dayName, setDayName] = useState(CATEGORIES[CATEGORY_NAMES[0]][0]);
   const [dayAmount, setDayAmount] = useState("");
   const [showAllDays, setShowAllDays] = useState(false);
+  const [showMissingDate, setShowMissingDate] = useState(false);
+  const [missingDate, setMissingDate] = useState("");
+  const [missingCategory, setMissingCategory] = useState(CATEGORY_NAMES[0]);
+  const [missingName, setMissingName] = useState(CATEGORIES[CATEGORY_NAMES[0]][0]);
+  const [missingAmount, setMissingAmount] = useState("");
+  const [savingMissingDate, setSavingMissingDate] = useState(false);
 
 
 
-  const submitDay = (dayKey: string) => {
+  const submitDay = async (dayKey: string) => {
     const value = Number(dayAmount);
     if (!value) return;
-    addExpense({ name: dayName, category: dayCategory, amount: value, date: dayKey });
+    const saved = await addExpense({ name: dayName, category: dayCategory, amount: value, date: dayKey });
+    if (!saved) return;
     setDayAmount("");
     setDayAdd(null);
   };
@@ -93,6 +102,24 @@ function Expenses() {
       date: todayKey,
     });
     setQuickAmount("");
+  };
+
+  const submitMissingDate = async () => {
+    const value = Number(missingAmount);
+    if (!missingDate || value <= 0 || savingMissingDate) return;
+    setSavingMissingDate(true);
+    const saved = await addExpense({
+      name: missingName,
+      category: missingCategory,
+      amount: value,
+      date: missingDate,
+    });
+    setSavingMissingDate(false);
+    if (!saved) return;
+    setShowAllDays(true);
+    setShowMissingDate(false);
+    setMissingDate("");
+    setMissingAmount("");
   };
 
 
@@ -234,7 +261,61 @@ function Expenses() {
             />
           </div>
 
-          <div className="mt-8 border-t border-border">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4">
+            <p className="label-mono text-muted-foreground">Daily breakdown</p>
+            <ActionButton
+              variant="ghost"
+              onClick={() => setShowMissingDate((visible) => !visible)}
+            >
+              <CalendarPlus size={15} />
+              {showMissingDate ? "Cancel" : "Add a past date"}
+            </ActionButton>
+          </div>
+
+          {showMissingDate && (
+            <div
+              data-testid="missing-date-form"
+              className="grid gap-4 border-b border-border bg-secondary/30 p-5 sm:grid-cols-2"
+            >
+              <PastExpenseDatePicker
+                value={missingDate}
+                onChange={setMissingDate}
+                timezone={timezone}
+              />
+              <Select
+                label="Category"
+                value={missingCategory}
+                onChange={(value) => {
+                  setMissingCategory(value);
+                  setMissingName(CATEGORIES[value][0]);
+                }}
+                options={CATEGORY_NAMES}
+              />
+              <Select
+                label="Sub-category"
+                value={missingName}
+                onChange={setMissingName}
+                options={CATEGORIES[missingCategory]}
+              />
+              <Field
+                label="Amount (₹)"
+                value={missingAmount}
+                onChange={setMissingAmount}
+                placeholder="0"
+                min={0}
+              />
+              <div className="sm:col-span-2">
+                <ActionButton
+                  onClick={submitMissingDate}
+                  disabled={!missingDate || Number(missingAmount) <= 0 || savingMissingDate}
+                >
+                  {savingMissingDate ? "Saving…" : "Add expense"}
+                </ActionButton>
+              </div>
+            </div>
+          )}
+
+          <div>
             {filtered.length === 0 && (
               <p className="py-10 font-serif text-xl text-muted-foreground">
                 No expenses match. Add one on the left.
@@ -294,10 +375,12 @@ function Expenses() {
                       value={dayAmount}
                       placeholder="0"
                       onChange={(ev) => setDayAmount(ev.target.value)}
-                      onKeyDown={(ev) => ev.key === "Enter" && submitDay(day.key)}
+                      onKeyDown={(ev) => {
+                        if (ev.key === "Enter") void submitDay(day.key);
+                      }}
                       className="w-28 border border-border bg-background px-3 py-2 font-display text-lg text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
                     />
-                    <ActionButton onClick={() => submitDay(day.key)}>Add</ActionButton>
+                    <ActionButton onClick={() => void submitDay(day.key)}>Add</ActionButton>
                   </div>
                 )}
 
