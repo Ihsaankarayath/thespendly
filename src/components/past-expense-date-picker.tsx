@@ -16,7 +16,6 @@ function dateFromValue(value: string): Date | undefined {
 
 function pastDateBounds(timezone: string) {
   const now = zonedNow(timezone);
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   return {
     monthStart: new Date(now.getFullYear(), now.getMonth(), 1),
     yesterday: new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1),
@@ -65,9 +64,9 @@ export function PastExpenseDatePicker({
           <Calendar
             mode="single"
             selected={selected}
-            defaultMonth={selected ?? bounds.yesterday}
+            defaultMonth={selected ?? bounds.monthStart}
             startMonth={bounds.monthStart}
-            endMonth={bounds.yesterday}
+            endMonth={bounds.monthStart}
             disabled={[{ before: bounds.monthStart }, { after: bounds.yesterday }]}
             onSelect={(date) => {
               if (!date) return;
