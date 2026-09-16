@@ -99,10 +99,12 @@ export function Select({
   onChange: (v: string) => void;
   options: string[];
 }) {
+  const inputId = `select-${label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   return (
     <label className="block">
-      <span className="label-mono text-muted-foreground">{label}</span>
+      <span id={`${inputId}-label`} className="label-mono text-muted-foreground">{label}</span>
       <select
+        aria-labelledby={`${inputId}-label`}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="mt-3 w-full border border-border bg-secondary px-4 py-3 font-display text-lg text-foreground outline-none focus:border-primary"
