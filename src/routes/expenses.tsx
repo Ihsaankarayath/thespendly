@@ -273,7 +273,10 @@ function Expenses() {
           </div>
 
           {showMissingDate && (
-            <div className="grid gap-4 border-b border-border bg-secondary/30 p-5 sm:grid-cols-2">
+            <div
+              data-testid="missing-date-form"
+              className="grid gap-4 border-b border-border bg-secondary/30 p-5 sm:grid-cols-2"
+            >
               <PastExpenseDatePicker
                 value={missingDate}
                 onChange={setMissingDate}
