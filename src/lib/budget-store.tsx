@@ -42,15 +42,15 @@ export type MonthRecord = { month: string; budget: number; expenses: number };
 export const SPLURGE_CATEGORY = "Splurge";
 
 export const CATEGORIES: Record<string, string[]> = {
-  Accommodation: ["Rent", "Maintenance", "Electricity", "Laundry"],
-  Food: ["Canteen", "Restaurants", "Groceries", "Snacks", "Meat"],
-  Transport: ["Metro", "BMTC Bus", "Auto", "Fuel", "Rapido/Uber"],
-  Bills: ["Mobile Recharge", "Internet", "OTT Subscriptions"],
-  Education: ["Books", "Stationery", "Lab Fees", "Online Courses"],
-  Personal: ["Shopping", "Clothes", "Haircut"],
-  Entertainment: ["Movies", "Cafés", "Trips", "Gaming", "Matches"],
-  Emergency: ["Medicine", "Hospital", "Unexpected"],
-  [SPLURGE_CATEGORY]: ["Guilt-free", "Treat", "Impulse buy"],
+  Accommodation: ["Rent", "Maintenance", "Electricity", "Laundry", "General"],
+  Food: ["Canteen", "Restaurants", "Groceries", "Snacks", "Meat", "General"],
+  Transport: ["Metro", "BMTC Bus", "Auto", "Fuel", "Rapido/Uber", "General"],
+  Bills: ["Mobile Recharge", "Internet", "OTT Subscriptions", "General"],
+  Education: ["Books", "Stationery", "Lab Fees", "Online Courses", "General"],
+  Personal: ["Shopping", "Clothes", "Haircut/Beard", "General"],
+  Entertainment: ["Movies", "Cafés", "Trips", "Gaming", "Matches", "General"],
+  Emergency: ["Medicine", "Hospital", "Unexpected", "General"],
+  [SPLURGE_CATEGORY]: ["Guilt-free", "Treat", "Impulse buy", "General"],
 };
 
 export const CATEGORY_NAMES = Object.keys(CATEGORIES);
