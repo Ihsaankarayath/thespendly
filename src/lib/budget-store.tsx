@@ -138,6 +138,12 @@ const demoSeed: { id: string; name: string; category: string; amount: number; da
   { id: "e9", name: "Clothes", category: "Personal", amount: 1200, day: 18 },
 ];
 
+function normalizeExpenseSubcategory(expense: Expense): Expense {
+  return expense.category === "Personal" && expense.name === "Haircut"
+    ? { ...expense, name: "Haircut/Beard" }
+    : expense;
+}
+
 /** Demo expenses always land inside the real current month. */
 function makeDefaultExpenses(now = new Date()): Expense[] {
   const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
@@ -394,7 +400,9 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (authLoading || cloud) return;
     setIncomeState(persisted("spendly.income", defaultIncome));
-    setExpenses(persisted("spendly.expenses", makeDefaultExpenses()));
+    setExpenses(
+      persisted("spendly.expenses", makeDefaultExpenses()).map(normalizeExpenseSubcategory),
+    );
     setGoals(persisted("spendly.goals", defaultGoals));
     setProfileState(persisted("spendly.profile", defaultProfile));
     setHistory(makeHistory());
@@ -459,13 +467,18 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setExpenses(
       rows
         .filter((t) => t.type === "expense" && t.occurred_on >= mStart)
-        .map((t) => ({
-          id: t.id,
-          name: t.description || (t.subcategory_id ? subNameById.get(t.subcategory_id) : "") || "Expense",
-          category: (t.category_id ? catNameById.get(t.category_id) : "") || "Personal",
-          amount: Number(t.amount),
-          date: t.occurred_on,
-        })),
+        .map((t) =>
+          normalizeExpenseSubcategory({
+            id: t.id,
+            name:
+              t.description ||
+              (t.subcategory_id ? subNameById.get(t.subcategory_id) : "") ||
+              "Expense",
+            category: (t.category_id ? catNameById.get(t.category_id) : "") || "Personal",
+            amount: Number(t.amount),
+            date: t.occurred_on,
+          }),
+        ),
     );
 
     const monthBudget = (budgets.data ?? []).find(
