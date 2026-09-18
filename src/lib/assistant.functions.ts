@@ -100,7 +100,7 @@ export const askAssistant = createServerFn({ method: "POST" })
       })
       .join("; ");
 
-    const context = [
+    const budgetContext = [
       `TODAY'S REAL DATE: ${todayISO} (${todayLabel}, ${tz}). Use this exact date for every date/time calculation.`,
 
       `Total income this month: ₹${Math.round(s.totalIncome)}`,
@@ -166,7 +166,7 @@ export const askAssistant = createServerFn({ method: "POST" })
               "If a goal appears in PRE-COMPUTED GOAL TIMELINES, use those numbers verbatim. " +
               "If the data does not contain the answer, say so plainly.\n\n" +
 
-              `USER BUDGET DATA:\n${context}`,
+              `USER BUDGET DATA:\n${budgetContext}`,
           },
           ...data.history.slice(-8),
           { role: "user", content: data.question },
