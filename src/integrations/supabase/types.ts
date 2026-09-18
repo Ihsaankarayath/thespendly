@@ -422,6 +422,13 @@ export type Database = {
         Args: { _token: string }
         Returns: boolean
       }
+      consume_rate_limit: {
+        Args: { _bucket_key: string; _limit: number; _window_seconds: number }
+        Returns: {
+          allowed: boolean
+          retry_after: number
+        }[]
+      }
       ensure_current_month_budget: {
         Args: { _month?: number; _year?: number }
         Returns: boolean
