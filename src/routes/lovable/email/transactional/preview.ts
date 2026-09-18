@@ -10,6 +10,15 @@ export const Route = createFileRoute("/lovable/email/transactional/preview")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const { consumeRateLimit, rateLimitedResponse, requestAddress } = await import(
+          '@/lib/rate-limit.server'
+        )
+        const requestLimit = await consumeRateLimit(
+          { name: 'email-template-preview', limit: 20, windowSeconds: 60 },
+          requestAddress(request),
+        )
+        if (!requestLimit.allowed) return rateLimitedResponse(requestLimit.retryAfter)
+
         const apiKey = process.env['LOVABLE_API_KEY']
         if (!apiKey) {
           return Response.json(

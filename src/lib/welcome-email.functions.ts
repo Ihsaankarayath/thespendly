@@ -8,6 +8,13 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
 export const sendWelcomeEmail = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { enforceRateLimit } = await import('@/lib/rate-limit.server')
+    await enforceRateLimit(
+      { name: 'welcome-email-check', limit: 5, windowSeconds: 60 },
+      context.userId,
+      'Too many welcome-email checks.',
+    )
+
     const { sendWelcomeEmailOnce } = await import('@/lib/welcome-email.server')
     const claims = context.claims as { email?: string; user_metadata?: { name?: string } } | undefined
     return sendWelcomeEmailOnce({

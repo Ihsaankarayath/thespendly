@@ -28,7 +28,21 @@ export const askAssistant = createServerFn({ method: "POST" })
     if (!input?.question?.trim()) throw new Error("Question is required");
     return input;
   })
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    const { enforceRateLimit } = await import("@/lib/rate-limit.server");
+    await Promise.all([
+      enforceRateLimit(
+        { name: "assistant-minute", limit: 10, windowSeconds: 60 },
+        context.userId,
+        "You've reached the Assistant's short-term limit.",
+      ),
+      enforceRateLimit(
+        { name: "assistant-day", limit: 60, windowSeconds: 86_400 },
+        context.userId,
+        "You've reached today's Assistant limit.",
+      ),
+    ]);
+
     const apiKey = process.env.LOVABLE_API_KEY;
     if (!apiKey) throw new Error("AI is not configured");
 

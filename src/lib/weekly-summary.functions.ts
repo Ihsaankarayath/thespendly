@@ -12,6 +12,13 @@ function fmt(d: Date) {
 export const sendWeeklySummaryEmail = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { enforceRateLimit } = await import('@/lib/rate-limit.server')
+    await enforceRateLimit(
+      { name: 'weekly-summary-email', limit: 1, windowSeconds: 3600 },
+      context.userId,
+      'A weekly summary was already requested recently.',
+    )
+
     const { sendTemplateEmail } = await import('@/lib/email-templates/send-email')
     const supabase = context.supabase
     const claims = context.claims as
@@ -57,7 +64,7 @@ export const sendWeeklySummaryEmail = createServerFn({ method: 'POST' })
         })),
         dashboardUrl: 'https://thespendly.com/dashboard',
       },
-      idempotencyKey: `weekly-summary-${context.userId}-${iso(start)}-${Date.now()}`,
+      idempotencyKey: `weekly-summary-${context.userId}-${iso(start)}-${iso(end)}`,
     })
 
     if (!result.sent) return { sent: false as const, reason: result.reason }
