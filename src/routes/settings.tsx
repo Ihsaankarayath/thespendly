@@ -55,8 +55,9 @@ function Settings() {
       if (res?.sent) toast.success(`Weekly summary sent to ${res.email}.`);
       else if (res?.reason === "no_email") toast.error("No email address on your account.");
       else toast.error("That address can't receive emails right now.");
-    } catch {
-      toast.error("Couldn't send the summary. Try again in a moment.");
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Couldn't send the summary.";
+      toast.error(message);
     } finally {
       setSendingSummary(false);
     }

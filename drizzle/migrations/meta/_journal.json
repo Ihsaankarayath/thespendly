@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1789768258251,
+      "tag": "0000_add_persistent_rate_limits",
+      "breakpoints": true
+    }
+  ]
+}

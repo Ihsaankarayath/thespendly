@@ -8,5 +8,5 @@
 - [x] Verify chronological placement, refresh persistence, and View more behavior
 - [x] Add General to every expense category and rename Haircut to Haircut/Beard
 - [x] Preserve and verify existing Haircut expenses under the new label
-- [ ] Add persistent server-side rate limiting for abuse-sensitive actions
-- [ ] Apply endpoint-specific limits and verify allowed/blocked behavior
+- [x] Add persistent server-side rate limiting for abuse-sensitive actions
+- [x] Apply endpoint-specific limits and verify allowed/blocked behavior

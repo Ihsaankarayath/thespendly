@@ -58,6 +58,15 @@ export const Route = createFileRoute("/api/public/hooks/monthly-report")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const { consumeRateLimit, rateLimitedResponse, requestAddress } = await import(
+          "@/lib/rate-limit.server"
+        );
+        const requestLimit = await consumeRateLimit(
+          { name: "monthly-report-hook", limit: 5, windowSeconds: 60 },
+          requestAddress(request),
+        );
+        if (!requestLimit.allowed) return rateLimitedResponse(requestLimit.retryAfter);
+
         const providedToken = request.headers.get("x-report-token")?.trim();
         if (!providedToken || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(providedToken)) {
           return json({ error: "Unauthorized" }, 401);
