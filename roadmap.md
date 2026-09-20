@@ -11,4 +11,4 @@
 - [x] Add persistent server-side rate limiting for abuse-sensitive actions
 - [x] Apply endpoint-specific limits and verify allowed/blocked behavior
 - [x] Create outlined Spendly wordmark and centered square SVG logo files
-- [ ] Verify both SVG files render correctly and provide downloadable copies
+- [x] Verify both SVG files render correctly and provide downloadable copies
