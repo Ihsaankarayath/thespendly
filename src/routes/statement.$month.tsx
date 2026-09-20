@@ -75,7 +75,7 @@ function Statement() {
         </Link>
       </div>
 
-      <section>
+      <section className="statement-print-overview">
         <h2 className="label-mono text-muted-foreground">Summary</h2>
         <div className="mt-6 grid gap-px border border-border bg-border sm:grid-cols-3">
           <div className="bg-background px-6 py-8">
@@ -99,7 +99,7 @@ function Statement() {
         </div>
       </section>
 
-      <section className="mt-14">
+      <section className="statement-print-overview mt-14">
         <h2 className="label-mono text-muted-foreground">Category totals</h2>
         {!detailed && (
           <p className="mt-6 font-serif text-xl text-muted-foreground">
