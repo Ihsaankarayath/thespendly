@@ -126,4 +126,30 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+
+  .statement-print-overview,
+  .statement-print-overview > div,
+  .statement-print-overview > div > div {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  .statement-print-overview p,
+  .statement-print-overview h2,
+  .statement-print-overview h3,
+  .statement-print-overview span {
+    color: #111 !important;
+  }
+
+  .statement-print-overview .text-primary {
+    color: #047857 !important;
+  }
+
+  .statement-print-overview .text-muted-foreground {
+    color: #4b5563 !important;
+  }
+
+  .statement-print-overview [class*="border-"] {
+    border-color: #d1d5db !important;
+  }
 }
