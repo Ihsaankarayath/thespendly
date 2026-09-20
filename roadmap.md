@@ -10,3 +10,5 @@
 - [x] Preserve and verify existing Haircut expenses under the new label
 - [x] Add persistent server-side rate limiting for abuse-sensitive actions
 - [x] Apply endpoint-specific limits and verify allowed/blocked behavior
+- [x] Create outlined Spendly wordmark and centered square SVG logo files
+- [x] Verify both SVG files render correctly and provide downloadable copies
