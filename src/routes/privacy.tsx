@@ -107,12 +107,12 @@ const sections: LegalSection[] = [
 export const Route = createFileRoute("/privacy")({
   head: () => ({
     meta: [
-      { title: "Privacy Policy — Spendly" },
+      { title: "Privacy Policy - Spendly" },
       {
         name: "description",
         content: "Read how Spendly collects, uses, protects and manages your account and budgeting information.",
       },
-      { property: "og:title", content: "Privacy Policy — Spendly" },
+      { property: "og:title", content: "Privacy Policy - Spendly" },
       {
         property: "og:description",
         content: "How Spendly collects, uses, protects and manages your information.",

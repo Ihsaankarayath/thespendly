@@ -7,13 +7,13 @@ import { inr, useBudget, type Profile } from "../lib/budget-store";
 export const Route = createFileRoute("/profile")({
   head: () => ({
     meta: [
-      { title: "Profile — Spendly" },
+      { title: "Profile - Spendly" },
       {
         name: "description",
         content:
           "Store your personal details, financial profile and budgeting preferences so every new month starts pre-filled.",
       },
-      { property: "og:title", content: "Profile — Spendly" },
+      { property: "og:title", content: "Profile - Spendly" },
       {
         property: "og:description",
         content: "Save your personal and financial profile so budgets fill themselves in.",
@@ -65,7 +65,7 @@ function ProfilePage() {
 
   return (
     <PageShell
-      eyebrow="07 — Profile"
+      eyebrow="07 - Profile"
       title="Set it once."
       lede="Your personal details and typical finances live here, so the planner opens pre-filled every month."
     >

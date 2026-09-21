@@ -56,7 +56,7 @@ export async function consumeRateLimit(
 export async function enforceRateLimit(
   rule: RateLimitRule,
   identifier: string,
-  message = "Too many requests — please try again later.",
+  message = "Too many requests - please try again later.",
 ): Promise<void> {
   const result = await consumeRateLimit(rule, identifier);
   if (!result.allowed) throw new Error(`${message} Retry in ${result.retryAfter} seconds.`);

@@ -8,13 +8,13 @@ import { lovable } from "@/integrations/lovable";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Sign In or Create Account — Spendly" },
+      { title: "Sign In or Create Account - Spendly" },
       {
         name: "description",
         content:
           "Create your Spendly account to sync your budget, expenses, savings goals and monthly history securely across devices.",
       },
-      { property: "og:title", content: "Sign In or Create Account — Spendly" },
+      { property: "og:title", content: "Sign In or Create Account - Spendly" },
       {
         property: "og:description",
         content: "Sign in to sync your budget, expenses and savings goals across devices.",

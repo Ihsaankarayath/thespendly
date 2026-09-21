@@ -110,12 +110,12 @@ const sections: LegalSection[] = [
 export const Route = createFileRoute("/terms")({
   head: () => ({
     meta: [
-      { title: "Terms & Conditions — Spendly" },
+      { title: "Terms & Conditions - Spendly" },
       {
         name: "description",
         content: "Read the terms governing your account and use of Spendly’s budgeting tools and AI Assistant.",
       },
-      { property: "og:title", content: "Terms & Conditions — Spendly" },
+      { property: "og:title", content: "Terms & Conditions - Spendly" },
       {
         property: "og:description",
         content: "The terms governing your account and use of Spendly.",

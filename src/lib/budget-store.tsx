@@ -213,10 +213,10 @@ export type AccountStats = {
 
 const emptyStats: AccountStats = {
   memberSince: null,
-  memberSinceLabel: "—",
+  memberSinceLabel: " - ",
   budgetsCreated: 0,
   savingsStreak: 0,
-  savingsStreakLabel: "—",
+  savingsStreakLabel: " - ",
 };
 
 type Store = {
@@ -725,7 +725,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         splurgeSettings.period === "weekly"
           ? "resets Monday"
           : `resets 1 ${MONTHS[pNext.getMonth()]}`,
-      caption: `No guilt spending — resets ${splurgeSettings.period}.`,
+      caption: `No guilt spending - resets ${splurgeSettings.period}.`,
     };
 
     const setSplurge = (s: SplurgeSettings) => {
@@ -859,7 +859,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         if (failure || !deleted || deleted.length === 0) {
           console.error("[expenses] delete failed", failure);
           restore();
-          toast.error("Couldn't remove that expense — it wasn't deleted. Try again.");
+          toast.error("Couldn't remove that expense - it wasn't deleted. Try again.");
         }
       })();
     };
@@ -976,13 +976,13 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         if (error) {
           console.error("[goals] delete failed", error);
           if (removed) setGoals((p) => [...p, removed]);
-          toast.error("Couldn't remove the goal — it wasn't deleted. Try again.");
+          toast.error("Couldn't remove the goal - it wasn't deleted. Try again.");
           return;
         }
         if (!data || data.length === 0) {
           console.error("[goals] delete matched no rows", { id });
           if (removed) setGoals((p) => [...p, removed]);
-          toast.error("Couldn't remove the goal — it wasn't deleted. Try again.");
+          toast.error("Couldn't remove the goal - it wasn't deleted. Try again.");
         }
       })();
     };

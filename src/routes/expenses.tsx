@@ -35,13 +35,13 @@ const QUICK_ICONS: Record<string, typeof Wallet> = {
 export const Route = createFileRoute("/expenses")({
   head: () => ({
     meta: [
-      { title: "Expense Categories — Spendly" },
+      { title: "Expense Categories - Spendly" },
       {
         name: "description",
         content:
           "Record spending across accommodation, food, transport, bills, education, personal, entertainment and emergency. Add, edit, delete and search every expense.",
       },
-      { property: "og:title", content: "Expense Categories — Spendly" },
+      { property: "og:title", content: "Expense Categories - Spendly" },
       {
         property: "og:description",
         content: "Track your spending across eight categories with full add, edit and search.",
@@ -157,7 +157,7 @@ function Expenses() {
 
   return (
     <PageShell
-      eyebrow="02 — Expenses"
+      eyebrow="02 - Expenses"
       title="Every rupee, filed."
       lede="Eight categories, each with the sub-categories you actually use. Add what you plan to spend, correct it when reality disagrees."
     >

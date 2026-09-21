@@ -31,7 +31,7 @@ export function MonthRolloverNotice() {
   return (
     <div className="mb-10 flex flex-wrap items-start justify-between gap-4 border border-primary/30 bg-primary/[0.06] px-6 py-5 print:hidden">
       <div>
-        <p className="label-mono text-primary">New month — {currentMonthLabel}</p>
+        <p className="label-mono text-primary">New month - {currentMonthLabel}</p>
         <p className="mt-2 max-w-2xl font-mono text-xs leading-relaxed text-muted-foreground">
           Your budget carried forward from the previous month. Expenses, totals and the dashboard
           now count {currentMonthLabel} only; last month moved into History.

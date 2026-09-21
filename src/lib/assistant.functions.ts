@@ -120,7 +120,7 @@ export const askAssistant = createServerFn({ method: "POST" })
         s.goals
           .map(
             (g) =>
-              `${g.name} — saved ₹${Math.round(g.saved)} of ₹${Math.round(g.target)}${
+              `${g.name} - saved ₹${Math.round(g.saved)} of ₹${Math.round(g.target)}${
                 g.deadline ? ` by ${g.deadline}` : ""
               }`,
           )
@@ -139,7 +139,7 @@ export const askAssistant = createServerFn({ method: "POST" })
           )
           .join(", ") || "not available"
       }`,
-      `PRE-COMPUTED GOAL TIMELINES (authoritative — do not recompute): ${goalMath || "none"}`,
+      `PRE-COMPUTED GOAL TIMELINES (authoritative - do not recompute): ${goalMath || "none"}`,
     ].join("\n");
 
 
@@ -176,7 +176,7 @@ export const askAssistant = createServerFn({ method: "POST" })
 
     if (!response.ok) {
       const body = await response.text();
-      if (response.status === 429) throw new Error("Too many requests — try again in a moment.");
+      if (response.status === 429) throw new Error("Too many requests - try again in a moment.");
       if (response.status === 402) throw new Error("AI credits exhausted for this workspace.");
       throw new Error(`AI request failed [${response.status}]: ${body}`);
     }

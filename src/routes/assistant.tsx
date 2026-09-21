@@ -10,13 +10,13 @@ import { askAssistant } from "../lib/assistant.functions";
 export const Route = createFileRoute("/assistant")({
   head: () => ({
     meta: [
-      { title: "AI Budget Assistant — Spendly" },
+      { title: "AI Budget Assistant - Spendly" },
       {
         name: "description",
         content:
           "Ask about your own budget: where you overspend, how much to save each month for a goal, and a category-by-category plan.",
       },
-      { property: "og:title", content: "AI Budget Assistant — Spendly" },
+      { property: "og:title", content: "AI Budget Assistant - Spendly" },
       {
         property: "og:description",
         content: "An assistant that answers with your actual numbers, not generic money advice.",
@@ -104,7 +104,7 @@ function Assistant() {
     } catch (error) {
       const message = error instanceof Error ? error.message : "Something went wrong.";
       toast.error(message);
-      setThread((t) => [...t, { role: "spendly", text: `Sorry — ${message}` }]);
+      setThread((t) => [...t, { role: "spendly", text: `Sorry - ${message}` }]);
     } finally {
       setBusy(false);
     }
@@ -113,7 +113,7 @@ function Assistant() {
 
   return (
     <PageShell
-      eyebrow="06 — AI Budget Assistant"
+      eyebrow="06 - AI Budget Assistant"
       title="Ask your own money."
       lede="Not another chatbot. It reads the budget you built on this device and answers with your figures."
     >
