@@ -42,7 +42,7 @@ export function WelcomeEmail({
               Set your budget &rarr;
             </Link>
           </Section>
-          <Text style={footer}>&mdash;</Text>
+          <Text style={footer}> - </Text>
           <Text style={footer}>Spendly</Text>
         </Container>
       </Body>
