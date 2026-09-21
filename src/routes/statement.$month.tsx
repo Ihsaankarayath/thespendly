@@ -8,13 +8,13 @@ import { downloadStatementCsv, downloadStatementPdf, monthLabel } from "../lib/s
 export const Route = createFileRoute("/statement/$month")({
   head: () => ({
     meta: [
-      { title: "Monthly Statement — Spendly" },
+      { title: "Monthly Statement - Spendly" },
       {
         name: "description",
         content:
           "A single-month statement: total spent, highest and lowest categories, category and subcategory totals, the month comparison table and a day-by-day breakdown.",
       },
-      { property: "og:title", content: "Monthly Statement — Spendly" },
+      { property: "og:title", content: "Monthly Statement - Spendly" },
       {
         property: "og:description",
         content: "Total spent, category totals and a day-by-day breakdown for one month.",
@@ -42,7 +42,7 @@ function Statement() {
   const { summary, categories, days, rows, detailed } = data;
 
   return (
-    <PageShell eyebrow="05 — Statement" title={monthLabel(month)}>
+    <PageShell eyebrow="05 - Statement" title={monthLabel(month)}>
       <div className="relative mb-14 flex flex-wrap gap-3 print:hidden">
         <ActionButton onClick={() => window.print()}>Print / save as PDF</ActionButton>
         <ActionButton variant="ghost" onClick={() => setMenu((v) => !v)}>
@@ -85,14 +85,14 @@ function Statement() {
           <div className="bg-background px-6 py-8">
             <p className="label-mono text-muted-foreground">Highest category</p>
             <p className="mt-3 font-display text-3xl font-bold">
-              {summary.highest ? inr(summary.highest.total) : "—"}
+              {summary.highest ? inr(summary.highest.total) : " - "}
             </p>
             <p className="label-mono mt-2 text-muted-foreground">{summary.highest?.category ?? ""}</p>
           </div>
           <div className="bg-background px-6 py-8">
             <p className="label-mono text-muted-foreground">Lowest category</p>
             <p className="mt-3 font-display text-3xl font-bold">
-              {summary.lowest ? inr(summary.lowest.total) : "—"}
+              {summary.lowest ? inr(summary.lowest.total) : " - "}
             </p>
             <p className="label-mono mt-2 text-muted-foreground">{summary.lowest?.category ?? ""}</p>
           </div>
@@ -165,7 +165,7 @@ function Statement() {
 
       {days.length > 0 && (
         <section className="mt-14 print:break-before-page">
-          <h2 className="label-mono text-muted-foreground">Daily overview — {monthLabel(month)}</h2>
+          <h2 className="label-mono text-muted-foreground">Daily overview - {monthLabel(month)}</h2>
           {days.map((day) => (
             <div key={day.key} className="pt-8">
               <div className="flex items-baseline justify-between gap-4 border-b border-border pb-3">

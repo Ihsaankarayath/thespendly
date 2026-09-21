@@ -5,13 +5,13 @@ import { inr, useBudget } from "../lib/budget-store";
 export const Route = createFileRoute("/planner")({
   head: () => ({
     meta: [
-      { title: "Budget Planner — Spendly" },
+      { title: "Budget Planner - Spendly" },
       {
         name: "description",
         content:
           "Enter your salary, allowances, transfers and side income, set a savings target, and see your remaining balance and budget health instantly.",
       },
-      { property: "og:title", content: "Budget Planner — Spendly" },
+      { property: "og:title", content: "Budget Planner - Spendly" },
       {
         property: "og:description",
         content: "Plan your monthly budget and see your budget health instantly.",
@@ -33,7 +33,7 @@ function Planner() {
 
   return (
     <PageShell
-      eyebrow={`01 — Budget Planner · ${currentMonthLabel}`}
+      eyebrow={`01 - Budget Planner · ${currentMonthLabel}`}
       title="Build the month."
       lede="Put every rupee coming in on the table, set what you want to keep, and Spendly tells you where you stand before the month starts spending you."
     >

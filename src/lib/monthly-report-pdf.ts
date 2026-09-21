@@ -46,7 +46,7 @@ export async function buildMonthlyReportPdf(opts: {
 
 
   const pdf = await PDFDocument.create();
-  pdf.setTitle(`Spendly — ${reportMonthLabel} report`);
+  pdf.setTitle(`Spendly - ${reportMonthLabel} report`);
   const sans = await pdf.embedFont(StandardFonts.Helvetica);
   const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
 
@@ -68,8 +68,8 @@ export async function buildMonthlyReportPdf(opts: {
     const lowest = categories[categories.length - 1]!;
     const stats: [string, string][] = [
       ["TOTAL SPENT", money(total)],
-      [`HIGHEST — ${highest.category.toUpperCase()}`, money(highest.total)],
-      [`LOWEST — ${lowest.category.toUpperCase()}`, money(lowest.total)],
+      [`HIGHEST - ${highest.category.toUpperCase()}`, money(highest.total)],
+      [`LOWEST - ${lowest.category.toUpperCase()}`, money(lowest.total)],
     ];
     const colW = (W - M * 2) / 3;
     stats.forEach(([label, value], i) => {
@@ -177,7 +177,7 @@ export async function buildMonthlyReportPdf(opts: {
   const best = [...rows].sort((a, b) => b.savings - a.savings)[0];
   if (best) {
     y -= 44;
-    page.drawText(`Best month: ${best.month} — saved ${money(best.savings)}`, {
+    page.drawText(`Best month: ${best.month} - saved ${money(best.savings)}`, {
       x: M,
       y,
       size: 12,

@@ -6,13 +6,13 @@ import { StatusPill } from "../components/ui-kit";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Spendly — Plan Your Month Before You Spend It" },
+      { title: "Spendly - Plan Your Month Before You Spend It" },
       {
         name: "description",
         content:
           "A budget planner built for Bangalore: allocate rent, food and transport up front, track categories, set savings goals, and get AI budget guidance.",
       },
-      { property: "og:title", content: "Spendly — Plan Your Month Before You Spend It" },
+      { property: "og:title", content: "Spendly - Plan Your Month Before You Spend It" },
       {
         property: "og:description",
         content:
@@ -21,7 +21,7 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://www.thespendly.com/" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Spendly — Plan Your Month Before You Spend It" },
+      { name: "twitter:title", content: "Spendly - Plan Your Month Before You Spend It" },
       {
         name: "twitter:description",
         content:
@@ -48,7 +48,7 @@ const features = [
     n: "01",
     to: "/planner",
     title: "Budget Planner",
-    body: "Salary, allowances, transfers and side income in — savings target and budget health out.",
+    body: "Salary, allowances, transfers and side income in - savings target and budget health out.",
   },
   {
     n: "02",
@@ -72,7 +72,7 @@ const features = [
     n: "05",
     to: "/goals",
     title: "Savings Goals",
-    body: "Laptop, phone, trip or emergency fund — target, deadline and a progress bar that actually moves.",
+    body: "Laptop, phone, trip or emergency fund - target, deadline and a progress bar that actually moves.",
   },
   {
     n: "06",
@@ -107,7 +107,7 @@ function Index() {
             <div>
               <h1 className="font-display text-[17vw] leading-[0.84] font-bold tracking-[-0.05em] lg:text-[11rem]">
                 <span className="sr-only">
-                  Spendly — monthly budget planner for Bangalore
+                  Spendly - monthly budget planner for Bangalore
                 </span>
                 <span aria-hidden="true">
                   Spend
@@ -116,7 +116,7 @@ function Index() {
                 </span>
               </h1>
               <p className="mt-10 max-w-2xl font-serif text-2xl leading-[1.35] lg:text-4xl">
-                We help you plan a month before you live it — rent, food, transport and
+                We help you plan a month before you live it - rent, food, transport and
                 savings, allocated up front instead of regretted later.
               </p>
               <div className="mt-10 flex flex-wrap gap-3">
@@ -295,7 +295,7 @@ function Index() {
               </h2>
               <div className="mt-10 space-y-7">
                 {[
-                  ["“I only have ₹3,000 left.”", "Cut restaurants, take BMTC — save about ₹1,200."],
+                  ["“I only have ₹3,000 left.”", "Cut restaurants, take BMTC - save about ₹1,200."],
                   ["“I want to save ₹50,000 this year.”", "₹4,167 a month. Here's where to trim."],
                   ["“Where am I spending most?”", "38% of this month went to food."],
                 ].map(([q, a]) => (

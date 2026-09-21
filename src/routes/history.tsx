@@ -65,13 +65,13 @@ function StatementMonthRow({ monthKey }: { monthKey: string }) {
 export const Route = createFileRoute("/history")({
   head: () => ({
     meta: [
-      { title: "Monthly History — Spendly" },
+      { title: "Monthly History - Spendly" },
       {
         name: "description",
         content:
           "Compare budgets, expenses and savings across months, follow the budget trend line, and download per-month statements.",
       },
-      { property: "og:title", content: "Monthly History — Spendly" },
+      { property: "og:title", content: "Monthly History - Spendly" },
       {
         property: "og:description",
         content: "Compare months, track the budget trend, and download per-month statements.",
@@ -123,7 +123,7 @@ function History() {
 
   return (
     <PageShell
-      eyebrow="05 — History"
+      eyebrow="05 - History"
       title="Month against month."
       lede="One month tells you nothing. Six tell you whether you're improving or quietly drifting."
     >

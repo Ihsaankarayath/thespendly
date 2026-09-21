@@ -16,13 +16,13 @@ function displayDeadline(value: string) {
 export const Route = createFileRoute("/goals")({
   head: () => ({
     meta: [
-      { title: "Savings Goals — Spendly" },
+      { title: "Savings Goals - Spendly" },
       {
         name: "description",
         content:
           "Set savings goals for a laptop, phone, bike, trip or emergency fund, add a target and deadline, and log progress every month.",
       },
-      { property: "og:title", content: "Savings Goals — Spendly" },
+      { property: "og:title", content: "Savings Goals - Spendly" },
       {
         property: "og:description",
         content: "Track savings goals with targets, deadlines and monthly progress.",
@@ -54,7 +54,7 @@ function Goals() {
 
   return (
     <PageShell
-      eyebrow="03 — Goals"
+      eyebrow="03 - Goals"
       title="Save for the thing."
       lede="A goal without a number is a wish. Give it a target, a date, and a bar that only moves when you actually save."
     >

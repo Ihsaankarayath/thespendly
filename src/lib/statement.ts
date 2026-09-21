@@ -16,7 +16,7 @@ export type StatementData = {
 };
 
 export function statementCsv(d: StatementData) {
-  const lines: string[] = [`Monthly statement — ${d.monthLabel}`, ""];
+  const lines: string[] = [`Monthly statement - ${d.monthLabel}`, ""];
   lines.push("Summary");
   lines.push(`Total spent,${d.summary.total}`);
   if (d.summary.highest)
@@ -39,7 +39,7 @@ export function statementCsv(d: StatementData) {
 
   if (d.days.length) {
     lines.push("");
-    lines.push(`Daily overview — ${d.monthLabel}`);
+    lines.push(`Daily overview - ${d.monthLabel}`);
     lines.push("Date,Subcategory,Category,Amount");
     for (const day of d.days) {
       for (const e of day.items) lines.push(`${day.key},"${e.name}","${e.category}",${e.amount}`);

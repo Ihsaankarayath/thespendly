@@ -23,7 +23,7 @@ export function monthlyReportHtml(opts: {
     <p style="margin:0 0 44px;">
       <a href="${plannerUrl}" style="display:inline-block;padding:12px 22px;border:1px solid #d7dbdb;border-radius:999px;color:#14181a;text-decoration:none;font-size:14px;">Set ${escapeHtml(nextMonth)}'s budget &rarr;</a>
     </p>
-    <p style="margin:0 0 12px;color:#c3c8c8;">&mdash;</p>
+    <p style="margin:0 0 12px;color:#c3c8c8;"> - </p>
     <p style="margin:0;font-size:14px;color:#8a9090;">Spendly</p>
   </div>
 </body></html>`;
@@ -43,7 +43,7 @@ Set your budget for ${opts.nextMonth} whenever you're ready.
 
 Set ${opts.nextMonth}'s budget: ${opts.plannerUrl}
 
-—
+ - 
 Spendly`;
 }
 

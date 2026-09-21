@@ -71,7 +71,7 @@ export function WeeklySummaryEmail({
               <Text style={rowLabel}>Savings goals</Text>
               {goals.map((g) => (
                 <Text key={g.name} style={goalLine}>
-                  {g.name} — {inr(g.saved)} of {inr(g.target)}
+                  {g.name} - {inr(g.saved)} of {inr(g.target)}
                   {g.target > 0 ? ` (${Math.min(100, Math.round((g.saved / g.target) * 100))}%)` : ''}
                 </Text>
               ))}
@@ -83,7 +83,7 @@ export function WeeklySummaryEmail({
               Open your dashboard &rarr;
             </Link>
           </Section>
-          <Text style={footer}>&mdash;</Text>
+          <Text style={footer}> - </Text>
           <Text style={footer}>Spendly</Text>
         </Container>
       </Body>
@@ -133,7 +133,7 @@ export const template = {
   component: WeeklySummaryEmail,
   displayName: 'Weekly budget summary',
   subject: (data: Record<string, any>) =>
-    `Your weekly Spendly summary${data?.rangeLabel ? ` — ${data.rangeLabel}` : ''}`,
+    `Your weekly Spendly summary${data?.rangeLabel ? ` - ${data.rangeLabel}` : ''}`,
   previewData: {
     name: 'Ihsaan',
     rangeLabel: '26 Aug – 2 Sep',

@@ -5,13 +5,13 @@ import { inr, useBudget } from "../lib/budget-store";
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
-      { title: "Dashboard — Spendly" },
+      { title: "Dashboard - Spendly" },
       {
         name: "description",
         content:
           "See your monthly budget, total expenses, remaining balance and savings at a glance, with category split, weekly spend and highest/lowest spending insights.",
       },
-      { property: "og:title", content: "Dashboard — Spendly" },
+      { property: "og:title", content: "Dashboard - Spendly" },
       {
         property: "og:description",
         content: "Your monthly budget at a glance: cards, charts and spending insights.",
@@ -46,7 +46,7 @@ function Dashboard() {
 
   return (
     <PageShell
-      eyebrow={`04 — Dashboard · ${currentMonthLabel}`}
+      eyebrow={`04 - Dashboard · ${currentMonthLabel}`}
       title="The whole month, one screen."
       lede="Cards for the numbers you check daily, charts for the pattern you only notice monthly."
     >
@@ -67,7 +67,7 @@ function Dashboard() {
             <div>
               <p className="label-mono text-primary">Splurge budget</p>
               <p className="mt-2 font-mono text-xs text-muted-foreground">
-                Money that's meant to be spent — no tracking, no guilt. Use it on whatever you
+                Money that's meant to be spent - no tracking, no guilt. Use it on whatever you
                 want, whenever you want, until it resets.
               </p>
             </div>
@@ -91,7 +91,7 @@ function Dashboard() {
           <p className="mt-4 font-mono text-xs text-muted-foreground">
             {splurge.left > 0
               ? `${inr(splurge.spent)} spent · ${splurge.resetsLabel}`
-              : `You've used ${splurge.period === "weekly" ? "this week's" : "this month's"} splurge — ${splurge.resetsLabel}`}
+              : `You've used ${splurge.period === "weekly" ? "this week's" : "this month's"} splurge - ${splurge.resetsLabel}`}
           </p>
           <p className="mt-2 font-mono text-xs text-muted-foreground">{splurge.caption}</p>
         </section>
@@ -161,13 +161,13 @@ function Dashboard() {
         <div className="bg-background px-7 py-9">
           <p className="label-mono text-muted-foreground">Highest spending</p>
           <p className="mt-3 font-display text-2xl">
-            {sorted[0] ? `${sorted[0].name} · ${inr(sorted[0].amount)}` : "—"}
+            {sorted[0] ? `${sorted[0].name} · ${inr(sorted[0].amount)}` : " - "}
           </p>
         </div>
         <div className="bg-background px-7 py-9">
           <p className="label-mono text-muted-foreground">Lowest spending</p>
           <p className="mt-3 font-display text-2xl">
-            {sorted.length ? `${sorted[sorted.length - 1].name} · ${inr(sorted[sorted.length - 1].amount)}` : "—"}
+            {sorted.length ? `${sorted[sorted.length - 1].name} · ${inr(sorted[sorted.length - 1].amount)}` : " - "}
           </p>
         </div>
         <div className="bg-background px-7 py-9">

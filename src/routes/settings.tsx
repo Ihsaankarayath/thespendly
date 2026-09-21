@@ -12,13 +12,13 @@ import { getStoredTheme, setStoredTheme, type Theme } from "../lib/theme";
 export const Route = createFileRoute("/settings")({
   head: () => ({
     meta: [
-      { title: "Settings — Spendly" },
+      { title: "Settings - Spendly" },
       {
         name: "description",
         content:
           "Switch appearance, manage reminders for budgets, savings and overspending, export or reset your data, and handle account security.",
       },
-      { property: "og:title", content: "Settings — Spendly" },
+      { property: "og:title", content: "Settings - Spendly" },
       {
         property: "og:description",
         content: "Appearance, notifications, data export and account controls for Spendly.",
@@ -125,7 +125,7 @@ function Settings() {
 
   return (
     <PageShell
-      eyebrow="08 — Settings"
+      eyebrow="08 - Settings"
       title="The small switches."
       lede="Appearance, reminders, exports and the reset button you'll want at the start of every month."
     >
@@ -183,7 +183,7 @@ function Settings() {
           <div className="mt-8 border-t border-border pt-6">
             <p className="font-display text-lg">Weekly summary email</p>
             <p className="mt-2 font-mono text-xs leading-relaxed text-muted-foreground">
-              Get the last 7 days — income, expenses, net saved and savings-goal progress —
+              Get the last 7 days - income, expenses, net saved and savings-goal progress  - 
               emailed to you now.
             </p>
             <div className="mt-5">
@@ -206,7 +206,7 @@ function Settings() {
               <p className="font-display text-lg">Anonymous spending comparison</p>
               <p className="mt-2 font-mono text-xs leading-relaxed text-muted-foreground">
                 Opt in to add your monthly category totals to the anonymous averages shown on the
-                dashboard. Only averages are ever shared — never your transactions, name or email.
+                dashboard. Only averages are ever shared - never your transactions, name or email.
               </p>
             </div>
             <button
@@ -236,7 +236,7 @@ function Settings() {
         <Card>
           <p className="label-mono text-primary">Splurge budget</p>
           <p className="mt-2 font-mono text-xs leading-relaxed text-muted-foreground">
-            Money that's meant to be spent — no tracking, no guilt. Use it on whatever you want,
+            Money that's meant to be spent - no tracking, no guilt. Use it on whatever you want,
             whenever you want, until it resets. Pick an amount and how often it refills; it resets
             on schedule instead of rolling over.
           </p>
@@ -335,7 +335,7 @@ function Settings() {
             ))}
           </ul>
           <p className="mt-6 font-mono text-xs leading-relaxed text-muted-foreground">
-            Accounts arrive with the hosted version — today your budget stays on this device only.
+            Accounts arrive with the hosted version - today your budget stays on this device only.
           </p>
         </Card>
       </div>
