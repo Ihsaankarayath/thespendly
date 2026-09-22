@@ -1,4 +1,17 @@
 User-agent: *
 Allow: /
+Disallow: /auth
+Disallow: /planner
+Disallow: /expenses
+Disallow: /goals
+Disallow: /dashboard
+Disallow: /history
+Disallow: /assistant
+Disallow: /profile
+Disallow: /settings
+Disallow: /statement/
+Disallow: /error/
+Disallow: /api/
+Disallow: /lovable/
 
-Sitemap: https://thespendly.lovable.app/sitemap.xml
+Sitemap: https://thespendly.com/sitemap.xml
