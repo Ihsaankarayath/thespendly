@@ -71,8 +71,8 @@ export function SpendlyErrorPage({
     <div className="flex min-h-screen flex-col grid-bg">
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-[110rem] flex-1 items-center px-6 py-16 lg:px-12 lg:py-24">
-        <section className="w-full border-y border-border py-14 sm:py-20 lg:grid lg:grid-cols-[minmax(12rem,0.65fr)_minmax(0,1fr)] lg:items-end lg:gap-16 lg:py-24">
-          <p className="font-display text-[clamp(7rem,25vw,18rem)] font-bold leading-[0.72] text-primary">
+        <section className="w-full border-y border-border py-14 sm:py-20 lg:grid lg:grid-cols-[minmax(0,0.7fr)_minmax(0,1fr)] lg:items-end lg:gap-16 lg:py-24">
+          <p className="font-display text-[clamp(7rem,16vw,13rem)] font-bold leading-[0.72] text-primary">
             {status}
           </p>
 
