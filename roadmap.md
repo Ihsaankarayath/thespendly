@@ -12,3 +12,5 @@
 - [x] Apply endpoint-specific limits and verify allowed/blocked behavior
 - [x] Create outlined Spendly wordmark and centered square SVG logo files
 - [x] Verify both SVG files render correctly and provide downloadable copies
+- [x] Add shared branded pages for 400, 401, 403, 404, 408, 429, 500, 502, 503, and 504
+- [x] Verify dedicated error routes, automatic 404 handling, and responsive presentation
