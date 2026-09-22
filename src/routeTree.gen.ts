@@ -14,6 +14,7 @@ import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ExpensesRouteImport } from './routes/expenses'
+import { Route as FaqsRouteImport } from './routes/faqs'
 import { Route as GoalsRouteImport } from './routes/goals'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as PlannerRouteImport } from './routes/planner'
@@ -50,6 +51,11 @@ const DashboardRoute = DashboardRouteImport.update({
 const ExpensesRoute = ExpensesRouteImport.update({
   id: '/expenses',
   path: '/expenses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FaqsRoute = FaqsRouteImport.update({
+  id: '/faqs',
+  path: '/faqs',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GoalsRoute = GoalsRouteImport.update({
@@ -121,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/expenses': typeof ExpensesRoute
+  '/faqs': typeof FaqsRoute
   '/goals': typeof GoalsRoute
   '/history': typeof HistoryRoute
   '/planner': typeof PlannerRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/expenses': typeof ExpensesRoute
+  '/faqs': typeof FaqsRoute
   '/goals': typeof GoalsRoute
   '/history': typeof HistoryRoute
   '/planner': typeof PlannerRoute
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/expenses': typeof ExpensesRoute
+  '/faqs': typeof FaqsRoute
   '/goals': typeof GoalsRoute
   '/history': typeof HistoryRoute
   '/planner': typeof PlannerRoute
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/expenses'
+    | '/faqs'
     | '/goals'
     | '/history'
     | '/planner'
@@ -200,6 +210,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/expenses'
+    | '/faqs'
     | '/goals'
     | '/history'
     | '/planner'
@@ -219,6 +230,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/dashboard'
     | '/expenses'
+    | '/faqs'
     | '/goals'
     | '/history'
     | '/planner'
@@ -239,6 +251,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   DashboardRoute: typeof DashboardRoute
   ExpensesRoute: typeof ExpensesRoute
+  FaqsRoute: typeof FaqsRoute
   GoalsRoute: typeof GoalsRoute
   HistoryRoute: typeof HistoryRoute
   PlannerRoute: typeof PlannerRoute
@@ -288,6 +301,13 @@ declare module '@tanstack/react-router' {
       path: '/expenses'
       fullPath: '/expenses'
       preLoaderRoute: typeof ExpensesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/faqs': {
+      id: '/faqs'
+      path: '/faqs'
+      fullPath: '/faqs'
+      preLoaderRoute: typeof FaqsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/goals': {
@@ -383,6 +403,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   DashboardRoute: DashboardRoute,
   ExpensesRoute: ExpensesRoute,
+  FaqsRoute: FaqsRoute,
   GoalsRoute: GoalsRoute,
   HistoryRoute: HistoryRoute,
   PlannerRoute: PlannerRoute,
