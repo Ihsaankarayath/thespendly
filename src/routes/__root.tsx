@@ -26,7 +26,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
       {
         name: "google-site-verification",
-        content: "h48X1EZxnDkYONzX6darnrsAkbdH3RntGQfhc4h_fb0",
+        content: "UBnrNx2n8D29-HSWkK1Razpyz8Cr6-n8cipDhxshboo",
       },
       { property: "og:site_name", content: "Spendly" },
       { property: "og:type", content: "website" },
