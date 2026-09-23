@@ -3,7 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { contactSchema } from "./contact-schema";
 
 export const sendSupportMessage = createServerFn({ method: "POST" })
-  .inputValidator((input) => contactSchema.parse(input))
+  .validator((input) => contactSchema.parse(input))
   .handler(async ({ data }) => {
     if (data.website) return { sent: true as const };
 
