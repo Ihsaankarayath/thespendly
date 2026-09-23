@@ -96,6 +96,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   const legalLinks = [
     { to: "/faqs", label: "FAQs" },
+    { to: "/contact", label: "Contact" },
     { to: "/privacy", label: "Privacy Policy" },
     { to: "/terms", label: "Terms & Conditions" },
   ] as const;

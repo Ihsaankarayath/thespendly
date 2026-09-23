@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
 import { PageShell } from "../components/ui-kit";
 import {
@@ -48,13 +48,13 @@ const FAQS = [
     question: "What if I forget my password?",
     answer: (
       <>
-        Email us at{" "}
-        <a
-          href="mailto:support@thespendly.com"
+        Send us a message through our{" "}
+        <Link
+          to="/contact"
           className="text-primary underline underline-offset-4"
         >
-          support@thespendly.com
-        </a>{" "}
+          support inbox
+        </Link>{" "}
         and we will help you regain access.
       </>
     ),
@@ -63,13 +63,13 @@ const FAQS = [
     question: "How can I delete my account or contact support?",
     answer: (
       <>
-        Get in touch at{" "}
-        <a
-          href="mailto:support@thespendly.com"
+        Get in touch through our{" "}
+        <Link
+          to="/contact"
           className="text-primary underline underline-offset-4"
         >
-          support@thespendly.com
-        </a>{" "}
+          support inbox
+        </Link>{" "}
         and we will help you out.
       </>
     ),
@@ -122,12 +122,12 @@ function FaqsPage() {
 
         <div className="mt-14 border-l-2 border-primary pl-5">
           <p className="label-mono text-muted-foreground">Still have a question?</p>
-          <a
-            href="mailto:support@thespendly.com"
+          <Link
+            to="/contact"
             className="mt-3 inline-block font-display text-xl text-primary underline underline-offset-4 sm:text-2xl"
           >
-            support@thespendly.com
-          </a>
+            Contact Spendly support
+          </Link>
         </div>
       </div>
     </PageShell>
