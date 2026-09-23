@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 
 import { template as welcomeTemplate } from './welcome'
 import { template as weeklySummaryTemplate } from './weekly-summary'
+import { template as supportMessageTemplate } from './support-message'
 
 
 export interface TemplateEntry {
@@ -24,5 +25,6 @@ export interface TemplateEntry {
 export const TEMPLATES: Record<string, TemplateEntry> = {
   welcome: welcomeTemplate,
   'weekly-summary': weeklySummaryTemplate,
+  'support-message': supportMessageTemplate,
 }
 

@@ -16,3 +16,5 @@
 - [x] Verify dedicated error routes, automatic 404 handling, and responsive presentation
 - [x] Add the public FAQs page, footer link, metadata, and sitemap entry
 - [x] Verify accordion behavior, support links, and responsive presentation
+- [ ] Add the public support inbox page and connect FAQs/footer navigation
+- [ ] Validate secure support delivery, metadata, sitemap, and responsive presentation
