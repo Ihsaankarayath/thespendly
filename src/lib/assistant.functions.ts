@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type BudgetSnapshot = {
@@ -19,15 +20,52 @@ export type BudgetSnapshot = {
 export type AssistantInput = {
   question: string;
   snapshot: BudgetSnapshot;
-  history: { role: "user" | "assistant"; content: string }[];
+  history: string[];
 };
+
+const finiteAmount = z.number().finite();
+const namedAmount = z.object({
+  name: z.string().trim().min(1).max(120),
+  amount: finiteAmount,
+});
+const assistantInputSchema = z.object({
+  question: z.string().trim().min(1, "Question is required").max(500),
+  snapshot: z.object({
+    timezone: z.string().trim().max(100).optional(),
+    totalIncome: finiteAmount,
+    totalExpenses: finiteAmount,
+    remaining: finiteAmount,
+    savingsTarget: finiteAmount,
+    byCategory: z.array(namedAmount).max(100),
+    expenses: z.array(z.object({
+      name: z.string().trim().min(1).max(120),
+      category: z.string().trim().min(1).max(120),
+      amount: finiteAmount,
+      date: z.string().trim().max(32),
+    })).max(500),
+    goals: z.array(z.object({
+      name: z.string().trim().min(1).max(120),
+      target: finiteAmount,
+      saved: finiteAmount,
+      deadline: z.string().trim().max(32),
+    })).max(100),
+    history: z.array(z.object({
+      month: z.string().trim().min(1).max(40),
+      budget: finiteAmount,
+      expenses: finiteAmount,
+    })).max(120),
+    peerAverages: z.array(z.object({
+      category: z.string().trim().min(1).max(120),
+      average: finiteAmount,
+      students: z.number().int().nonnegative(),
+    })).max(100).optional(),
+  }),
+  history: z.array(z.string().trim().min(1).max(1_500)).max(8),
+}).strict();
 
 export const askAssistant = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: AssistantInput) => {
-    if (!input?.question?.trim()) throw new Error("Question is required");
-    return input;
-  })
+  .validator((input: unknown): AssistantInput => assistantInputSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { enforceRateLimit } = await import("@/lib/rate-limit.server");
     await Promise.all([
@@ -168,7 +206,12 @@ export const askAssistant = createServerFn({ method: "POST" })
 
               `USER BUDGET DATA:\n${budgetContext}`,
           },
-          ...data.history.slice(-8),
+          ...data.history.slice(-8).map((content, index) => ({
+            // Roles are assigned by the server so callers cannot inject a
+            // system/developer message or relabel arbitrary prompt content.
+            role: index % 2 === 0 ? "user" : "assistant",
+            content,
+          })),
           { role: "user", content: data.question },
         ],
       }),

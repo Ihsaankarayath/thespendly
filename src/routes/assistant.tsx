@@ -63,10 +63,7 @@ function Assistant() {
       const result = await ask({
         data: {
           question,
-          history: priorThread.slice(1).map((m) => ({
-            role: m.role === "you" ? ("user" as const) : ("assistant" as const),
-            content: m.text,
-          })),
+          history: priorThread.slice(1).map((m) => m.text),
           snapshot: {
             timezone,
             totalIncome,
