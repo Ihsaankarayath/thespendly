@@ -14,4 +14,4 @@ Disallow: /error/
 Disallow: /api/
 Disallow: /lovable/
 
-Sitemap: https://thespendly.com/sitemap.xml
+Sitemap: https://www.thespendly.com/sitemap.xml
