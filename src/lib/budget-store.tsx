@@ -44,7 +44,7 @@ export const SPLURGE_CATEGORY = "Splurge";
 export const CATEGORIES: Record<string, string[]> = {
   Accommodation: ["Rent", "Maintenance", "Electricity", "Laundry", "General"],
   Food: ["Canteen", "Restaurants", "Groceries", "Snacks", "Meat", "General"],
-  Transport: ["Metro", "BMTC Bus", "Auto", "Fuel", "Rapido/Uber", "General"],
+  Transport: ["Metro", "Bus", "Auto", "Fuel", "Rapido/Uber", "General"],
   Bills: ["Mobile Recharge", "Internet", "OTT Subscriptions", "General"],
   Education: ["Books", "Stationery", "Lab Fees", "Online Courses", "General"],
   Personal: ["Shopping", "Clothes", "Haircut/Beard", "General"],
@@ -130,7 +130,7 @@ const demoSeed: { id: string; name: string; category: string; amount: number; da
   { id: "e2", name: "Canteen", category: "Food", amount: 2600, day: 2 },
   { id: "e3", name: "Restaurants", category: "Food", amount: 1400, day: 9 },
   { id: "e4", name: "Metro", category: "Transport", amount: 900, day: 5 },
-  { id: "e5", name: "BMTC Bus", category: "Transport", amount: 600, day: 12 },
+  { id: "e5", name: "Bus", category: "Transport", amount: 600, day: 12 },
   { id: "e6", name: "Internet", category: "Bills", amount: 500, day: 3 },
   { id: "e7", name: "Books", category: "Education", amount: 700, day: 8 },
   { id: "e8", name: "Movies", category: "Entertainment", amount: 850, day: 15 },
@@ -138,9 +138,13 @@ const demoSeed: { id: string; name: string; category: string; amount: number; da
 ];
 
 function normalizeExpenseSubcategory(expense: Expense): Expense {
-  return expense.category === "Personal" && expense.name === "Haircut"
-    ? { ...expense, name: "Haircut/Beard" }
-    : expense;
+  if (expense.category === "Personal" && expense.name === "Haircut") {
+    return { ...expense, name: "Haircut/Beard" };
+  }
+  if (expense.category === "Transport" && expense.name === "BMTC Bus") {
+    return { ...expense, name: "Bus" };
+  }
+  return expense;
 }
 
 /** Demo expenses always land inside the real current month. */

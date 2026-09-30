@@ -295,7 +295,7 @@ function Index() {
               </h2>
               <div className="mt-10 space-y-7">
                 {[
-                  ["“I only have ₹3,000 left.”", "Cut restaurants, take BMTC - save about ₹1,200."],
+                  ["“I only have ₹3,000 left.”", "Cut restaurants, take the bus - save about ₹1,200."],
                   ["“I want to save ₹50,000 this year.”", "₹4,167 a month. Here's where to trim."],
                   ["“Where am I spending most?”", "38% of this month went to food."],
                 ].map(([q, a]) => (
