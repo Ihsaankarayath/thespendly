@@ -1,4 +1,4 @@
-import { Link, useRouter } from "@tanstack/react-router";
+import { Link, useRouter, type ErrorComponentProps } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 
@@ -127,20 +127,21 @@ export function SpendlyNotFoundPage() {
   return <SpendlyErrorPage status={404} />;
 }
 
-export function SpendlyErrorBoundary({ error, reset }: { error: Error; reset: () => void }) {
+export function SpendlyErrorBoundary({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
+  const routeError = error instanceof Error ? error : new Error(String(error));
   const isCancelledNavigation =
-    error.name === "AbortError" || /^(aborted|aborterror)$/i.test(error.message.trim());
+    routeError.name === "AbortError" || /^(aborted|aborterror)$/i.test(routeError.message.trim());
 
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_error_component" });
+    reportLovableError(routeError, { boundary: "tanstack_error_component" });
     if (!isCancelledNavigation) return;
 
     const retry = window.setTimeout(() => {
       void router.invalidate().finally(reset);
     }, 0);
     return () => window.clearTimeout(retry);
-  }, [error, isCancelledNavigation, reset, router]);
+  }, [routeError, isCancelledNavigation, reset, router]);
 
   if (isCancelledNavigation) {
     return (
