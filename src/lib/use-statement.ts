@@ -29,10 +29,8 @@ export function useStatementData(monthKey: string): StatementData {
       { month: `${currentMonthName} (current)`, budget: totalIncome, expenses: totalExpenses },
     ].map((r) => ({ ...r, savings: r.budget - r.expenses }));
 
-    const detailed = monthKey === currentMonthKey;
-    const monthExpenses = detailed
-      ? expenses.filter((e) => (e.date ?? "").slice(0, 7) === monthKey)
-      : [];
+    const monthExpenses = expenses.filter((e) => (e.date ?? "").slice(0, 7) === monthKey);
+    const detailed = monthExpenses.length > 0 || monthKey === currentMonthKey;
     const categories = categoryBreakdown(monthExpenses);
 
     return {

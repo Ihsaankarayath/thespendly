@@ -18,3 +18,5 @@
 - [x] Verify accordion behavior, support links, and responsive presentation
 - [x] Add the public support inbox page and connect FAQs/footer navigation
 - [x] Validate secure support delivery, metadata, sitemap, and responsive presentation
+- [x] Restore saved past-month expenses in Monthly Statements
+- [ ] Verify September statement details, totals, refresh persistence, and current-month scoping

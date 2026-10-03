@@ -39,7 +39,7 @@ function Statement() {
     return () => clearTimeout(t);
   }, [month]);
 
-  const { summary, categories, days, rows, detailed } = data;
+  const { summary, categories, days, rows } = data;
 
   return (
     <PageShell eyebrow="05 - Statement" title={monthLabel(month)}>
@@ -101,14 +101,9 @@ function Statement() {
 
       <section className="statement-print-overview mt-14">
         <h2 className="label-mono text-muted-foreground">Category totals</h2>
-        {!detailed && (
+        {categories.length === 0 && (
           <p className="mt-6 font-serif text-xl text-muted-foreground">
-            Detailed category breakdown isn't available for past months.
-          </p>
-        )}
-        {detailed && categories.length === 0 && (
-          <p className="mt-6 font-serif text-xl text-muted-foreground">
-            No expenses recorded this month yet.
+            No expenses recorded for this month.
           </p>
         )}
         {categories.map((c) => (

@@ -39,8 +39,18 @@ const PROMPTS = [
 type Msg = { role: "you" | "spendly"; text: string };
 
 function Assistant() {
-  const { byCategory, totalExpenses, totalIncome, remaining, income, expenses, goals, history, peerAverages, timezone } =
-    useBudget();
+  const {
+    byCategory,
+    totalExpenses,
+    totalIncome,
+    remaining,
+    income,
+    monthExpenses: expenses,
+    goals,
+    history,
+    peerAverages,
+    timezone,
+  } = useBudget();
 
   const ask = useServerFn(askAssistant);
   const [input, setInput] = useState("");
