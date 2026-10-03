@@ -471,7 +471,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
       setExpenses(
         rows
-          .filter((t) => t.type === "expense" && t.occurred_on >= mStart)
+          .filter((t) => t.type === "expense")
           .map((t) =>
             normalizeExpenseSubcategory({
               id: t.id,
