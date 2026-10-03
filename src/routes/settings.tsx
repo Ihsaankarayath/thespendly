@@ -39,8 +39,17 @@ const DEFAULT_TOGGLES: Record<string, boolean> = {
 };
 
 function Settings() {
-  const { expenses, goals, income, reset, shareStats, setShareStats, cloud, splurge, setSplurge } =
-    useBudget();
+  const {
+    monthExpenses: expenses,
+    goals,
+    income,
+    reset,
+    shareStats,
+    setShareStats,
+    cloud,
+    splurge,
+    setSplurge,
+  } = useBudget();
   const [theme, setTheme] = useState<Theme>("dark");
   const [savingShare, setSavingShare] = useState(false);
   const [toggles, setToggles] = useState<Record<string, boolean>>(DEFAULT_TOGGLES);
