@@ -50,6 +50,7 @@ export const CATEGORIES: Record<string, string[]> = {
   Personal: ["Shopping", "Clothes", "Haircut/Beard", "General"],
   Entertainment: ["Movies", "Cafés", "Trips", "Gaming", "Matches", "General"],
   Emergency: ["Medicine", "Hospital", "Unexpected", "General"],
+  Fitness: ["Gym Membership", "Sports Equipment", "Fitness Classes", "Supplements", "General"],
   [SPLURGE_CATEGORY]: ["Guilt-free", "Treat", "Impulse buy", "General"],
 };
 
