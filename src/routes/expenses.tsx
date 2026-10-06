@@ -13,6 +13,7 @@ import {
   Wallet,
   Pencil,
   CalendarPlus,
+  Dumbbell,
 } from "lucide-react";
 import { PageShell, Card, Field, Select, ActionButton } from "../components/ui-kit";
 import { CATEGORIES, CATEGORY_NAMES, SPLURGE_CATEGORY, inr, useBudget } from "../lib/budget-store";
@@ -28,6 +29,7 @@ const QUICK_ICONS: Record<string, typeof Wallet> = {
   Personal: User,
   Entertainment: Clapperboard,
   Emergency: Siren,
+  Fitness: Dumbbell,
   [SPLURGE_CATEGORY]: Sparkles,
 };
 
@@ -39,12 +41,12 @@ export const Route = createFileRoute("/expenses")({
       {
         name: "description",
         content:
-          "Record spending across accommodation, food, transport, bills, education, personal, entertainment and emergency. Add, edit, delete and search every expense.",
+          "Record spending across accommodation, food, transport, bills, education, personal, entertainment, emergency and fitness. Add, edit, delete and search every expense.",
       },
       { property: "og:title", content: "Expense Categories - Spendly" },
       {
         property: "og:description",
-        content: "Track your spending across eight categories with full add, edit and search.",
+        content: "Track your spending across every category with full add, edit and search.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -167,7 +169,7 @@ function Expenses() {
     <PageShell
       eyebrow="02 - Expenses"
       title="Every rupee, filed."
-      lede="Eight categories, each with the sub-categories you actually use. Add what you plan to spend, correct it when reality disagrees."
+      lede="Every category, each with the sub-categories you actually use. Add what you plan to spend, correct it when reality disagrees."
     >
       <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr]">
         <div className="space-y-6">

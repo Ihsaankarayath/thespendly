@@ -54,7 +54,7 @@ const features = [
     n: "02",
     to: "/expenses",
     title: "Expense Categories",
-    body: "Eight categories with sub-categories. Add, edit, delete and search every entry you make.",
+    body: "Categories with sub-categories. Add, edit, delete and search every entry you make.",
   },
   {
     n: "03",
@@ -250,7 +250,7 @@ function Index() {
           <div className="mx-auto max-w-[110rem] px-6 py-24 lg:px-12">
             <p className="label-mono text-primary">Categories</p>
             <h2 className="mt-5 font-display text-4xl font-bold tracking-tighter lg:text-6xl">
-              Every rupee sorted into eight categories
+              Every rupee sorted into clear categories
             </h2>
             <div className="mt-10 grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
               {Object.entries(CATEGORIES).map(([name, subs]) => (
