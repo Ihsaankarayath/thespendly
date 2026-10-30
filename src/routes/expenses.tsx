@@ -14,6 +14,7 @@ import {
   Pencil,
   CalendarPlus,
   Dumbbell,
+  Trophy,
 } from "lucide-react";
 import { PageShell, Card, Field, Select, ActionButton } from "../components/ui-kit";
 import { CATEGORIES, CATEGORY_NAMES, SPLURGE_CATEGORY, inr, useBudget } from "../lib/budget-store";
@@ -30,6 +31,7 @@ const QUICK_ICONS: Record<string, typeof Wallet> = {
   Entertainment: Clapperboard,
   Emergency: Siren,
   Fitness: Dumbbell,
+  Sports: Trophy,
   [SPLURGE_CATEGORY]: Sparkles,
 };
 

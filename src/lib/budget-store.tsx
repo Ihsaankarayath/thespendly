@@ -50,7 +50,16 @@ export const CATEGORIES: Record<string, string[]> = {
   Personal: ["Shopping", "Clothes", "Haircut/Beard", "General"],
   Entertainment: ["Movies", "Cafés", "Trips", "Gaming", "Matches", "General"],
   Emergency: ["Medicine", "Hospital", "Unexpected", "General"],
-  Fitness: ["Gym Membership", "Sports Equipment", "Fitness Classes", "Supplements", "General"],
+  Fitness: ["Gym Membership", "Fitness Classes", "Supplements", "General"],
+  Sports: [
+    "Turf & Court Bookings",
+    "Equipment & Gear",
+    "Tournament & Match Fees",
+    "Coaching & Training",
+    "Club & Venue Memberships",
+    "Other Sports",
+    "General",
+  ],
   [SPLURGE_CATEGORY]: ["Guilt-free", "Treat", "Impulse buy", "General"],
 };
 
@@ -144,6 +153,9 @@ function normalizeExpenseSubcategory(expense: Expense): Expense {
   }
   if (expense.category === "Transport" && expense.name === "BMTC Bus") {
     return { ...expense, name: "Bus" };
+  }
+  if (expense.category === "Fitness" && expense.name === "Sports Equipment") {
+    return { ...expense, category: "Sports", name: "Equipment & Gear" };
   }
   return expense;
 }
