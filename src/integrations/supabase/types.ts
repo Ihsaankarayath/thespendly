@@ -24,6 +24,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -54,6 +55,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -86,6 +88,7 @@ export type Database = {
           user_id: string
           year: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -126,6 +129,7 @@ export type Database = {
           updated_at: string
           year: string
         }
+        ComputedFields: never
         Insert: {
           accommodation?: string
           college?: string
@@ -176,6 +180,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category_id?: string | null
@@ -245,6 +250,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           deadline?: string | null
@@ -278,6 +284,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           created_at?: string
@@ -323,6 +330,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           category_id?: string | null
@@ -392,6 +400,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -417,7 +426,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      carry_forward_monthly_budgets: { Args: never; Returns: number }
+      carry_forward_monthly_budgets: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       consume_monthly_report_token: {
         Args: { _token: string }
         Returns: boolean
@@ -433,7 +445,10 @@ export type Database = {
         Args: { _month?: number; _year?: number }
         Returns: boolean
       }
-      generate_due_recurring_transactions: { Args: never; Returns: number }
+      generate_due_recurring_transactions: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       get_monthly_summary: {
         Args: { _month: number; _year: number }
         Returns: {
