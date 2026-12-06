@@ -10,3 +10,5 @@
 <!-- LOVABLE:END -->
 
 - Keep the rolling six-month expense ledger in shared budget state; derive current-month screens through `monthExpenses` so past statements remain detailed.
+
+- Voice entry: AI parsing runs in a TanStack server function (src/lib/voice-expense.functions.ts), not an edge function; categories live in src/lib/categories.ts so server and client share one list.
