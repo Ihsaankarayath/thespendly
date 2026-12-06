@@ -15,6 +15,13 @@
       "when": 1793375900970,
       "tag": "0001_add_sports_category",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796588385039,
+      "tag": "0002_add_expense_source",
+      "breakpoints": true
     }
   ]
 }

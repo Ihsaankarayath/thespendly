@@ -9,6 +9,7 @@ Disallow: /history
 Disallow: /assistant
 Disallow: /profile
 Disallow: /settings
+Disallow: /voice
 Disallow: /statement/
 Disallow: /error/
 Disallow: /api/

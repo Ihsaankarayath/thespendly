@@ -24,6 +24,7 @@ import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as VoiceRouteImport } from './routes/voice'
 import { Route as ErrorCodeRouteImport } from './routes/error.$code'
 import { Route as StatementMonthRouteImport } from './routes/statement.$month'
 import { Route as ApiPublicHooksMonthlyReportRouteImport } from './routes/api/public/hooks/monthly-report'
@@ -104,6 +105,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VoiceRoute = VoiceRouteImport.update({
+  id: '/voice',
+  path: '/voice',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ErrorCodeRoute = ErrorCodeRouteImport.update({
   id: '/error/$code',
   path: '/error/$code',
@@ -143,6 +149,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/voice': typeof VoiceRoute
   '/error/$code': typeof ErrorCodeRoute
   '/statement/$month': typeof StatementMonthRoute
   '/api/public/hooks/monthly-report': typeof ApiPublicHooksMonthlyReportRoute
@@ -164,6 +171,7 @@ export interface FileRoutesByTo {
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/voice': typeof VoiceRoute
   '/error/$code': typeof ErrorCodeRoute
   '/statement/$month': typeof StatementMonthRoute
   '/api/public/hooks/monthly-report': typeof ApiPublicHooksMonthlyReportRoute
@@ -186,6 +194,7 @@ export interface FileRoutesById {
   '/settings': typeof SettingsRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/voice': typeof VoiceRoute
   '/error/$code': typeof ErrorCodeRoute
   '/statement/$month': typeof StatementMonthRoute
   '/api/public/hooks/monthly-report': typeof ApiPublicHooksMonthlyReportRoute
@@ -209,6 +218,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sitemap.xml'
     | '/terms'
+    | '/voice'
     | '/error/$code'
     | '/statement/$month'
     | '/api/public/hooks/monthly-report'
@@ -230,6 +240,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sitemap.xml'
     | '/terms'
+    | '/voice'
     | '/error/$code'
     | '/statement/$month'
     | '/api/public/hooks/monthly-report'
@@ -251,6 +262,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/sitemap.xml'
     | '/terms'
+    | '/voice'
     | '/error/$code'
     | '/statement/$month'
     | '/api/public/hooks/monthly-report'
@@ -273,6 +285,7 @@ export interface RootRouteChildren {
   SettingsRoute: typeof SettingsRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  VoiceRoute: typeof VoiceRoute
   ErrorCodeRoute: typeof ErrorCodeRoute
   StatementMonthRoute: typeof StatementMonthRoute
   ApiPublicHooksMonthlyReportRoute: typeof ApiPublicHooksMonthlyReportRoute
@@ -386,6 +399,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/voice': {
+      id: '/voice'
+      path: '/voice'
+      fullPath: '/voice'
+      preLoaderRoute: typeof VoiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/error/$code': {
       id: '/error/$code'
       path: '/error/$code'
@@ -433,6 +453,7 @@ const rootRouteChildren: RootRouteChildren = {
   SettingsRoute: SettingsRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  VoiceRoute: VoiceRoute,
   ErrorCodeRoute: ErrorCodeRoute,
   StatementMonthRoute: StatementMonthRoute,
   ApiPublicHooksMonthlyReportRoute: ApiPublicHooksMonthlyReportRoute,

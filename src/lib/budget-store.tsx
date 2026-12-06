@@ -19,6 +19,8 @@ export type Expense = {
   category: string;
   amount: number;
   date: string;
+  /** How the entry was captured from the voice popup; other paths leave it unset. */
+  source?: "voice" | "manual";
 };
 
 export type Goal = {
@@ -39,31 +41,9 @@ export type Income = {
 
 export type MonthRecord = { month: string; budget: number; expenses: number };
 
-export const SPLURGE_CATEGORY = "Splurge";
+export { SPLURGE_CATEGORY, CATEGORIES, CATEGORY_NAMES } from "./categories";
+import { CATEGORIES, CATEGORY_NAMES, SPLURGE_CATEGORY } from "./categories";
 
-export const CATEGORIES: Record<string, string[]> = {
-  Accommodation: ["Rent", "Maintenance", "Electricity", "Laundry", "General"],
-  Food: ["Canteen", "Restaurants", "Groceries", "Snacks", "Meat", "General"],
-  Transport: ["Metro", "Bus", "Auto", "Fuel", "Rapido/Uber", "General"],
-  Bills: ["Mobile Recharge", "Internet", "OTT Subscriptions", "General"],
-  Education: ["Books", "Stationery", "Lab Fees", "Online Courses", "General"],
-  Personal: ["Shopping", "Clothes", "Haircut/Beard", "General"],
-  Entertainment: ["Movies", "Cafés", "Trips", "Gaming", "Matches", "General"],
-  Emergency: ["Medicine", "Hospital", "Unexpected", "General"],
-  Fitness: ["Gym Membership", "Fitness Classes", "Supplements", "General"],
-  Sports: [
-    "Turf & Court Bookings",
-    "Equipment & Gear",
-    "Tournament & Match Fees",
-    "Coaching & Training",
-    "Club & Venue Memberships",
-    "Other Sports",
-    "General",
-  ],
-  [SPLURGE_CATEGORY]: ["Guilt-free", "Treat", "Impulse buy", "General"],
-};
-
-export const CATEGORY_NAMES = Object.keys(CATEGORIES);
 
 export type SplurgeSettings = {
   enabled: boolean;
@@ -786,6 +766,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
             subcategory_id: subId,
             description: e.name,
             occurred_on: e.date,
+            source: e.source ?? null,
           })
           .select("id")
           .single();

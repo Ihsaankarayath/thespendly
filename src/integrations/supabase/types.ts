@@ -325,6 +325,7 @@ export type Database = {
           income_source_id: string | null
           occurred_on: string
           recurring_transaction_id: string | null
+          source: string | null
           subcategory_id: string | null
           type: Database["public"]["Enums"]["transaction_type"]
           updated_at: string
@@ -340,6 +341,7 @@ export type Database = {
           income_source_id?: string | null
           occurred_on?: string
           recurring_transaction_id?: string | null
+          source?: string | null
           subcategory_id?: string | null
           type: Database["public"]["Enums"]["transaction_type"]
           updated_at?: string
@@ -354,6 +356,7 @@ export type Database = {
           income_source_id?: string | null
           occurred_on?: string
           recurring_transaction_id?: string | null
+          source?: string | null
           subcategory_id?: string | null
           type?: Database["public"]["Enums"]["transaction_type"]
           updated_at?: string

@@ -26,6 +26,12 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
+/** Where to land after sign-in: /voice when the voice shortcut sent the user here. */
+function postAuthPath(): "/voice" | "/planner" {
+  if (typeof window === "undefined") return "/planner";
+  return window.sessionStorage.getItem("spendly.postAuth") === "/voice" ? "/voice" : "/planner";
+}
+
 function AuthPage() {
   const { signIn, signUp, resendVerification, user } = useAuth();
   const navigate = useNavigate();
@@ -40,7 +46,7 @@ function AuthPage() {
   const [cooldown, setCooldown] = useState(0);
 
   useEffect(() => {
-    if (user) void navigate({ to: "/planner" });
+    if (user) void navigate({ to: postAuthPath() });
   }, [user, navigate]);
 
   useEffect(() => {
@@ -114,14 +120,14 @@ function AuthPage() {
               onClick={async () => {
                 setMsg(null);
                 const result = await lovable.auth.signInWithOAuth("google", {
-                  redirect_uri: window.location.origin,
+                  redirect_uri: `${window.location.origin}${postAuthPath() === "/voice" ? "/voice" : ""}`,
                 });
                 if (result.error) {
                   setMsg(result.error.message ?? "Google sign-in failed.");
                   return;
                 }
                 if (result.redirected) return;
-                void navigate({ to: "/planner" });
+                void navigate({ to: postAuthPath() });
               }}
               className="flex w-full items-center justify-center gap-3 border border-border bg-secondary px-5 py-3 font-mono text-xs uppercase tracking-[0.14em] text-foreground transition-opacity hover:opacity-80"
             >
@@ -138,14 +144,14 @@ function AuthPage() {
               onClick={async () => {
                 setMsg(null);
                 const result = await lovable.auth.signInWithOAuth("apple", {
-                  redirect_uri: window.location.origin,
+                  redirect_uri: `${window.location.origin}${postAuthPath() === "/voice" ? "/voice" : ""}`,
                 });
                 if (result.error) {
                   setMsg(result.error.message ?? "Apple sign-in failed.");
                   return;
                 }
                 if (result.redirected) return;
-                void navigate({ to: "/planner" });
+                void navigate({ to: postAuthPath() });
               }}
               className="mt-3 flex w-full items-center justify-center gap-3 border border-border bg-secondary px-5 py-3 font-mono text-xs uppercase tracking-[0.14em] text-foreground transition-opacity hover:opacity-80"
             >

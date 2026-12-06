@@ -153,3 +153,13 @@
     border-color: #d1d5db !important;
   }
 }
+
+.voice-orb {
+  background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--primary) 35%, white), var(--primary) 48%, color-mix(in oklab, var(--primary) 45%, black) 100%);
+  box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 45%, transparent);
+}
+.voice-orb-on { animation: voice-pulse 1.4s ease-out infinite; }
+@keyframes voice-pulse { to { box-shadow: 0 0 0 34px color-mix(in oklab, var(--primary) 0%, transparent); } }
+@media (prefers-reduced-motion: reduce) {
+  .voice-orb-on { animation: none; box-shadow: 0 0 0 10px color-mix(in oklab, var(--primary) 30%, transparent); }
+}

@@ -166,6 +166,30 @@ function Settings() {
         </Card>
 
         <Card>
+          <p className="label-mono text-muted-foreground">Voice shortcut</p>
+          <p className="mt-6 font-mono text-xs leading-relaxed text-muted-foreground">
+            Open thespendly.com/voice to add an expense by speaking.
+          </p>
+          <div className="mt-6 space-y-5 font-mono text-xs leading-relaxed">
+            <div>
+              <p className="label-mono text-primary">iPhone</p>
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
+                <li>Open the Shortcuts app and create a new shortcut.</li>
+                <li>Add the "Open URLs" action with thespendly.com/voice.</li>
+                <li>Add it to the Home Screen, or assign it to Back Tap or the Action Button.</li>
+              </ol>
+            </div>
+            <div>
+              <p className="label-mono text-primary">Samsung / Android</p>
+              <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
+                <li>Open thespendly.com/voice in Chrome or Samsung Internet.</li>
+                <li>Open the browser menu and choose "Add to Home screen".</li>
+              </ol>
+            </div>
+          </div>
+        </Card>
+
+        <Card>
           <p className="label-mono text-muted-foreground">Notifications</p>
           <ul className="mt-8 divide-y divide-border border-y border-border">
             {REMINDERS.map((r) => (

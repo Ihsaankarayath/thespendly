@@ -15,7 +15,10 @@ import {
   CalendarPlus,
   Dumbbell,
   Trophy,
+  Mic,
 } from "lucide-react";
+import { Dialog, DialogContent, DialogTitle } from "../components/ui/dialog";
+import { VoiceExpensePanel } from "../components/voice-expense";
 import { PageShell, Card, Field, Select, ActionButton } from "../components/ui-kit";
 import { CATEGORIES, CATEGORY_NAMES, SPLURGE_CATEGORY, inr, useBudget } from "../lib/budget-store";
 import { groupByDay, shiftDay } from "../lib/expense-days";
@@ -68,6 +71,7 @@ function Expenses() {
     timezone,
     splurge,
   } = useBudget();
+  const [voiceOpen, setVoiceOpen] = useState(false);
 
   const [category, setCategory] = useState(CATEGORY_NAMES[0]);
   const [name, setName] = useState(CATEGORIES[CATEGORY_NAMES[0]][0]);
@@ -175,6 +179,19 @@ function Expenses() {
     >
       <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr]">
         <div className="space-y-6">
+        <button
+          type="button"
+          onClick={() => setVoiceOpen(true)}
+          className="flex w-full items-center justify-center gap-3 border border-primary bg-primary px-5 py-4 font-mono text-xs uppercase tracking-[0.16em] text-primary-foreground transition-opacity hover:opacity-85"
+        >
+          <Mic size={16} /> Add by voice
+        </button>
+        <Dialog open={voiceOpen} onOpenChange={setVoiceOpen}>
+          <DialogContent className="max-h-[92vh] max-w-md overflow-y-auto border-none bg-transparent p-0 shadow-none">
+            <DialogTitle className="sr-only">Add by voice</DialogTitle>
+            <VoiceExpensePanel onDone={() => setVoiceOpen(false)} />
+          </DialogContent>
+        </Dialog>
         <div className="border border-primary/40 bg-secondary/40 p-5">
           <p className="label-mono text-primary">Quick add</p>
           <div className="mt-4 flex flex-wrap gap-2">
