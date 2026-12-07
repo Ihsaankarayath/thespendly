@@ -21,7 +21,8 @@ export const sendSupportMessage = createServerFn({ method: "POST" })
       ),
       enforceRateLimit(
         { name: "support-message-email", limit: 3, windowSeconds: 3600 },
-        data.email.toLowerCase(),
+        // Scoped to the sender's connection so nobody can exhaust another person's address.
+        `${requestAddress(request)}:${data.email.toLowerCase()}`,
         "Too many support messages from this email address.",
       ),
     ]);
