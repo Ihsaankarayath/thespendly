@@ -3,7 +3,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { CATEGORIES, CATEGORY_NAMES, inr, useBudget } from "@/lib/budget-store";
 import { parseExpenseVoice, type VoiceParse } from "@/lib/voice-expense.functions";
 import { blobToWavBase64 } from "@/lib/wav";
+import { createVoiceSilenceDetector } from "@/lib/voice-silence";
 
+const SILENCE_MS = 2000;
 const SAMPLES = ["Spent 120 on chai and snacks", "ഓട്ടോയ്ക്ക് 80 രൂപ", "دفعت ٥٠ على القهوة"];
 const MAX_MS = 12_000;
 const btn =
@@ -28,10 +30,35 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
   const [saving, setSaving] = useState(false);
   const rec = useRef<MediaRecorder | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const monitor = useRef<ReturnType<typeof setInterval> | null>(null);
+  const audioContext = useRef<AudioContext | null>(null);
+  const micStream = useRef<MediaStream | null>(null);
+  const micSource = useRef<MediaStreamAudioSourceNode | null>(null);
+  const mounted = useRef(true);
+  const starting = useRef(false);
 
-  useEffect(() => () => {
+  const closeMicrophone = () => {
     if (timer.current) clearTimeout(timer.current);
-    rec.current?.stream.getTracks().forEach((t) => t.stop());
+    if (monitor.current) clearInterval(monitor.current);
+    timer.current = null;
+    monitor.current = null;
+    micSource.current?.disconnect();
+    micSource.current = null;
+    micStream.current?.getTracks().forEach((t) => t.stop());
+    micStream.current = null;
+    const context = audioContext.current;
+    audioContext.current = null;
+    if (context && context.state !== "closed") void context.close().catch(() => {});
+  };
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      if (rec.current) rec.current.onstop = null;
+      if (rec.current?.state === "recording") rec.current.stop();
+      closeMicrophone();
+    };
   }, []);
 
   const openManual = (prefill?: Partial<VoiceParse>, msg?: string | null) => {
@@ -44,9 +71,9 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
     setManual(true);
   };
 
-  const handle = async (payload: { audio: string } | { text: string }) => {
+  const handle = async (payload: { audio: string } | { text: string }, automatic = false) => {
     setPhase("thinking");
-    setStatus("Understanding…");
+    setStatus(automatic ? "Got it…" : "Understanding…");
     try {
       const r = await parse({ data: payload });
       setHeard(r.transcript ? `“${r.transcript}”` : "");
@@ -72,44 +99,97 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
     }
   };
 
-  const stop = () => {
-    if (timer.current) clearTimeout(timer.current);
-    if (rec.current?.state === "recording") rec.current.stop();
-  };
+  const stopRecording = useRef<(reason: "manual" | "automatic" | "no-speech") => void>(() => {});
+  const stop = () => stopRecording.current("manual");
 
   const start = async () => {
+    if (starting.current) return;
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       openManual(undefined, "Microphone is blocked.");
       return;
     }
-    let stream: MediaStream;
+    starting.current = true;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    } catch {
-      openManual(undefined, "Microphone is blocked.");
-      return;
-    }
-    const chunks: Blob[] = [];
-    const r = new MediaRecorder(stream);
-    rec.current = r;
-    r.ondataavailable = (ev) => ev.data.size && chunks.push(ev.data);
-    r.onstop = async () => {
-      stream.getTracks().forEach((t) => t.stop());
-      try {
-        const audio = await blobToWavBase64(new Blob(chunks, { type: r.mimeType }));
-        await handle({ audio });
-      } catch {
-        setPhase("idle");
-        setStatus("Tap the orb and speak");
-        openManual(undefined, "Couldn't understand that right now. Enter it manually.");
+      const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const context = new Ctx();
+      audioContext.current = context;
+      // Call resume synchronously in the orb's user gesture, before requesting the mic.
+      await context.resume();
+      if (!mounted.current) return;
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!mounted.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
       }
-    };
-    r.start();
-    setResult(null);
-    setHeard("");
-    setPhase("listening");
-    setStatus("Listening…");
-    timer.current = setTimeout(stop, MAX_MS);
+      micStream.current = stream;
+      if (!mounted.current) return;
+      const source = context.createMediaStreamSource(stream);
+      micSource.current = source;
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 2048;
+      source.connect(analyser);
+      const samples = new Float32Array(analyser.fftSize);
+      const detect = createVoiceSilenceDetector(SILENCE_MS);
+      const chunks: Blob[] = [];
+      const r = new MediaRecorder(stream);
+      let reason: "manual" | "automatic" | "no-speech" = "manual";
+      rec.current = r;
+      stopRecording.current = (nextReason) => {
+        if (r.state !== "recording") return;
+        reason = nextReason;
+        if (nextReason !== "no-speech") {
+          setPhase("thinking");
+          setStatus(nextReason === "automatic" ? "Got it…" : "Understanding…");
+        }
+        r.stop();
+        closeMicrophone();
+      };
+      r.ondataavailable = (ev) => ev.data.size && chunks.push(ev.data);
+      r.onstop = async () => {
+        closeMicrophone();
+        rec.current = null;
+        if (!mounted.current) return;
+        if (reason === "no-speech") {
+          setPhase("idle");
+          setStatus("Tap the orb and speak");
+          openManual(undefined, "Didn't hear anything.");
+          return;
+        }
+        try {
+          const audio = await blobToWavBase64(new Blob(chunks, { type: r.mimeType }));
+          if (mounted.current) await handle({ audio }, reason === "automatic");
+        } catch {
+          if (!mounted.current) return;
+          setPhase("idle");
+          setStatus("Tap the orb and speak");
+          openManual(undefined, "Couldn't understand that right now. Enter it manually.");
+        }
+      };
+      r.start();
+      const startedAt = performance.now();
+      setResult(null);
+      setHeard("");
+      setPhase("listening");
+      setStatus("Listening…");
+      monitor.current = setInterval(() => {
+        analyser.getFloatTimeDomainData(samples);
+        let sum = 0;
+        for (const sample of samples) sum += sample * sample;
+        const decision = detect(performance.now() - startedAt, Math.sqrt(sum / samples.length));
+        if (decision !== "continue") {
+          stopRecording.current(decision === "no-speech" ? "no-speech" : "automatic");
+        }
+      }, 50);
+      timer.current = setTimeout(() => stopRecording.current("automatic"), MAX_MS);
+    } catch {
+      closeMicrophone();
+      if (mounted.current) {
+        setPhase("idle");
+        openManual(undefined, "Microphone is blocked.");
+      }
+    } finally {
+      starting.current = false;
+    }
   };
 
   const save = async (amount: number, category: string, sub: string, source: "voice" | "manual") => {

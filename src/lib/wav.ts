@@ -3,8 +3,12 @@ export async function blobToWavBase64(blob: Blob): Promise<string> {
   const buf = await blob.arrayBuffer();
   const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
   const ctx = new Ctx();
-  const decoded = await new Promise<AudioBuffer>((res, rej) => ctx.decodeAudioData(buf, res, rej));
-  void ctx.close();
+  let decoded: AudioBuffer;
+  try {
+    decoded = await new Promise<AudioBuffer>((res, rej) => ctx.decodeAudioData(buf, res, rej));
+  } finally {
+    await ctx.close();
+  }
   const rate = 16000;
   const length = Math.max(1, Math.ceil(decoded.duration * rate));
   const off = new OfflineAudioContext(1, length, rate);

@@ -12,3 +12,5 @@
 - Keep the rolling six-month expense ledger in shared budget state; derive current-month screens through `monthExpenses` so past statements remain detailed.
 
 - Voice entry: AI parsing runs in a TanStack server function (src/lib/voice-expense.functions.ts), not an edge function; categories live in src/lib/categories.ts so server and client share one list.
+
+- Voice silence detection uses a per-recording RMS detector tested separately from microphone capture; keep recorder and Web Audio resources on the same stream and release them on stop/unmount to avoid lingering microphone access.
