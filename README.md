@@ -1,26 +1,49 @@
-# Spendly
+# Spendly.
 
-please create me a website for the uploaded pdf.make it premium and minimal as in the screenshot I have uploaded but change the fonts also into a premium and minimal one also use the color mint/teal-green (#34D399)
+A simple budget planner for students in Bangalore. Plan your month before you live it, then track what you actually spend.
 
-This project was built with [Lovable](https://lovable.dev).
+**Live site:** https://thespendly.com
 
-**Live app**: https://thespendly.lovable.app
+## What you can do
 
-## Build with Lovable
+- **Plan** your monthly income, spending and savings target
+- **Add expenses** by typing, or just say it out loud
+- **Track** everything on the dashboard and in your history
+- **Set goals** and save towards them
+- **Ask the AI assistant** about your spending
+- **Get a monthly PDF report** by email
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/a4304c7a-c8ab-4b04-a893-92bb79af04e2).
+## Add expenses by voice
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+Open `thespendly.com/voice`, tap the orb and say something like *"Spent 120 on chai"*. It works in English, Malayalam and other languages. Gemini picks out the amount and category, and you confirm before it saves. If it can't understand, you can enter it manually.
 
-## Development
+Tip: add that page to your phone's home screen for quick access.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Categories
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+Accommodation, Food, Transport, Bills, Education, Personal, Entertainment, Emergency, Fitness, Sports and Splurge. Each has its own sub-categories.
+
+## Built with
+
+- [Lovable](https://lovable.dev) for the app
+- [Supabase](https://supabase.com) for the database and login
+- Google sign-in
+- Gemini for the AI assistant and voice entry
+
+## Run it yourself
+
+```bash
+git clone <your-repo-url>
+cd spendly
+npm install
 npm run dev
 ```
+
+
+## Privacy
+
+Every user's data is private to them. There are no shared budgets. Voice recordings aren't saved, only the final expense.
+
+## Made by
+
+Ihsan Karayath
