@@ -23,7 +23,7 @@ export const Route = createFileRoute("/start")({
 });
 
 function StartBudget() {
-  const { cloud, mode, saveInitialBudget, startGuestBudget } = useBudget();
+  const { cloud, mode, saveInitialBudget, startGuestBudget, startBlankBudget } = useBudget();
   const navigate = useNavigate();
   const [monthlyIncome, setMonthlyIncome] = useState("");
   const [nextPayday, setNextPayday] = useState("");
@@ -130,7 +130,7 @@ function StartBudget() {
           Continue
         </button>
         <div className="mt-3 text-center">
-          <Link to="/dashboard" className="font-display text-[13px] font-medium text-primary hover:opacity-80">
+          <Link to="/dashboard" onClick={startBlankBudget} className="font-display text-[13px] font-medium text-primary hover:opacity-80">
             Set up later
           </Link>
         </div>

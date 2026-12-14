@@ -83,5 +83,5 @@ export const template = {
   displayName: 'Welcome email',
   subject: (data: Record<string, any>) =>
     data?.name ? `Welcome to Spendly, ${data.name}.` : 'Welcome to Spendly.',
-  previewData: { name: 'Ihsaan', plannerUrl: 'https://thespendly.com/planner' },
+  previewData: { name: 'Guest', plannerUrl: 'https://thespendly.com/planner' },
 } satisfies TemplateEntry

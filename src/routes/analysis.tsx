@@ -178,12 +178,14 @@ function Analysis() {
         </>
       )}
 
-      <section className="rounded-[22px] border border-border bg-card p-4">
-        <div className="flex items-center justify-between gap-3"><h2 className="font-display text-sm font-semibold">Weekly expenses</h2><span className="font-mono text-[10px] text-muted-foreground">{monthLabel(selectedMonth)}</span></div>
-        <div className="mt-6 flex h-40 items-end gap-3">
-          {weekly.map((week) => <div key={week.week} className="flex flex-1 flex-col items-center gap-2"><span className="font-mono text-[9px] text-muted-foreground">{inr(week.amount)}</span><div className="w-full rounded-t-md bg-primary/70" style={{ height: `${Math.max(2, (week.amount / weeklyMax) * 100)}px` }} /><span className="font-mono text-[9px] text-muted-foreground">{week.week}</span></div>)}
-        </div>
-      </section>
+      {selectedMonthExpenses.length > 0 && (
+        <section className="rounded-[22px] border border-border bg-card p-4">
+          <div className="flex items-center justify-between gap-3"><h2 className="font-display text-sm font-semibold">Weekly expenses</h2><span className="font-mono text-[10px] text-muted-foreground">{monthLabel(selectedMonth)}</span></div>
+          <div className="mt-6 flex h-40 items-end gap-3">
+            {weekly.map((week) => <div key={week.week} className="flex flex-1 flex-col items-center gap-2"><span className="font-mono text-[9px] text-muted-foreground">{inr(week.amount)}</span><div className="w-full rounded-t-md bg-primary/70" style={{ height: `${Math.max(2, (week.amount / weeklyMax) * 100)}px` }} /><span className="font-mono text-[9px] text-muted-foreground">{week.week}</span></div>)}
+          </div>
+        </section>
+      )}
     </PageShell>
   );
 }

@@ -39,7 +39,7 @@ function More() {
   return (
     <PageShell eyebrow="Your Spendly" title="More">
       <button type="button" onClick={() => setShortcutOpen((value) => !value)} className="mb-3.5 flex w-full items-center gap-3 rounded-[22px] border border-border bg-card p-4 text-left">
-        <span className="voice-orb h-11 w-11 shrink-0 rounded-full" />
+        <span className="voice-orb voice-orb-small h-11 w-11 shrink-0 rounded-full" />
         <span className="min-w-0 flex-1"><strong className="block font-display text-sm">Voice shortcut</strong><span className="mt-1 block font-display text-xs text-muted-foreground">Add expenses by voice from your home screen</span></span>
         <span className="text-muted-foreground">›</span>
       </button>
@@ -62,7 +62,7 @@ function More() {
       <section className="mb-4 rounded-[22px] border border-border bg-card px-4 py-1">
         <button type="button" onClick={() => { startDemo(); void navigate({ to: "/dashboard" }); }} className="flex w-full items-center gap-3 border-b border-border py-3 text-left">
           <span className="grid h-[38px] w-[38px] place-items-center rounded-xl bg-background text-muted-foreground"><AppIcon name="flask" className="h-[21px] w-[21px]" /></span>
-          <span className="flex-1"><strong className="block font-display text-sm">Sample budget</strong><span className="font-display text-xs text-muted-foreground">Fictional figures</span></span>
+          <span className="flex-1"><strong className="block font-display text-sm">Explore a sample budget</strong><span className="font-display text-xs text-muted-foreground">Fictional figures</span></span>
           {mode === "demo" && <span className="rounded-full bg-primary/10 px-2.5 py-1 font-mono text-[10px] text-primary">Open</span>}
         </button>
         <button type="button" onClick={() => { startGuestBudget(); void navigate({ to: "/dashboard" }); }} className="flex w-full items-center gap-3 py-3 text-left">

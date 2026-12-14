@@ -272,7 +272,7 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
       {manual && (
         <form className="pt-2" onSubmit={(event) => { event.preventDefault(); void saveManual(); }} noValidate>
           <button type="button" onClick={() => { setManual(false); setResult(null); setNote(null); }} className="mb-3 flex w-full items-center gap-3 rounded-[18px] border border-border bg-background p-3 text-left">
-            <span className="voice-orb h-11 w-11 rounded-full" /><span className="flex-1"><strong className="block font-display text-sm">Add by voice</strong><span className="font-display text-xs text-muted-foreground">Tap the orb and speak</span></span><AppIcon name="mic" className="h-5 w-5 text-primary" />
+            <span className="voice-orb voice-orb-small h-11 w-11 rounded-full" /><span className="flex-1"><strong className="block font-display text-sm">Add by voice</strong><span className="font-display text-xs text-muted-foreground">Tap the orb and speak</span></span><AppIcon name="mic" className="h-5 w-5 text-primary" />
           </button>
           {note && <p role="alert" className="mb-3 rounded-xl bg-destructive/10 p-3 font-display text-xs leading-relaxed text-destructive">{note}</p>}
           <label className="block font-display text-[13px] font-semibold">Amount · today

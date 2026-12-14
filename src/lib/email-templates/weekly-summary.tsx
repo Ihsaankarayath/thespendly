@@ -135,7 +135,7 @@ export const template = {
   subject: (data: Record<string, any>) =>
     `Your weekly Spendly summary${data?.rangeLabel ? ` - ${data.rangeLabel}` : ''}`,
   previewData: {
-    name: 'Ihsaan',
+    name: 'Guest',
     rangeLabel: '26 Aug – 2 Sep',
     income: 25000,
     expenses: 8400,

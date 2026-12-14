@@ -46,7 +46,7 @@ function Dashboard() {
   const leftAfterPlanned = totalIncome - totalExpenses - upcoming;
   const savingsGoal = income.savingsTarget;
   const recent = [...monthExpenses].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
-  const name = profile.name.trim() || (mode === "demo" ? "Guest" : "there");
+  const name = mode === "account" ? profile.name.trim().split(/\s+/)[0] || "Guest" : "Guest";
 
   return (
     <PageShell eyebrow="Home" title={`Hello, ${name}`}>

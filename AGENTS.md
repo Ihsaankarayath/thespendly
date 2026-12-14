@@ -16,6 +16,7 @@
 - Voice silence detection uses a per-recording RMS detector tested separately from microphone capture; keep recorder and Web Audio resources on the same stream and release them on stop/unmount to avoid lingering microphone access.
 
 - Keep demo, guest, and account budget state isolated: demo edits use demo-scoped device storage, guest edits use guest-scoped device storage, and account edits use cloud data. Route guest imports through the idempotent import function so authentication and retries cannot merge or duplicate budgets.
+- Create a fresh device budget through `startBlankBudget`: clear only guest-scoped storage and use zero/disabled defaults outside demo mode. Sample fixtures and demo defaults require an explicit sample action; Home uses Guest outside account mode and the profile's first name in account mode.
 
 - App navigation maps Home to `/dashboard`, Analysis to `/analysis`, Reports to `/history`, and secondary screens to `/more`; keep `/expenses` as the full editable ledger so the compact tabs never remove existing tools.
 

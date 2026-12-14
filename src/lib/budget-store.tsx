@@ -59,6 +59,12 @@ export type SplurgeSettings = {
 };
 
 export const defaultSplurge: SplurgeSettings = {
+  enabled: false,
+  amount: 0,
+  period: "weekly",
+};
+
+const demoSplurge: SplurgeSettings = {
   enabled: true,
   amount: 500,
   period: "weekly",
@@ -204,7 +210,7 @@ const emptyProfile: Profile = {
 };
 
 const demoProfile: Profile = {
-  name: "Sample Guest",
+  name: "",
   college: "Example Organisation",
   course: "Sample Occupation",
   year: "2nd Year",
@@ -283,6 +289,7 @@ type Store = {
   }) => void;
   startDemo: () => void;
   startGuestBudget: () => void;
+  startBlankBudget: () => void;
   guestImportCount: number;
   guestImportBusy: boolean;
   guestImportError: string | null;
@@ -394,7 +401,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const [nextPayday, setNextPayday] = useState("");
   const [nextBill, setNextBill] = useState(0);
   const [categoryTargets, setCategoryTargets] = useState<CategoryTargets>({});
-  const [restaurantPlan, setRestaurantPlan] = useState(1400);
+  const [restaurantPlan, setRestaurantPlan] = useState(0);
   const [guestImportCount, setGuestImportCount] = useState(0);
   const [guestImportBusy, setGuestImportBusy] = useState(false);
   const [guestImportError, setGuestImportError] = useState<string | null>(null);
@@ -413,6 +420,33 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     window.localStorage.removeItem("spendly.demo-active");
     setHydratedMode(null);
     setDemoActive(false);
+  }, []);
+
+  const startBlankBudget = useCallback(() => {
+    window.localStorage.removeItem("spendly.demo-active");
+    clearGuestBudget(window.localStorage);
+    for (const suffix of ["splurge", "category-targets", "restaurant-plan"]) {
+      window.localStorage.removeItem(localBudgetKey("guest", suffix));
+    }
+    setDemoActive(false);
+    setIncomeState(emptyIncome);
+    setExpenses([]);
+    setGoals([]);
+    setProfileState(emptyProfile);
+    setSplurgeSettings(defaultSplurge);
+    setHistory([]);
+    setNextPayday("");
+    setNextBill(0);
+    setCategoryTargets({});
+    setRestaurantPlan(0);
+    setPeerAverages([]);
+    setStats(emptyStats);
+    setShareStatsState(false);
+    setGuestImportCount(0);
+    setGuestImportBusy(false);
+    setGuestImportError(null);
+    setLoading(false);
+    setHydratedMode("guest");
   }, []);
 
   // The user's real timezone. Detected from the device on mount and kept in
@@ -459,7 +493,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     const key = cloud && user
       ? `spendly.account.${user.id}.splurge`
       : localBudgetKey(localMode, "splurge");
-    setSplurgeSettings(persisted(key, defaultSplurge));
+    setSplurgeSettings(persisted(key, !cloud && localMode === "demo" ? demoSplurge : defaultSplurge));
   }, [cloud, localMode, user]);
 
   // name -> id lookups for cloud mode
@@ -492,7 +526,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setNextPayday(persisted(localBudgetKey(localMode, "next-payday"), ""));
     setNextBill(persisted(localBudgetKey(localMode, "next-bill"), 0));
     setCategoryTargets(persisted(localBudgetKey(localMode, "category-targets"), {}));
-    setRestaurantPlan(persisted(localBudgetKey(localMode, "restaurant-plan"), 1400));
+    setRestaurantPlan(persisted(localBudgetKey(localMode, "restaurant-plan"), demo ? 1400 : 0));
     setHistory(demo ? makeHistory() : []);
     setPeerAverages([]);
     setStats(emptyStats);
@@ -637,7 +671,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       setIncomeState(nextIncome);
       setNextPayday(monthBudget?.next_payday ?? "");
       setNextBill(Number(monthBudget?.next_bill ?? 0));
-      setRestaurantPlan(Number(monthBudget?.restaurant_plan ?? 1400));
+      setRestaurantPlan(Number(monthBudget?.restaurant_plan ?? 0));
       const nextTargets: CategoryTargets = {};
       for (const target of targetRows.data ?? []) {
         const key = target.month.slice(0, 7);
@@ -751,7 +785,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setNextPayday("");
     setNextBill(0);
     setCategoryTargets({});
-    setRestaurantPlan(1400);
+    setRestaurantPlan(0);
     setPeerAverages([]);
     setStats(emptyStats);
     void load();
@@ -1371,6 +1405,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       saveInitialBudget,
       startDemo,
       startGuestBudget,
+      startBlankBudget,
       guestImportCount,
       guestImportBusy,
       guestImportError,
@@ -1429,6 +1464,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     flushIncomeSave,
     startDemo,
     startGuestBudget,
+    startBlankBudget,
     load,
   ]);
 

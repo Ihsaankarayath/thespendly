@@ -31,3 +31,8 @@
 - [x] Step 7: Apply prototype category colours and line icons
 - [x] Step 8: Rebuild More with existing secondary screens and device budgets
 - [x] Step 9: Add the static decorative first-screen chart
+
+## Orb and blank-budget refinements
+- [x] Apply the soft 3D mint orb treatment and subtle listening pulse everywhere
+- [x] Make Set up later open a fresh blank budget and remove non-sample defaults
+- [x] Keep sample profiles name-free and use Guest or the signed-in first name on Home
