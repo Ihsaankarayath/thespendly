@@ -2,6 +2,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAuth } from "../lib/auth";
 import { useBudget } from "../lib/budget-store";
+import { AppIcon, type AppIconName } from "./app-icons";
 
 export const NAV = [
   { to: "/", label: "Home" },
@@ -15,6 +16,45 @@ export const NAV = [
   { to: "/settings", label: "Settings" },
 
 ] as const;
+
+const APP_TABS: { to: "/dashboard" | "/analysis" | "/history" | "/more"; label: string; icon: AppIconName }[] = [
+  { to: "/dashboard", label: "Home", icon: "home" },
+  { to: "/analysis", label: "Analysis", icon: "chart" },
+  { to: "/history", label: "Reports", icon: "file" },
+  { to: "/more", label: "More", icon: "more" },
+];
+
+export function AppBottomNav() {
+  const path = useRouterState({ select: (state) => state.location.pathname });
+  const isActive = (to: string) => {
+    if (to === "/dashboard") return path === "/dashboard";
+    if (to === "/analysis") return path === "/analysis" || path === "/expenses";
+    if (to === "/history") return path === "/history" || path.startsWith("/statement/");
+    if (to === "/more") return ["/more", "/goals", "/planner", "/assistant", "/profile", "/settings"].includes(path);
+    return path === to;
+  };
+  const tab = (item: (typeof APP_TABS)[number]) => (
+    <Link
+      key={item.to}
+      to={item.to}
+      aria-current={isActive(item.to) ? "page" : undefined}
+      className={`flex flex-1 flex-col items-center gap-1 px-1 py-1 font-display text-[11px] ${isActive(item.to) ? "font-bold text-foreground" : "text-muted-foreground"}`}
+    >
+      <AppIcon name={item.icon} className="h-6 w-6" />
+      {item.label}
+    </Link>
+  );
+
+  return (
+    <nav aria-label="Budget navigation" className="fixed bottom-0 left-1/2 z-50 flex w-full max-w-[430px] -translate-x-1/2 items-end justify-around border-x border-t border-border bg-card px-1.5 pb-[calc(8px+env(safe-area-inset-bottom))] pt-2 print:hidden">
+      {APP_TABS.slice(0, 2).map(tab)}
+      <Link to="/voice" aria-label="Add an expense" className="mx-2 -mt-8 grid h-[58px] w-[58px] shrink-0 place-items-center rounded-full bg-foreground text-3xl text-background shadow-xl">
+        +
+      </Link>
+      {APP_TABS.slice(2).map(tab)}
+    </nav>
+  );
+}
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);

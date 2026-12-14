@@ -1,33 +1,35 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
 import { CATEGORIES, CATEGORY_NAMES, inr, useBudget } from "@/lib/budget-store";
 import { parseExpenseVoice, type VoiceParse } from "@/lib/voice-expense.functions";
 import { blobToWavBase64 } from "@/lib/wav";
 import { createVoiceSilenceDetector } from "@/lib/voice-silence";
+import { AppIcon, CategoryIcon } from "./app-icons";
+import { VoiceShortcutGuide } from "./voice-shortcut-guide";
 
 const SILENCE_MS = 2000;
 const SAMPLES = ["Spent 120 on chai and snacks", "ഓട്ടോയ്ക്ക് 80 രൂപ", "دفعت ٥٠ على القهوة"];
 const MAX_MS = 12_000;
-const btn =
-  "flex-1 border px-3 py-4 font-mono text-xs uppercase tracking-[0.16em] transition-opacity hover:opacity-85";
-const field = "w-full border border-border bg-background px-3 py-3 text-base text-foreground focus:border-primary focus:outline-none";
 
 type Phase = "idle" | "listening" | "thinking";
 
 export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
-  const { addExpense, todayKey } = useBudget();
+  const { addExpense, removeExpense, todayKey, cloud } = useBudget();
   const parse = useServerFn(parseExpenseVoice);
   const [phase, setPhase] = useState<Phase>("idle");
   const [status, setStatus] = useState("Tap the orb and speak");
   const [heard, setHeard] = useState("");
   const [result, setResult] = useState<VoiceParse | null>(null);
   const [manual, setManual] = useState(false);
+  const [shortcutOpen, setShortcutOpen] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [mAmt, setMAmt] = useState("");
   const [mCat, setMCat] = useState("");
   const [mSub, setMSub] = useState("");
   const [fromVoice, setFromVoice] = useState(false);
   const [saving, setSaving] = useState(false);
+  const amountRef = useRef<HTMLInputElement | null>(null);
   const rec = useRef<MediaRecorder | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const monitor = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -44,7 +46,7 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
     monitor.current = null;
     micSource.current?.disconnect();
     micSource.current = null;
-    micStream.current?.getTracks().forEach((t) => t.stop());
+    micStream.current?.getTracks().forEach((track) => track.stop());
     micStream.current = null;
     const context = audioContext.current;
     audioContext.current = null;
@@ -61,39 +63,47 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
     };
   }, []);
 
+  useEffect(() => {
+    if (manual && fromVoice && !mAmt) amountRef.current?.focus();
+  }, [manual, fromVoice, mAmt]);
+
   const openManual = (prefill?: Partial<VoiceParse>, msg?: string | null) => {
     setResult(null);
     setMAmt(prefill?.amount != null ? String(prefill.amount) : "");
     setMCat(prefill?.category ?? "");
     setMSub(prefill?.subcategory ?? (prefill?.category ? "General" : ""));
     setNote(msg ?? null);
-    setFromVoice(!!prefill);
+    setFromVoice(Boolean(prefill));
     setManual(true);
+    setPhase("idle");
   };
 
   const handle = async (payload: { audio: string } | { text: string }, automatic = false) => {
+    if (!cloud) {
+      openManual(undefined, "Sign in to use voice parsing, or enter the expense manually here.");
+      return;
+    }
     setPhase("thinking");
     setStatus(automatic ? "Got it…" : "Understanding…");
     try {
-      const r = await parse({ data: payload });
-      setHeard(r.transcript ? `“${r.transcript}”` : "");
-      setStatus("Tap the orb and speak");
-      if (r.amount != null && r.category && r.confidence >= 0.6) {
+      const parsed = await parse({ data: payload });
+      setHeard(parsed.transcript ? `“${parsed.transcript}”` : "");
+      if (parsed.amount != null || parsed.category) {
+        setResult(parsed);
         setManual(false);
         setNote(null);
-        setResult(r);
+        setStatus("Got it");
       } else {
-        const fallback =
-          r.amount != null && !r.category ? `Got ${inr(r.amount)}. Choose a category.`
-          : r.category && r.amount == null ? `Got ${r.category} › ${r.subcategory ?? "General"}. Enter the amount.`
-          : "Sorry, I couldn't catch that. Please enter it below.";
-        openManual(r, r.message ?? fallback);
+        openManual(parsed, parsed.message ?? "Sorry, I couldn't catch that. Please enter it below.");
       }
-    } catch (e) {
-      setStatus("Tap the orb and speak");
+    } catch (error) {
       const offline = typeof navigator !== "undefined" && !navigator.onLine;
-      const msg = e instanceof Error && /limit/i.test(e.message) ? "You've reached today's voice limit." : offline ? "You're offline." : "Couldn't understand that right now.";
-      openManual(undefined, `${msg} Enter it manually.`);
+      const message = error instanceof Error && /limit/i.test(error.message)
+        ? "You've reached today's voice limit."
+        : offline
+          ? "You're offline."
+          : "Couldn't understand that right now.";
+      openManual(undefined, `${message} Enter it manually.`);
     } finally {
       setPhase("idle");
     }
@@ -104,6 +114,10 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
 
   const start = async () => {
     if (starting.current) return;
+    if (!cloud) {
+      openManual(undefined, "Sign in to use voice parsing, or enter the expense manually here.");
+      return;
+    }
     if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
       openManual(undefined, "Microphone is blocked.");
       return;
@@ -113,16 +127,14 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
       const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       const context = new Ctx();
       audioContext.current = context;
-      // Call resume synchronously in the orb's user gesture, before requesting the mic.
       await context.resume();
       if (!mounted.current) return;
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       if (!mounted.current) {
-        stream.getTracks().forEach((t) => t.stop());
+        stream.getTracks().forEach((track) => track.stop());
         return;
       }
       micStream.current = stream;
-      if (!mounted.current) return;
       const source = context.createMediaStreamSource(stream);
       micSource.current = source;
       const analyser = context.createAnalyser();
@@ -131,21 +143,21 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
       const samples = new Float32Array(analyser.fftSize);
       const detect = createVoiceSilenceDetector(SILENCE_MS);
       const chunks: Blob[] = [];
-      const r = new MediaRecorder(stream);
+      const recorder = new MediaRecorder(stream);
       let reason: "manual" | "automatic" | "no-speech" = "manual";
-      rec.current = r;
+      rec.current = recorder;
       stopRecording.current = (nextReason) => {
-        if (r.state !== "recording") return;
+        if (recorder.state !== "recording") return;
         reason = nextReason;
         if (nextReason !== "no-speech") {
           setPhase("thinking");
           setStatus(nextReason === "automatic" ? "Got it…" : "Understanding…");
         }
-        r.stop();
+        recorder.stop();
         closeMicrophone();
       };
-      r.ondataavailable = (ev) => ev.data.size && chunks.push(ev.data);
-      r.onstop = async () => {
+      recorder.ondataavailable = (event) => event.data.size && chunks.push(event.data);
+      recorder.onstop = async () => {
         closeMicrophone();
         rec.current = null;
         if (!mounted.current) return;
@@ -156,19 +168,18 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
           return;
         }
         try {
-          const audio = await blobToWavBase64(new Blob(chunks, { type: r.mimeType }));
+          const audio = await blobToWavBase64(new Blob(chunks, { type: recorder.mimeType }));
           if (mounted.current) await handle({ audio }, reason === "automatic");
         } catch {
           if (!mounted.current) return;
-          setPhase("idle");
-          setStatus("Tap the orb and speak");
           openManual(undefined, "Couldn't understand that right now. Enter it manually.");
         }
       };
-      r.start();
+      recorder.start();
       const startedAt = performance.now();
       setResult(null);
       setHeard("");
+      setManual(false);
       setPhase("listening");
       setStatus("Listening…");
       monitor.current = setInterval(() => {
@@ -176,104 +187,112 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
         let sum = 0;
         for (const sample of samples) sum += sample * sample;
         const decision = detect(performance.now() - startedAt, Math.sqrt(sum / samples.length));
-        if (decision !== "continue") {
-          stopRecording.current(decision === "no-speech" ? "no-speech" : "automatic");
-        }
+        if (decision !== "continue") stopRecording.current(decision === "no-speech" ? "no-speech" : "automatic");
       }, 50);
       timer.current = setTimeout(() => stopRecording.current("automatic"), MAX_MS);
     } catch {
       closeMicrophone();
-      if (mounted.current) {
-        setPhase("idle");
-        openManual(undefined, "Microphone is blocked.");
-      }
+      if (mounted.current) openManual(undefined, "Microphone is blocked.");
     } finally {
       starting.current = false;
     }
   };
 
-  const save = async (amount: number, category: string, sub: string, source: "voice" | "manual") => {
+  const saveManual = async () => {
+    const amount = Number(mAmt);
+    if (!(amount > 0) || !mCat) {
+      setNote(fromVoice && note ? note : "Enter an amount and choose a category.");
+      return;
+    }
     setSaving(true);
-    const ok = await addExpense({ amount, category, name: sub, date: todayKey, source });
+    const id = await addExpense({ amount, category: mCat, name: mSub || "General", date: todayKey, source: fromVoice ? "voice" : "manual" });
     setSaving(false);
-    if (!ok) return;
+    if (!id) return;
+    toast.success(`${inr(amount)} added to ${mCat}`, {
+      duration: 4500,
+      action: { label: "Undo", onClick: () => removeExpense(id) },
+    });
     setResult(null);
     setManual(false);
     setNote(null);
     setHeard("");
+    setFromVoice(false);
+    setMAmt("");
+    setMCat("");
+    setMSub("");
     setStatus(`Saved ${inr(amount)}. Add another?`);
   };
 
-  const saveManual = () => {
-    const a = Number(mAmt);
-    if (!(a > 0) || !mCat) {
-      setNote(fromVoice && note ? note : "Enter an amount and choose a category.");
-      return;
-    }
-    void save(a, mCat, mSub || "General", fromVoice ? "voice" : "manual");
-  };
-
   return (
-    <section aria-label="Add expense by voice" className="border border-primary/40 bg-card p-6">
-      <div className="flex flex-col items-center pt-4">
-        <button
-          type="button"
-          aria-label="Start or stop listening"
-          disabled={phase === "thinking"}
-          onClick={() => (phase === "listening" ? stop() : void start())}
-          className={`voice-orb h-28 w-28 rounded-full disabled:opacity-60 ${phase === "listening" ? "voice-orb-on" : ""}`}
-        />
-        <p aria-live="polite" className="mt-5 text-center font-serif text-2xl">{status}</p>
-        <p aria-live="polite" className="min-h-[26px] text-center font-serif text-lg italic text-muted-foreground">{heard}</p>
-      </div>
-      <p className="label-mono mt-4 text-center text-muted-foreground">Say something like</p>
-      <div className="mt-3 flex flex-wrap justify-center gap-2">
-        {SAMPLES.map((s) => (
-          <button key={s} type="button" disabled={phase !== "idle"} onClick={() => { setHeard(`“${s}”`); void handle({ text: s }); }}
-            className="rounded-full border border-border px-4 py-1.5 font-serif text-base hover:border-primary/60">
-            {s}
-          </button>
-        ))}
-      </div>
+    <section aria-label="Add expense by voice" className="rounded-[26px] border border-primary/40 bg-card p-4">
+      {!manual && (
+        <div className="py-2 text-center">
+          <button
+            type="button"
+            aria-label="Start or stop listening"
+            disabled={phase === "thinking"}
+            onClick={() => (phase === "listening" ? stop() : void start())}
+            className={`voice-orb mx-auto block h-[150px] w-[150px] rounded-full disabled:opacity-60 ${phase === "listening" ? "voice-orb-on" : ""}`}
+          />
+          <h2 aria-live="polite" className="mb-3 mt-6 font-display text-[26px] font-semibold">{status}</h2>
+          {heard && <p aria-live="polite" className="font-display text-sm text-muted-foreground">{heard}</p>}
 
-      {result && result.amount != null && result.category && (
-        <div className="mt-5 border border-border bg-secondary/40 p-4">
-          <p className="font-display text-4xl font-bold tracking-tight text-primary">{inr(result.amount)}</p>
-          <p className="label-mono mt-1 text-muted-foreground">{result.category} › {result.subcategory ?? "General"}</p>
-          {result.transcript && <p className="mt-1 font-serif italic text-muted-foreground">Heard: “{result.transcript}”</p>}
-          <div className="mt-4 flex gap-3">
-            <button type="button" disabled={saving} className={`${btn} border-primary bg-primary text-primary-foreground`}
-              onClick={() => void save(result.amount!, result.category!, result.subcategory ?? "General", "voice")}>Save expense</button>
-            <button type="button" className={`${btn} border-border`} onClick={() => openManual(result, null)}>Edit</button>
+          {result ? (
+            <>
+              <div className="my-4 flex flex-wrap justify-center gap-2">
+                {result.amount != null ? <span className="rounded-full bg-primary px-3 py-2 font-display text-[13px] font-semibold text-primary-foreground">{inr(result.amount)}</span> : <span className="rounded-full border border-dashed border-destructive px-3 py-2 font-display text-[13px] text-destructive">Amount?</span>}
+                {result.category ? <span className="rounded-full bg-primary px-3 py-2 font-display text-[13px] font-semibold text-primary-foreground">{result.category}</span> : <span className="rounded-full border border-dashed border-destructive px-3 py-2 font-display text-[13px] text-destructive">Category?</span>}
+                {result.category && <span className="rounded-full bg-primary px-3 py-2 font-display text-[13px] font-semibold text-primary-foreground">{result.subcategory ?? "General"}</span>}
+              </div>
+              {(!result.category || result.amount == null) && <p className="mb-3 font-display text-xs text-muted-foreground">Some details are missing. You can fill them in next.</p>}
+              <button type="button" onClick={() => openManual(result)} className="w-full rounded-full bg-primary px-4 py-3.5 font-display text-[15px] font-bold text-primary-foreground">Review & save</button>
+              <div className="mt-2.5 flex gap-2.5">
+                <button type="button" onClick={() => { setResult(null); setHeard(""); void start(); }} className="flex-1 rounded-full border border-border px-4 py-3 font-display text-sm font-semibold">Try again</button>
+                <button type="button" onClick={() => openManual()} className="flex-1 rounded-full border border-border px-4 py-3 font-display text-sm font-semibold">Enter manually</button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="label-mono mb-3 mt-1 text-muted-foreground">Say something like</p>
+              <div className="mb-4 flex flex-wrap justify-center gap-2">
+                {SAMPLES.map((sample) => <button key={sample} type="button" disabled={phase !== "idle"} onClick={() => { setHeard(`“${sample}”`); void handle({ text: sample }); }} className="rounded-full border border-border bg-background px-3 py-2 font-display text-[13px] hover:border-primary">{sample}</button>)}
+              </div>
+              <p className="label-mono my-4 text-muted-foreground">Or</p>
+              <button type="button" onClick={() => openManual()} className="flex w-full items-center justify-center gap-2 rounded-[18px] border border-primary bg-primary/10 px-4 py-3.5 font-display text-[15px] font-bold text-primary"><AppIcon name="kb" className="h-[21px] w-[21px]" />Enter manually</button>
+            </>
+          )}
+
+          <div className="mt-4 flex items-center justify-between gap-4">
+            <button type="button" onClick={onDone} className="font-display text-[13px] font-medium text-primary">I'm done</button>
+            <button type="button" onClick={() => setShortcutOpen((value) => !value)} className="font-display text-[13px] font-medium text-primary">Add to home screen</button>
           </div>
         </div>
       )}
 
-      <div className="mt-5 flex gap-3">
-        <button type="button" className={`${btn} border-border`} onClick={() => openManual()}>Enter manually</button>
-        <button type="button" className={`${btn} border-border`} onClick={onDone}>I’m done</button>
-      </div>
-
       {manual && (
-        <form className="mt-5 space-y-4 border-t border-border pt-4" onSubmit={(e) => { e.preventDefault(); saveManual(); }}>
-          {note && <p className="font-serif text-lg text-destructive">{note}</p>}
-          <label className="block"><span className="label-mono text-muted-foreground">Amount (₹)</span>
-            <input className={`${field} mt-2`} type="number" inputMode="decimal" min="1" placeholder="0" value={mAmt} onChange={(e) => setMAmt(e.target.value)} />
+        <form className="pt-2" onSubmit={(event) => { event.preventDefault(); void saveManual(); }} noValidate>
+          <button type="button" onClick={() => { setManual(false); setResult(null); setNote(null); }} className="mb-3 flex w-full items-center gap-3 rounded-[18px] border border-border bg-background p-3 text-left">
+            <span className="voice-orb h-11 w-11 rounded-full" /><span className="flex-1"><strong className="block font-display text-sm">Add by voice</strong><span className="font-display text-xs text-muted-foreground">Tap the orb and speak</span></span><AppIcon name="mic" className="h-5 w-5 text-primary" />
+          </button>
+          {note && <p role="alert" className="mb-3 rounded-xl bg-destructive/10 p-3 font-display text-xs leading-relaxed text-destructive">{note}</p>}
+          <label className="block font-display text-[13px] font-semibold">Amount · today
+            <input ref={amountRef} aria-label="Amount" className={`mt-2 w-full rounded-[14px] border bg-background px-3.5 py-3 font-display text-2xl font-bold text-foreground outline-none placeholder:text-muted-foreground/50 ${fromVoice && !mAmt ? "border-destructive" : "border-border"}`} type="number" inputMode="decimal" min="0" step="0.01" placeholder="0" value={mAmt} onChange={(event) => setMAmt(event.target.value)} />
           </label>
-          <label className="block"><span className="label-mono text-muted-foreground">Category</span>
-            <select className={`${field} mt-2`} value={mCat} onChange={(e) => { setMCat(e.target.value); setMSub(""); }}>
-              <option value="">Choose category</option>
-              {CATEGORY_NAMES.map((c) => <option key={c} value={c}>{c}</option>)}
-            </select>
-          </label>
-          <label className="block"><span className="label-mono text-muted-foreground">Sub-category</span>
-            <select className={`${field} mt-2`} value={mSub} disabled={!mCat} onChange={(e) => setMSub(e.target.value)}>
-              {!mCat ? <option value="">Choose category first</option> : (CATEGORIES[mCat] ?? []).map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-          </label>
-          <button type="submit" disabled={saving} className={`${btn} w-full border-primary bg-primary text-primary-foreground`}>Save expense</button>
+          <p className={`mb-2 mt-5 font-display text-[13px] font-semibold ${fromVoice && !mCat ? "text-destructive" : ""}`}>Category{!mCat && <span className="font-normal text-muted-foreground"> · pick one</span>}</p>
+          <div className="flex flex-wrap gap-2">
+            {CATEGORY_NAMES.map((category) => <button key={category} type="button" onClick={() => { setMCat(category); setMSub(""); }} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 font-display text-[13px] ${mCat === category ? "border-primary bg-primary font-semibold text-primary-foreground" : fromVoice && !mCat ? "border-destructive/60 text-muted-foreground" : "border-border bg-background"}`}><CategoryIcon category={category} className="h-4 w-4" />{category}</button>)}
+          </div>
+          {mCat && (
+            <div className="mt-5">
+              <p className="mb-2 font-display text-[13px] font-semibold">Sub-category</p>
+              <div className="flex flex-wrap gap-2">{(CATEGORIES[mCat] ?? []).map((subcategory) => <button key={subcategory} type="button" onClick={() => setMSub(subcategory)} className={`rounded-full border px-3 py-2 font-display text-[13px] ${mSub === subcategory ? "border-primary bg-primary font-semibold text-primary-foreground" : "border-border bg-background"}`}>{subcategory}</button>)}</div>
+            </div>
+          )}
+          <button type="submit" disabled={saving} className="mt-6 w-full rounded-full bg-primary px-4 py-3.5 font-display text-[15px] font-bold text-primary-foreground disabled:opacity-50">{saving ? "Saving…" : "Save"}</button>
         </form>
       )}
+
+      {shortcutOpen && <div className="mt-5 border-t border-border pt-4 text-left"><VoiceShortcutGuide /></div>}
     </section>
   );
 }

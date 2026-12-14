@@ -5,9 +5,10 @@ import { toast } from "sonner";
 
 import { sendWeeklySummaryEmail } from "../lib/weekly-summary.functions";
 
-import { PageShell, Card, ActionButton } from "../components/ui-kit";
+import { PageShell, Card, Field, ActionButton } from "../components/ui-kit";
 import { inr, useBudget } from "../lib/budget-store";
-import { getStoredTheme, setStoredTheme, type Theme } from "../lib/theme";
+import { AppearanceControl } from "../components/appearance";
+import { VoiceShortcutGuide } from "../components/voice-shortcut-guide";
 
 export const Route = createFileRoute("/settings")({
   head: () => ({
@@ -43,6 +44,7 @@ function Settings() {
     monthExpenses: expenses,
     goals,
     income,
+    setIncome,
     reset,
     shareStats,
     setShareStats,
@@ -50,7 +52,6 @@ function Settings() {
     splurge,
     setSplurge,
   } = useBudget();
-  const [theme, setTheme] = useState<Theme>("dark");
   const [savingShare, setSavingShare] = useState(false);
   const [toggles, setToggles] = useState<Record<string, boolean>>(DEFAULT_TOGGLES);
   const [sendingSummary, setSendingSummary] = useState(false);
@@ -111,10 +112,6 @@ function Settings() {
   };
 
 
-  useEffect(() => {
-    setTheme(getStoredTheme());
-  }, []);
-
   const download = (kind: "csv" | "json") => {
     const data =
       kind === "json"
@@ -141,52 +138,24 @@ function Settings() {
       <div className="grid gap-10 lg:grid-cols-2">
         <Card>
           <p className="label-mono text-muted-foreground">Appearance</p>
-          <div className="mt-8 flex gap-3">
-            {(["dark", "light"] as const).map((t) => (
-              <button
-                key={t}
-                onClick={() => {
-                  setTheme(t);
-                  setStoredTheme(t);
-                }}
-                className={`label-mono border px-6 py-4 capitalize ${
-                  theme === t
-                    ? "border-primary text-primary"
-                    : "border-border text-muted-foreground"
-                }`}
-              >
-                {t} mode
-              </button>
-            ))}
-          </div>
-          <p className="mt-6 font-mono text-xs leading-relaxed text-muted-foreground">
-            Spendly is designed dark-first; light mode softens the canvas while keeping the mint
-            accent.
+          <div className="mt-5"><AppearanceControl /></div>
+          <p className="mt-4 font-mono text-xs leading-relaxed text-muted-foreground">
+            Choose Light or Dark, or use Auto to follow this device's appearance.
           </p>
         </Card>
 
         <Card>
-          <p className="label-mono text-muted-foreground">Voice shortcut</p>
-          <p className="mt-6 font-mono text-xs leading-relaxed text-muted-foreground">
-            Open thespendly.com/voice to add an expense by speaking.
-          </p>
-          <div className="mt-6 space-y-5 font-mono text-xs leading-relaxed">
-            <div>
-              <p className="label-mono text-primary">iPhone</p>
-              <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
-                <li>Open the Shortcuts app and create a new shortcut.</li>
-                <li>Add the "Open URLs" action with thespendly.com/voice.</li>
-                <li>Add it to the Home Screen, or assign it to Back Tap or the Action Button.</li>
-              </ol>
-            </div>
-            <div>
-              <p className="label-mono text-primary">Samsung / Android</p>
-              <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
-                <li>Open thespendly.com/voice in Chrome or Samsung Internet.</li>
-                <li>Open the browser menu and choose "Add to Home screen".</li>
-              </ol>
-            </div>
+          <p className="label-mono text-muted-foreground">Monthly income</p>
+          <p className="mt-2 font-mono text-xs leading-relaxed text-muted-foreground">Add income now or come back later. It updates the same Planner and Home forecast.</p>
+          <div className="mt-5">
+            <Field label="Primary monthly income (₹)" value={income.allowance} min={0} onChange={(value) => setIncome({ ...income, allowance: Math.max(0, Number(value) || 0) })} />
           </div>
+        </Card>
+
+        <Card>
+          <p className="label-mono text-muted-foreground">Voice shortcut</p>
+          <p className="my-4 font-mono text-xs leading-relaxed text-muted-foreground">Open the orb directly from your home screen.</p>
+          <VoiceShortcutGuide />
         </Card>
 
         <Card>

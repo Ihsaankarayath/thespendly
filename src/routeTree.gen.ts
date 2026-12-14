@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AnalysisRouteImport } from './routes/analysis'
 import { Route as AssistantRouteImport } from './routes/assistant'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -18,6 +19,7 @@ import { Route as ExpensesRouteImport } from './routes/expenses'
 import { Route as FaqsRouteImport } from './routes/faqs'
 import { Route as GoalsRouteImport } from './routes/goals'
 import { Route as HistoryRouteImport } from './routes/history'
+import { Route as MoreRouteImport } from './routes/more'
 import { Route as PlannerRouteImport } from './routes/planner'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
@@ -34,6 +36,11 @@ import { Route as LovableEmailTransactionalPreviewRouteImport } from './routes/l
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AnalysisRoute = AnalysisRouteImport.update({
+  id: '/analysis',
+  path: '/analysis',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AssistantRoute = AssistantRouteImport.update({
@@ -74,6 +81,11 @@ const GoalsRoute = GoalsRouteImport.update({
 const HistoryRoute = HistoryRouteImport.update({
   id: '/history',
   path: '/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MoreRoute = MoreRouteImport.update({
+  id: '/more',
+  path: '/more',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlannerRoute = PlannerRouteImport.update({
@@ -141,6 +153,7 @@ const LovableEmailTransactionalPreviewRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/analysis': typeof AnalysisRoute
   '/assistant': typeof AssistantRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
@@ -149,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/faqs': typeof FaqsRoute
   '/goals': typeof GoalsRoute
   '/history': typeof HistoryRoute
+  '/more': typeof MoreRoute
   '/planner': typeof PlannerRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
@@ -164,6 +178,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/analysis': typeof AnalysisRoute
   '/assistant': typeof AssistantRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
@@ -172,6 +187,7 @@ export interface FileRoutesByTo {
   '/faqs': typeof FaqsRoute
   '/goals': typeof GoalsRoute
   '/history': typeof HistoryRoute
+  '/more': typeof MoreRoute
   '/planner': typeof PlannerRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
@@ -188,6 +204,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/analysis': typeof AnalysisRoute
   '/assistant': typeof AssistantRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
@@ -196,6 +213,7 @@ export interface FileRoutesById {
   '/faqs': typeof FaqsRoute
   '/goals': typeof GoalsRoute
   '/history': typeof HistoryRoute
+  '/more': typeof MoreRoute
   '/planner': typeof PlannerRoute
   '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
@@ -213,6 +231,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/analysis'
     | '/assistant'
     | '/auth'
     | '/contact'
@@ -221,6 +240,7 @@ export interface FileRouteTypes {
     | '/faqs'
     | '/goals'
     | '/history'
+    | '/more'
     | '/planner'
     | '/privacy'
     | '/profile'
@@ -236,6 +256,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/analysis'
     | '/assistant'
     | '/auth'
     | '/contact'
@@ -244,6 +265,7 @@ export interface FileRouteTypes {
     | '/faqs'
     | '/goals'
     | '/history'
+    | '/more'
     | '/planner'
     | '/privacy'
     | '/profile'
@@ -259,6 +281,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/analysis'
     | '/assistant'
     | '/auth'
     | '/contact'
@@ -267,6 +290,7 @@ export interface FileRouteTypes {
     | '/faqs'
     | '/goals'
     | '/history'
+    | '/more'
     | '/planner'
     | '/privacy'
     | '/profile'
@@ -283,6 +307,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AnalysisRoute: typeof AnalysisRoute
   AssistantRoute: typeof AssistantRoute
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
@@ -291,6 +316,7 @@ export interface RootRouteChildren {
   FaqsRoute: typeof FaqsRoute
   GoalsRoute: typeof GoalsRoute
   HistoryRoute: typeof HistoryRoute
+  MoreRoute: typeof MoreRoute
   PlannerRoute: typeof PlannerRoute
   PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
@@ -312,6 +338,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/analysis': {
+      id: '/analysis'
+      path: '/analysis'
+      fullPath: '/analysis'
+      preLoaderRoute: typeof AnalysisRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/assistant': {
@@ -368,6 +401,13 @@ declare module '@tanstack/react-router' {
       path: '/history'
       fullPath: '/history'
       preLoaderRoute: typeof HistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/more': {
+      id: '/more'
+      path: '/more'
+      fullPath: '/more'
+      preLoaderRoute: typeof MoreRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/planner': {
@@ -459,6 +499,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AnalysisRoute: AnalysisRoute,
   AssistantRoute: AssistantRoute,
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
@@ -467,6 +508,7 @@ const rootRouteChildren: RootRouteChildren = {
   FaqsRoute: FaqsRoute,
   GoalsRoute: GoalsRoute,
   HistoryRoute: HistoryRoute,
+  MoreRoute: MoreRoute,
   PlannerRoute: PlannerRoute,
   PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,

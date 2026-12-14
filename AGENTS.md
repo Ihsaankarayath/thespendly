@@ -16,3 +16,9 @@
 - Voice silence detection uses a per-recording RMS detector tested separately from microphone capture; keep recorder and Web Audio resources on the same stream and release them on stop/unmount to avoid lingering microphone access.
 
 - Keep demo, guest, and account budget state isolated: demo edits use demo-scoped device storage, guest edits use guest-scoped device storage, and account edits use cloud data. Route guest imports through the idempotent import function so authentication and retries cannot merge or duplicate budgets.
+
+- App navigation maps Home to `/dashboard`, Analysis to `/analysis`, Reports to `/history`, and secondary screens to `/more`; keep `/expenses` as the full editable ledger so the compact tabs never remove existing tools.
+
+- Category targets are month-keyed and mode-scoped: accounts use `category_monthly_targets`, while demo and guest targets use their separate device keys. The saved restaurant forecast belongs to the current `monthly_budgets` row in account mode.
+
+- Monthly statement UI and downloads share `StatementData`; use its `sample` flag for sample filenames, PDF page labels and CSV `is_sample`, and never mark real account reports or scheduled emails as samples.

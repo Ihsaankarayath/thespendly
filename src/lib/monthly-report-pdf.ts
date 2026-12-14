@@ -23,6 +23,7 @@ export type ReportDay = {
 export type ReportCategory = {
   category: string;
   total: number;
+  target?: number;
   subcategories: { name: string; total: number }[];
 };
 
@@ -41,8 +42,9 @@ export async function buildMonthlyReportPdf(opts: {
   rows: ReportRow[];
   days?: ReportDay[];
   categories?: ReportCategory[];
+  sample?: boolean;
 }): Promise<Uint8Array> {
-  const { name, reportMonthLabel, rows, days = [], categories = [] } = opts;
+  const { name, reportMonthLabel, rows, days = [], categories = [], sample = false } = opts;
 
 
   const pdf = await PDFDocument.create();
@@ -105,6 +107,11 @@ export async function buildMonthlyReportPdf(opts: {
       sy -= 8;
       sp.drawLine({ start: { x: M, y: sy }, end: { x: W - M, y: sy }, thickness: 0.5, color: LINE });
       sy -= 16;
+      if (c.target && c.target > 0) {
+        const remaining = c.target - c.total;
+        sp.drawText(remaining >= 0 ? `Target ${money(c.target)} - ${money(remaining)} left` : `Over target by ${money(-remaining)}`, { x: M, y: sy, size: 8, font: sans, color: remaining >= 0 ? MUTED : rgb(0.78, 0.28, 0.28) });
+        sy -= 15;
+      }
       for (const s of c.subcategories) {
         if (sy - 18 < M) {
           sp = pdf.addPage([W, H]);
@@ -310,6 +317,12 @@ export async function buildMonthlyReportPdf(opts: {
       color: MUTED,
     });
   });
+
+  if (sample) {
+    for (const reportPage of pdf.getPages()) {
+      reportPage.drawText("Sample data", { x: M, y: 24, size: 8, font: bold, color: MUTED });
+    }
+  }
 
   return pdf.save();
 }

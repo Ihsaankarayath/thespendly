@@ -29,6 +29,27 @@
       "when": 1797238513646,
       "tag": "0003_add_guest_budget_import",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797240054116,
+      "tag": "0004_add_category_monthly_targets",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797240261449,
+      "tag": "0005_optimize_category_target_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797240631302,
+      "tag": "0006_add_restaurant_spending_plan",
+      "breakpoints": true
     }
   ]
 }

@@ -12,7 +12,7 @@ import { BudgetProvider } from "../lib/budget-store";
 import { AuthProvider } from "../lib/auth";
 import { Toaster } from "../components/ui/sonner";
 import { SpendlyErrorBoundary, SpendlyNotFoundPage } from "../components/error-page";
-import { applyTheme, getStoredTheme } from "../lib/theme";
+import { applyTheme, useResolvedTheme, useTheme } from "../lib/theme";
 import { GuestImportPrompt, SampleBudgetBanner } from "../components/data-mode";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -95,9 +95,12 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
+  const theme = useTheme();
+  const resolvedTheme = useResolvedTheme();
+
   useEffect(() => {
-    applyTheme(getStoredTheme());
-  }, []);
+    applyTheme(theme);
+  }, [theme, resolvedTheme]);
 
   return (
     <QueryClientProvider client={queryClient}>

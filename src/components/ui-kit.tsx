@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { SiteFooter, SiteHeader } from "./site-chrome";
+import { useRouterState } from "@tanstack/react-router";
+import { AppBottomNav, SiteFooter, SiteHeader } from "./site-chrome";
 import { MonthRolloverNotice } from "./month-rollover-notice";
 
 export function PageShell({
@@ -13,31 +14,42 @@ export function PageShell({
   lede?: string;
   children: ReactNode;
 }) {
+  const path = useRouterState({ select: (state) => state.location.pathname });
+  const publicPage = path === "/faqs" || path === "/contact";
+
+  if (publicPage) {
+    return (
+      <div className="min-h-screen grid-bg">
+        <SiteHeader />
+        <main className="mx-auto max-w-[110rem] px-6 py-16 lg:px-12 lg:py-24">
+          <p className="label-mono text-primary">{eyebrow}</p>
+          <h1 className="mt-5 font-display text-5xl font-bold tracking-tighter sm:text-6xl">{title}</h1>
+          {lede && <p className="mt-6 max-w-3xl font-serif text-xl leading-relaxed text-muted-foreground">{lede}</p>}
+          <div className="mt-16">{children}</div>
+        </main>
+        <SiteFooter />
+      </div>
+    );
+  }
+
   return (
-    <div className="min-h-screen grid-bg">
-      <SiteHeader />
-      <main className="mx-auto max-w-[110rem] px-6 py-16 lg:px-12 lg:py-24">
+    <div className="min-h-screen bg-background">
+      <main className="mx-auto min-h-screen w-full max-w-[430px] border-x border-border px-[18px] pb-32 pt-[18px] print:max-w-none print:border-0 print:px-0 print:pb-0">
         <MonthRolloverNotice />
-        <p className="label-mono text-primary print:hidden">{eyebrow}</p>
-
-        <h1 className="mt-5 font-display text-5xl font-bold tracking-tighter sm:text-6xl lg:text-8xl print:mt-0 print:text-2xl">
-          {title}
-        </h1>
-        {lede && (
-          <p className="mt-6 max-w-3xl font-serif text-xl leading-relaxed text-muted-foreground lg:text-2xl print:hidden">
-            {lede}
-          </p>
-        )}
-        <div className="mt-16 print:mt-6">{children}</div>
+        <header className="mb-5 print:mb-4">
+          <p className="label-mono text-primary print:hidden">{eyebrow}</p>
+          <h1 className="mt-2 font-display text-[28px] font-bold leading-tight tracking-tight print:mt-0 print:text-2xl">{title}</h1>
+          {lede && <p className="mt-2 font-display text-[13px] leading-relaxed text-muted-foreground print:hidden">{lede}</p>}
+        </header>
+        {children}
       </main>
-
-      <SiteFooter />
+      <AppBottomNav />
     </div>
   );
 }
 
 export function Card({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`border border-border bg-card p-7 ${className}`}>{children}</div>;
+  return <div className={`rounded-[22px] border border-border bg-card p-4 ${className}`}>{children}</div>;
 }
 
 export function Stat({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
@@ -82,7 +94,7 @@ export function Field({
         value={displayValue}
         placeholder={placeholder ?? (isNumber ? "0" : undefined)}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-3 w-full border border-border bg-secondary px-4 py-3 font-display text-lg text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
+        className="mt-2 w-full rounded-[14px] border border-border bg-card px-3.5 py-3 font-display text-base text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
       />
     </label>
   );
@@ -106,7 +118,7 @@ export function Select({
         aria-label={label}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-3 w-full border border-border bg-secondary px-4 py-3 font-display text-lg text-foreground outline-none focus:border-primary"
+        className="mt-2 w-full rounded-[14px] border border-border bg-card px-3.5 py-3 font-display text-base text-foreground outline-none focus:border-primary"
       >
         {options.map((o) => (
           <option key={o} value={o}>
@@ -132,7 +144,7 @@ export function ActionButton({
   disabled?: boolean;
 }) {
   const base =
-    "inline-flex items-center gap-2 px-6 py-3 font-mono text-xs uppercase tracking-[0.14em] transition-opacity hover:opacity-80 disabled:opacity-50";
+    "inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-display text-sm font-semibold transition-opacity hover:opacity-80 disabled:opacity-50";
   return (
     <button
       type={type}

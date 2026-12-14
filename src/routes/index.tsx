@@ -1,6 +1,8 @@
 import { createFileRoute, Link, Navigate } from "@tanstack/react-router";
 import { useAuth } from "../lib/auth";
 import { useBudget } from "../lib/budget-store";
+import { ThemeButton } from "../components/appearance";
+import { LandingChart } from "../components/landing-chart";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -42,12 +44,15 @@ function Index() {
         <span className="font-display text-xl font-bold tracking-tight">
           Spendly<span className="text-primary">.</span>
         </span>
-        <Link
-          to="/auth"
-          className="rounded-full border border-border px-4 py-2 font-mono text-xs text-muted-foreground transition-colors hover:border-primary hover:text-primary"
-        >
-          Sign in
-        </Link>
+        <div className="flex items-center gap-2">
+          <ThemeButton />
+          <Link
+            to="/auth"
+            className="rounded-full border border-border px-4 py-2 font-mono text-xs text-muted-foreground transition-colors hover:border-primary hover:text-primary"
+          >
+            Sign in
+          </Link>
+        </div>
       </header>
 
       <section className="mt-[9vh]">
@@ -65,7 +70,9 @@ function Index() {
         </p>
       </section>
 
-      <div className="mt-auto space-y-3 pt-16 pb-5">
+      <LandingChart />
+
+      <div className="mt-auto space-y-3 pt-3 pb-5">
         <Link
           to="/start"
           className="block rounded-full bg-primary px-5 py-4 text-center font-display text-[15px] font-bold text-primary-foreground transition-opacity hover:opacity-90"

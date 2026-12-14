@@ -21,13 +21,13 @@
 - [x] Restore saved past-month expenses in Monthly Statements
 - [x] Verify September statement details, totals, refresh persistence, and current-month scoping
 
-## Prototype rebuild - review after each step
-- [x] Step 1: Separate demo, guest, and signed-in data; add first-visit and one-time guest import flows
-- [ ] Step 2: Apply the mobile app layout and bottom navigation (waits for Step 1 review)
-- [ ] Step 3: Rebuild Home, forecast, and donut (waits for Step 2 review)
-- [ ] Step 4: Rebuild voice-first expense entry (waits for Step 3 review)
-- [ ] Step 5: Rebuild monthly statement reports (waits for Step 4 review)
-- [ ] Step 6: Rebuild Analysis and category targets (waits for Step 5 review)
-- [ ] Step 7: Apply prototype category colours and line icons (waits for Step 6 review)
-- [ ] Step 8: Rebuild More (waits for Step 7 review)
-- [ ] Step 9: Add the decorative first-screen chart (waits for Step 8 review)
+## Prototype rebuild - all nine steps in one pass
+- [x] Step 1: Finish data separation, Set up later, empty forecast and later income editing
+- [x] Step 2: Apply the mobile app layout, bottom navigation and light/dark/auto themes
+- [x] Step 3: Rebuild Home, forecast, negative-balance state and category donut
+- [x] Step 4: Rebuild voice-first expense entry with review, manual chips and Undo
+- [x] Step 5: Rebuild monthly statement reports and sample-safe exports
+- [x] Step 6: Add Analysis periods, monthly category targets, weekly bars and peer comparison
+- [x] Step 7: Apply prototype category colours and line icons
+- [x] Step 8: Rebuild More with existing secondary screens and device budgets
+- [x] Step 9: Add the static decorative first-screen chart

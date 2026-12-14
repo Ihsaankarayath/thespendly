@@ -51,6 +51,8 @@ export function useStatementData(monthKey: string): StatementData {
     currentMonthName,
     expenses,
     todayKey,
+    mode,
+    categoryTargets,
   } = useBudget();
 
   return useMemo(() => {
@@ -71,6 +73,8 @@ export function useStatementData(monthKey: string): StatementData {
       days: groupByDay(monthExpenses, todayKey),
       rows,
       detailed,
+      sample: mode === "demo",
+      targets: categoryTargets[monthKey] ?? {},
     };
   }, [
     monthKey,
@@ -81,5 +85,7 @@ export function useStatementData(monthKey: string): StatementData {
     currentMonthName,
     expenses,
     todayKey,
+    mode,
+    categoryTargets,
   ]);
 }

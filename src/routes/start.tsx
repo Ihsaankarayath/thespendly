@@ -53,7 +53,7 @@ function StartBudget() {
       return;
     }
     saveInitialBudget({ monthlyIncome: income, nextPayday, nextBill: bill });
-    void navigate({ to: "/planner" });
+    void navigate({ to: "/dashboard" });
   };
 
   return (
@@ -129,6 +129,11 @@ function StartBudget() {
         >
           Continue
         </button>
+        <div className="mt-3 text-center">
+          <Link to="/dashboard" className="font-display text-[13px] font-medium text-primary hover:opacity-80">
+            Set up later
+          </Link>
+        </div>
         <p className="mt-4 text-center font-mono text-[11px] leading-relaxed text-muted-foreground">
           Everything stays on this device until you sign in.
         </p>

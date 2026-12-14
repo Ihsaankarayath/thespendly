@@ -7,7 +7,7 @@ export function SampleBudgetBanner() {
 
   return (
     <div className="border-b border-primary/40 bg-primary/10 px-4 py-3 print:hidden">
-      <div className="mx-auto flex max-w-3xl flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+      <div className="mx-auto flex max-w-[398px] flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
         <p className="font-mono text-xs leading-relaxed text-foreground">
           <strong className="text-primary">Sample budget.</strong> Fictional figures. Changes stay in
           this demo.
@@ -37,7 +37,7 @@ export function GuestImportPrompt() {
   return (
     <aside
       aria-label="Import guest budget"
-      className="fixed inset-x-4 bottom-4 z-[80] mx-auto max-w-lg rounded-2xl border border-primary/50 bg-card p-5 shadow-2xl print:hidden"
+      className="fixed inset-x-4 bottom-24 z-[80] mx-auto max-w-[398px] rounded-2xl border border-primary/50 bg-card p-5 shadow-2xl print:hidden"
     >
       <p className="label-mono text-primary">Your device budget</p>
       <h2 className="mt-2 font-display text-2xl font-medium">Import my guest budget</h2>

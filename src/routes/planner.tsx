@@ -73,7 +73,7 @@ function Planner() {
           </div>
           <div className="bg-background px-7 py-9">
             <p className="label-mono text-muted-foreground">Remaining balance</p>
-            <p className="mt-3 font-display text-5xl font-bold text-primary">{inr(remaining)}</p>
+            <p className={`mt-3 font-display text-5xl font-bold ${remaining < 0 ? "text-destructive" : "text-primary"}`}>{inr(remaining)}</p>
             <div className="mt-6 h-1.5 w-full bg-secondary">
               <div
                 className="h-full bg-primary"

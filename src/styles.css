@@ -28,6 +28,7 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-warning: var(--warning);
   --font-display: "Space Grotesk", sans-serif;
   --font-serif: "Instrument Serif", serif;
   --font-mono: "JetBrains Mono", monospace;
@@ -35,27 +36,44 @@
 }
 
 :root {
-  --radius: 0.25rem;
-  --background: oklch(0.16 0.008 160);
-  --foreground: oklch(0.96 0.008 120);
-  --card: oklch(0.2 0.01 165);
-  --card-foreground: oklch(0.96 0.008 120);
-  --popover: oklch(0.2 0.01 165);
-  --popover-foreground: oklch(0.96 0.008 120);
-  --primary: oklch(0.79 0.15 163);
-  --primary-foreground: oklch(0.18 0.02 165);
-  --secondary: oklch(0.24 0.012 165);
-  --secondary-foreground: oklch(0.96 0.008 120);
-  --muted: oklch(0.24 0.012 165);
-  --muted-foreground: oklch(0.7 0.015 160);
-  --accent: oklch(0.79 0.15 163);
-  --accent-foreground: oklch(0.18 0.02 165);
-  --destructive: oklch(0.62 0.2 25);
-  --destructive-foreground: oklch(0.97 0 0);
-  --border: oklch(0.28 0.014 165);
-  --input: oklch(0.28 0.014 165);
-  --ring: oklch(0.79 0.15 163);
+  --radius: 1.375rem;
+  --background: oklch(0.1636 0.0067 178.64);
+  --foreground: oklch(0.9618 0.0075 164.94);
+  --card: oklch(0.2099 0.0112 175.92);
+  --card-foreground: oklch(0.9618 0.0075 164.94);
+  --popover: oklch(0.2099 0.0112 175.92);
+  --popover-foreground: oklch(0.9618 0.0075 164.94);
+  --primary: oklch(0.7861 0.1296 162.21);
+  --primary-foreground: oklch(0.2312 0.0391 169.13);
+  --secondary: oklch(0.295 0.0202 175.4);
+  --secondary-foreground: oklch(0.9618 0.0075 164.94);
+  --muted: oklch(0.2099 0.0112 175.92);
+  --muted-foreground: oklch(0.696 0.0273 171.57);
+  --accent: oklch(0.7861 0.1296 162.21);
+  --accent-foreground: oklch(0.2312 0.0391 169.13);
+  --destructive: oklch(0.7147 0.1431 21.29);
+  --destructive-foreground: oklch(0.1636 0.0067 178.64);
+  --warning: oklch(0.8165 0.1399 80.1);
+  --border: oklch(0.295 0.0202 175.4);
+  --input: oklch(0.295 0.0202 175.4);
+  --ring: oklch(0.7861 0.1296 162.21);
   --grid-line: oklch(1 0 0 / 4%);
+  --category-accommodation: oklch(0.6648 0.1771 264.57);
+  --category-food: oklch(0.7423 0.1214 185.36);
+  --category-transport: oklch(0.665 0.1874 286.42);
+  --category-bills: oklch(0.78 0.1406 48.72);
+  --category-education: oklch(0.7453 0.1273 236.32);
+  --category-personal: oklch(0.8102 0.0977 350.71);
+  --category-entertainment: oklch(0.6792 0.1953 315.65);
+  --category-emergency: oklch(0.6487 0.1817 6.82);
+  --category-fitness: oklch(0.7528 0.157 153.7);
+  --category-sports: oklch(0.8367 0.1712 121.64);
+  --category-splurge: oklch(0.8312 0.1161 87.22);
+  --statement-paper: oklch(1 0 89.88);
+  --statement-ink: oklch(0.205 0 89.88);
+  --statement-muted: oklch(0.55 0 89.88);
+  --statement-line: oklch(0.87 0 89.88);
+  --statement-day: oklch(0.95 0 89.88);
 }
 
 @layer base {
@@ -90,16 +108,86 @@
 }
 
 .light-mode {
-  --background: oklch(0.98 0.005 150);
-  --foreground: oklch(0.2 0.015 165);
-  --card: oklch(0.96 0.008 155);
-  --secondary: oklch(0.94 0.008 155);
-  --muted: oklch(0.94 0.008 155);
-  --muted-foreground: oklch(0.45 0.02 160);
-  --border: oklch(0.88 0.01 160);
-  --primary: oklch(0.68 0.14 163);
-  --primary-foreground: oklch(0.99 0 0);
+  --background: oklch(0.9733 0.0041 157.18);
+  --foreground: oklch(0.2269 0.0249 168.33);
+  --card: oklch(1 0 89.88);
+  --card-foreground: oklch(0.2269 0.0249 168.33);
+  --popover: oklch(1 0 89.88);
+  --popover-foreground: oklch(0.2269 0.0249 168.33);
+  --secondary: oklch(0.9167 0.0117 162.03);
+  --secondary-foreground: oklch(0.2269 0.0249 168.33);
+  --muted: oklch(1 0 89.88);
+  --muted-foreground: oklch(0.5401 0.0322 167.86);
+  --border: oklch(0.9167 0.0117 162.03);
+  --input: oklch(0.9167 0.0117 162.03);
+  --primary: oklch(0.5134 0.1105 161.16);
+  --primary-foreground: oklch(1 0 89.88);
+  --accent: oklch(0.5134 0.1105 161.16);
+  --accent-foreground: oklch(1 0 89.88);
+  --destructive: oklch(0.5433 0.174 29.7);
+  --destructive-foreground: oklch(1 0 89.88);
   --grid-line: oklch(0 0 0 / 5%);
+}
+
+.statement-document {
+  background: var(--statement-paper);
+  color: var(--statement-ink);
+  --border: var(--statement-line);
+  --muted-foreground: var(--statement-muted);
+}
+.statement-heading {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--statement-muted);
+}
+.statement-stat-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--statement-muted);
+}
+.statement-stat-value {
+  display: block;
+  margin: 3px 0;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+}
+.statement-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--statement-line);
+  padding: 6px 0;
+  font-family: var(--font-display);
+  font-size: 11px;
+}
+.statement-subrow { padding-left: 28px; color: var(--statement-muted); }
+.statement-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr;
+  gap: 5px;
+  border-bottom: 1px solid var(--statement-line);
+  padding: 6px 0;
+  font-family: var(--font-display);
+  font-size: 9px;
+}
+.statement-grid > :nth-child(n+2) { text-align: right; }
+.statement-grid small { color: var(--statement-muted); text-transform: uppercase; }
+.statement-day {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 6px;
+  background: var(--statement-day);
+  font-family: var(--font-display);
+  font-size: 10px;
 }
 
 @media print {
@@ -115,6 +203,12 @@
 
   .grid-bg {
     background-image: none !important;
+  }
+
+  .statement-document {
+    max-height: none !important;
+    overflow: visible !important;
+    border: 0 !important;
   }
 
   main {
@@ -155,7 +249,7 @@
 }
 
 .voice-orb {
-  background: radial-gradient(circle at 35% 30%, color-mix(in oklab, var(--primary) 35%, white), var(--primary) 48%, color-mix(in oklab, var(--primary) 45%, black) 100%);
+  background: var(--primary);
   box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 45%, transparent);
 }
 .voice-orb-on { animation: voice-pulse 1.4s ease-out infinite; }

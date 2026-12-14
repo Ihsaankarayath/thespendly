@@ -1,21 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { PageShell, Stat, Card, StatusPill } from "../components/ui-kit";
+import { useEffect, useState } from "react";
+import { PageShell, StatusPill } from "../components/ui-kit";
+import { CategoryDonut } from "../components/category-donut";
+import { CategoryIcon } from "../components/app-icons";
+import { ThemeButton } from "../components/appearance";
 import { inr, useBudget } from "../lib/budget-store";
 
 export const Route = createFileRoute("/dashboard")({
   head: () => ({
     meta: [
-      { title: "Dashboard - Spendly" },
-      {
-        name: "description",
-        content:
-          "See your monthly budget, total expenses, remaining balance and savings at a glance, with category split, weekly spend and highest/lowest spending insights.",
-      },
-      { property: "og:title", content: "Dashboard - Spendly" },
-      {
-        property: "og:description",
-        content: "Your monthly budget at a glance: cards, charts and spending insights.",
-      },
+      { title: "Home - Spendly" },
+      { name: "description", content: "See this month's category spending, what remains after planned spending, your savings goal and recent expenses." },
+      { property: "og:title", content: "Home - Spendly" },
+      { property: "og:description", content: "Your real monthly budget, forecast and recent expenses in one calm view." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -23,160 +20,150 @@ export const Route = createFileRoute("/dashboard")({
   component: Dashboard,
 });
 
-const WEEKS = ["Week 1", "Week 2", "Week 3", "Week 4"];
-
 function Dashboard() {
-  const { totalIncome, totalExpenses, remaining, income, byCategory, status, monthExpenses, currentMonthLabel, peerAverages, splurge } =
-    useBudget();
-  const peerBy = new Map(peerAverages.map((p) => [p.category, p]));
+  const {
+    totalIncome,
+    totalExpenses,
+    remaining,
+    income,
+    monthExpenses,
+    currentMonthLabel,
+    profile,
+    mode,
+    splurge,
+    nextBill,
+    status,
+    restaurantPlan: savedRestaurantPlan,
+    saveRestaurantPlan,
+  } = useBudget();
+  const [restaurantDraft, setRestaurantDraft] = useState(savedRestaurantPlan);
 
+  useEffect(() => {
+    setRestaurantDraft(savedRestaurantPlan);
+  }, [savedRestaurantPlan]);
 
-  const max = Math.max(1, ...byCategory.map((c) => c.amount));
-  const weekly = WEEKS.map((w, i) => ({
-    week: w,
-    amount: monthExpenses
-      .filter((e) => {
-        const day = Number(e.date.slice(8, 10)) || 1;
-        return Math.min(3, Math.floor((day - 1) / 7)) === i;
-      })
-      .reduce((s, e) => s + e.amount, 0),
-  }));
-  const weeklyMax = Math.max(1, ...weekly.map((w) => w.amount));
-  const sorted = [...byCategory].sort((a, b) => b.amount - a.amount);
+  const upcoming = (mode === "demo" ? 2650 : nextBill) + restaurantDraft;
+  const leftAfterPlanned = totalIncome - totalExpenses - upcoming;
+  const savingsGoal = income.savingsTarget;
+  const recent = [...monthExpenses].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  const name = profile.name.trim() || (mode === "demo" ? "Guest" : "there");
 
   return (
-    <PageShell
-      eyebrow={`04 - Dashboard · ${currentMonthLabel}`}
-      title="The whole month, one screen."
-      lede="Cards for the numbers you check daily, charts for the pattern you only notice monthly."
-    >
-      <div className="grid gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label="Monthly budget" value={inr(totalIncome)} />
-        <Stat label="Total expenses" value={inr(totalExpenses)} />
-        <Stat label="Remaining balance" value={inr(remaining)} accent />
-        <Stat label="Savings target" value={inr(income.savingsTarget)} />
+    <PageShell eyebrow="Home" title={`Hello, ${name}`}>
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <p className="font-display text-[13px] text-muted-foreground">{currentMonthLabel}</p>
+        <ThemeButton />
       </div>
 
-      <div className="mt-6">
-        <StatusPill label={status.label} tone={status.tone} />
-      </div>
+      <section className="mb-3.5 rounded-[22px] border border-border bg-card px-0 py-1.5">
+        <CategoryDonut items={monthExpenses} />
+      </section>
 
-      {splurge.enabled && (
-        <section className="mt-10 border border-primary/30 bg-primary/[0.06] px-7 py-8">
-          <div className="flex flex-wrap items-baseline justify-between gap-4">
-            <div>
-              <p className="label-mono text-primary">Splurge budget</p>
-              <p className="mt-2 font-mono text-xs text-muted-foreground">
-                Money that's meant to be spent - no tracking, no guilt. Use it on whatever you
-                want, whenever you want, until it resets.
-              </p>
-            </div>
-            <div className="text-right">
-              <p className="font-display text-3xl text-primary">
-                {splurge.left > 0
-                  ? `${inr(splurge.left)} of ${inr(splurge.amount)} left ${splurge.periodLabel}`
-                  : `${inr(splurge.amount)} used ${splurge.periodLabel}`}
-              </p>
-              <p className="mt-2 label-mono text-muted-foreground">{splurge.countdownLabel}</p>
-            </div>
+      {totalIncome > 0 ? (
+        <section className="mb-3.5 rounded-[22px] border border-border bg-card p-4">
+          <div className="flex items-start justify-between gap-3">
+            <p className="font-display text-[13px] text-muted-foreground">Left after planned spending</p>
+            <StatusPill label={leftAfterPlanned < 0 ? "Overspending" : status.label} tone={leftAfterPlanned < 0 ? "bad" : status.tone} />
           </div>
-
-          <div className="mt-6 h-2 w-full bg-secondary">
-            <div
-              className="h-full bg-primary/70 transition-[width]"
-              style={{ width: `${splurge.used * 100}%` }}
-            />
-          </div>
-
-          <p className="mt-4 font-mono text-xs text-muted-foreground">
-            {splurge.left > 0
-              ? `${inr(splurge.spent)} spent · ${splurge.resetsLabel}`
-              : `You've used ${splurge.period === "weekly" ? "this week's" : "this month's"} splurge - ${splurge.resetsLabel}`}
+          <p className={`my-1 font-display text-[44px] font-bold tracking-[-0.04em] ${leftAfterPlanned < 0 ? "text-destructive" : "text-primary"}`}>
+            {leftAfterPlanned < 0 ? "-" : ""}{inr(Math.abs(leftAfterPlanned))}
           </p>
-          <p className="mt-2 font-mono text-xs text-muted-foreground">{splurge.caption}</p>
-        </section>
-      )}
-
-
-      <div className="mt-12 grid gap-10 lg:grid-cols-2">
-        <Card>
-          <p className="label-mono text-muted-foreground">Category split</p>
-          <p className="mt-2 font-mono text-xs text-muted-foreground">
-            Compared with the anonymous average of users who opted in.
-          </p>
-          <ul className="mt-8 space-y-5">
-            {byCategory.map((c) => {
-              const peer = peerBy.get(c.name);
-              return (
-                <li key={c.name}>
-                  <div className="flex items-baseline justify-between gap-4">
-                    <span className="font-mono text-sm text-muted-foreground">{c.name}</span>
-                    <span className="font-display">{inr(c.amount)}</span>
-                  </div>
-                  <div className="mt-2 h-1.5 w-full bg-secondary">
-                    <div
-                      className="h-full bg-primary"
-                      style={{ width: `${(c.amount / max) * 100}%` }}
-                    />
-                  </div>
-                  <p className="mt-2 font-mono text-xs text-muted-foreground">
-                    {peer
-                      ? `avg. among users: ${inr(peer.average)} · ${
-                          c.amount > peer.average
-                            ? `${inr(c.amount - peer.average)} above`
-                            : `${inr(peer.average - c.amount)} below`
-                        } (${peer.students} opted in)`
-                      : "avg. among users: not enough data yet"}
-                  </p>
-                </li>
-              );
-            })}
-            {byCategory.length === 0 && (
-              <li className="font-serif text-xl text-muted-foreground">
-                No expenses recorded yet.
-              </li>
-            )}
-          </ul>
-        </Card>
-
-
-        <Card>
-          <p className="label-mono text-muted-foreground">Weekly expenses</p>
-          <div className="mt-10 flex h-56 items-end gap-4">
-            {weekly.map((w) => (
-              <div key={w.week} className="flex flex-1 flex-col items-center gap-3">
-                <span className="font-mono text-xs text-muted-foreground">{inr(w.amount)}</span>
-                <div
-                  className="w-full bg-primary/70"
-                  style={{ height: `${(w.amount / weeklyMax) * 170}px` }}
-                />
-                <span className="label-mono text-muted-foreground">{w.week}</span>
+          {savingsGoal > 0 && (
+            <p className={`font-display text-[13px] ${leftAfterPlanned < savingsGoal ? "text-destructive" : "text-muted-foreground"}`}>
+              {leftAfterPlanned >= savingsGoal
+                ? `You're on track for your ${inr(savingsGoal)} savings goal`
+                : `${inr(savingsGoal - leftAfterPlanned)} short of your ${inr(savingsGoal)} savings goal`}
+            </p>
+          )}
+          <div className="mt-2.5">
+            {[
+              ["Income this month", totalIncome],
+              ["Spent so far", totalExpenses],
+              ["Upcoming spending", upcoming],
+            ].map(([label, value]) => (
+              <div key={label} className="flex items-center justify-between border-t border-border py-2.5 font-display text-sm">
+                <span className="text-muted-foreground">{label}</span>
+                <strong>{inr(Number(value))}</strong>
               </div>
             ))}
           </div>
-        </Card>
-      </div>
+          <div className="mt-3">
+            <p className="font-display text-sm font-semibold">What if I eat out less?</p>
+            <div className="mt-2 flex items-center justify-between gap-3 font-display text-[13px]">
+              <span className="text-muted-foreground">Planned restaurant spending</span>
+              <strong>{inr(restaurantDraft)}</strong>
+            </div>
+            <input
+              aria-label="Planned restaurant spending"
+              type="range"
+              min="250"
+              max="1400"
+              step="50"
+              value={restaurantDraft}
+              onChange={(event) => setRestaurantDraft(Number(event.target.value))}
+              className="mt-3 w-full accent-primary"
+            />
+            {restaurantDraft !== savedRestaurantPlan ? (
+              <div className="mt-2 flex gap-2">
+                <button type="button" onClick={() => void saveRestaurantPlan(restaurantDraft)} className="rounded-full bg-primary px-4 py-2 font-display text-xs font-semibold text-primary-foreground">Save to plan</button>
+                <button type="button" onClick={() => setRestaurantDraft(savedRestaurantPlan)} className="rounded-full border border-border px-4 py-2 font-display text-xs text-muted-foreground">Cancel</button>
+              </div>
+            ) : (
+              <p className="mt-2 font-mono text-[11px] text-muted-foreground">Preview only until you save.</p>
+            )}
+          </div>
+        </section>
+      ) : (
+        <section className="mb-3.5 rounded-[22px] border border-border bg-card p-4">
+          <h2 className="font-display text-lg font-semibold">Plan the rest of your month</h2>
+          <p className="mt-1.5 font-display text-[13px] leading-relaxed text-muted-foreground">Add your income and next bill to see what you'll have left.</p>
+          <Link to="/start" className="mt-3 block rounded-full border border-border px-4 py-3 text-center font-display text-sm font-semibold text-foreground">Set up my budget</Link>
+        </section>
+      )}
 
-      <div className="mt-10 grid gap-px bg-border sm:grid-cols-3">
-        <div className="bg-background px-7 py-9">
-          <p className="label-mono text-muted-foreground">Highest spending</p>
-          <p className="mt-3 font-display text-2xl">
-            {sorted[0] ? `${sorted[0].name} · ${inr(sorted[0].amount)}` : " - "}
-          </p>
+      <section className="mb-3.5 grid grid-cols-2 gap-px overflow-hidden rounded-[22px] border border-border bg-border">
+        <div className="bg-card p-4"><p className="label-mono text-muted-foreground">Remaining</p><p className={`mt-2 font-display text-xl font-bold ${remaining < 0 ? "text-destructive" : "text-primary"}`}>{inr(remaining)}</p></div>
+        <div className="bg-card p-4"><p className="label-mono text-muted-foreground">Savings target</p><p className="mt-2 font-display text-xl font-bold">{inr(savingsGoal)}</p></div>
+      </section>
+
+      {splurge.enabled && (
+        <section className="mb-3.5 rounded-[22px] border border-primary/30 bg-primary/[0.06] p-4">
+          <div className="flex items-start justify-between gap-4">
+            <div><p className="label-mono text-primary">Splurge budget</p><p className="mt-2 font-display text-xs leading-relaxed text-muted-foreground">Money meant to be enjoyed, without guilt.</p></div>
+            <p className="shrink-0 font-display text-lg font-bold text-primary">{inr(splurge.left)} left</p>
+          </div>
+          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-secondary"><div className="h-full bg-primary" style={{ width: `${splurge.used * 100}%` }} /></div>
+          <p className="mt-3 font-mono text-[11px] text-muted-foreground">{inr(splurge.spent)} spent · {splurge.countdownLabel.toLowerCase()} · {splurge.resetsLabel}</p>
+        </section>
+      )}
+
+      <section className="rounded-[22px] border border-border bg-card p-4">
+        <div className="mb-1 flex items-center justify-between gap-3">
+          <h2 className="font-display text-sm font-semibold">Recent expenses</h2>
+          <Link to="/voice" className="rounded-full border border-border px-3 py-1.5 font-display text-xs font-semibold text-primary">+ Expense</Link>
         </div>
-        <div className="bg-background px-7 py-9">
-          <p className="label-mono text-muted-foreground">Lowest spending</p>
-          <p className="mt-3 font-display text-2xl">
-            {sorted.length ? `${sorted[sorted.length - 1].name} · ${inr(sorted[sorted.length - 1].amount)}` : " - "}
-          </p>
-        </div>
-        <div className="bg-background px-7 py-9">
-          <p className="label-mono text-muted-foreground">Next step</p>
-          <Link to="/assistant" className="mt-3 block font-display text-2xl text-primary">
-            Ask the AI assistant →
-          </Link>
-        </div>
-      </div>
+        {recent.length === 0 ? (
+          <div className="py-8 text-center">
+            <AppEmptyIcon />
+            <p className="mt-3 font-display text-sm font-semibold">Start with your first expense.</p>
+            <p className="mx-auto mt-1.5 max-w-[280px] font-display text-xs leading-relaxed text-muted-foreground">Add something you spent today and watch your spending take shape.</p>
+            <Link to="/voice" className="mt-4 inline-block rounded-full bg-primary px-5 py-3 font-display text-sm font-semibold text-primary-foreground">Add an expense</Link>
+          </div>
+        ) : (
+          recent.map((expense) => (
+            <div key={expense.id} className="flex items-center gap-3 border-t border-border py-3 first:border-0">
+              <span className="grid h-[38px] w-[38px] shrink-0 place-items-center rounded-xl bg-background"><CategoryIcon category={expense.category} /></span>
+              <div className="min-w-0 flex-1"><p className="truncate font-display text-sm font-semibold">{expense.name}</p><p className="truncate font-display text-xs text-muted-foreground">{expense.date} · {expense.category}</p></div>
+              <span className="shrink-0 font-display text-sm font-semibold text-destructive">-{inr(expense.amount)}</span>
+            </div>
+          ))
+        )}
+        {recent.length > 0 && <Link to="/expenses" className="mt-2 block border-t border-border pt-3 text-center font-display text-xs font-semibold text-primary">View all expenses</Link>}
+      </section>
     </PageShell>
   );
+}
+
+function AppEmptyIcon() {
+  return <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-secondary text-muted-foreground"><CategoryIcon category="Bills" className="h-8 w-8" /></div>;
 }

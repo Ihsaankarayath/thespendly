@@ -45,6 +45,37 @@ export type Database = {
         }
         Relationships: []
       }
+      category_monthly_targets: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          month: string
+          monthly_limit: number
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          id?: string
+          month: string
+          monthly_limit: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          month?: string
+          monthly_limit?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       guest_imports: {
         Row: {
           created_at: string
@@ -108,6 +139,7 @@ export type Database = {
           month: number
           next_bill: number | null
           next_payday: string | null
+          restaurant_plan: number
           revision: number
           savings_target: number
           total_budget: number
@@ -122,6 +154,7 @@ export type Database = {
           month: number
           next_bill?: number | null
           next_payday?: string | null
+          restaurant_plan?: number
           revision?: number
           savings_target?: number
           total_budget?: number
@@ -135,6 +168,7 @@ export type Database = {
           month?: number
           next_bill?: number | null
           next_payday?: string | null
+          restaurant_plan?: number
           revision?: number
           savings_target?: number
           total_budget?: number

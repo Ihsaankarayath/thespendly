@@ -46,6 +46,7 @@ export type Income = {
 };
 
 export type MonthRecord = { month: string; budget: number; expenses: number };
+export type CategoryTargets = Record<string, Record<string, number>>;
 
 export { SPLURGE_CATEGORY, CATEGORIES, CATEGORY_NAMES } from "./categories";
 import { CATEGORIES, CATEGORY_NAMES, SPLURGE_CATEGORY } from "./categories";
@@ -238,7 +239,7 @@ type Store = {
   income: Income;
   setIncome: (i: Income) => void;
   expenses: Expense[];
-  addExpense: (e: Omit<Expense, "id">) => Promise<boolean>;
+  addExpense: (e: Omit<Expense, "id">) => Promise<string | null>;
   updateExpense: (id: string, e: Partial<Expense>) => void;
   removeExpense: (id: string) => void;
   goals: Goal[];
@@ -271,6 +272,10 @@ type Store = {
   mode: "guest" | "demo" | "account";
   nextPayday: string;
   nextBill: number;
+  categoryTargets: CategoryTargets;
+  setCategoryTarget: (month: string, category: string, amount: number) => Promise<boolean>;
+  restaurantPlan: number;
+  saveRestaurantPlan: (amount: number) => Promise<boolean>;
   saveInitialBudget: (setup: {
     monthlyIncome: number;
     nextPayday: string;
@@ -388,6 +393,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const [history, setHistory] = useState<MonthRecord[]>([]);
   const [nextPayday, setNextPayday] = useState("");
   const [nextBill, setNextBill] = useState(0);
+  const [categoryTargets, setCategoryTargets] = useState<CategoryTargets>({});
+  const [restaurantPlan, setRestaurantPlan] = useState(1400);
   const [guestImportCount, setGuestImportCount] = useState(0);
   const [guestImportBusy, setGuestImportBusy] = useState(false);
   const [guestImportError, setGuestImportError] = useState<string | null>(null);
@@ -464,10 +471,13 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const incomeSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const incomeSaveRunning = useRef(false);
   const reloadAfterIncomeSave = useRef(false);
+  const loadGeneration = useRef(0);
 
   // ---------- separate guest and demo stores (localStorage) ----------
   useEffect(() => {
     if (authLoading || cloud) return;
+    loadGeneration.current += 1;
+    setLoading(false);
     const demo = localMode === "demo";
     setIncomeState(persisted(localBudgetKey(localMode, "income"), demo ? demoIncome : emptyIncome));
     setExpenses(
@@ -481,6 +491,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     );
     setNextPayday(persisted(localBudgetKey(localMode, "next-payday"), ""));
     setNextBill(persisted(localBudgetKey(localMode, "next-bill"), 0));
+    setCategoryTargets(persisted(localBudgetKey(localMode, "category-targets"), {}));
+    setRestaurantPlan(persisted(localBudgetKey(localMode, "restaurant-plan"), 1400));
     setHistory(demo ? makeHistory() : []);
     setPeerAverages([]);
     setStats(emptyStats);
@@ -498,6 +510,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(localBudgetKey(localMode, "profile"), JSON.stringify(profile));
     localStorage.setItem(localBudgetKey(localMode, "next-payday"), JSON.stringify(nextPayday));
     localStorage.setItem(localBudgetKey(localMode, "next-bill"), JSON.stringify(nextBill));
+    localStorage.setItem(localBudgetKey(localMode, "category-targets"), JSON.stringify(categoryTargets));
+    localStorage.setItem(localBudgetKey(localMode, "restaurant-plan"), JSON.stringify(restaurantPlan));
   }, [
     authLoading,
     cloud,
@@ -510,6 +524,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     profile,
     nextPayday,
     nextBill,
+    categoryTargets,
+    restaurantPlan,
   ]);
 
   useEffect(() => {
@@ -532,6 +548,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         reloadAfterIncomeSave.current = true;
         return;
       }
+      const generation = ++loadGeneration.current;
       setLoading(true);
 
       const now = zonedNow(timezone);
@@ -545,8 +562,9 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         _year: now.getFullYear(),
         _month: now.getMonth() + 1,
       });
+      if (generation !== loadGeneration.current) return;
 
-      const [cats, subs, sources, txs, budgets, goalRows, prof] = await Promise.all([
+      const [cats, subs, sources, txs, budgets, goalRows, prof, targetRows] = await Promise.all([
         supabase.from("categories").select("id,name"),
         supabase.from("subcategories").select("id,name,category_id"),
         supabase.from("income_sources").select("id,name"),
@@ -561,7 +579,9 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         supabase.from("monthly_budgets").select("*"),
         supabase.from("savings_goals").select("*").order("created_at"),
         supabase.from("profiles").select("*").eq("id", user.id).maybeSingle(),
+        supabase.from("category_monthly_targets").select("month,category,monthly_limit"),
       ]);
+      if (generation !== loadGeneration.current) return;
 
       catIds.current = new Map((cats.data ?? []).map((c) => [c.name, c.id]));
       const catNameById = new Map((cats.data ?? []).map((c) => [c.id, c.name]));
@@ -617,6 +637,13 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       setIncomeState(nextIncome);
       setNextPayday(monthBudget?.next_payday ?? "");
       setNextBill(Number(monthBudget?.next_bill ?? 0));
+      setRestaurantPlan(Number(monthBudget?.restaurant_plan ?? 1400));
+      const nextTargets: CategoryTargets = {};
+      for (const target of targetRows.data ?? []) {
+        const key = target.month.slice(0, 7);
+        nextTargets[key] = { ...(nextTargets[key] ?? {}), [target.category]: Number(target.monthly_limit) };
+      }
+      setCategoryTargets(nextTargets);
 
       setGoals(
         (goalRows.data ?? []).map((g) => ({
@@ -679,6 +706,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         _year: now.getFullYear(),
         _month: now.getMonth() + 1,
       });
+      if (generation !== loadGeneration.current) return;
       setPeerAverages(
         (peers.data ?? []).map((r) => ({
           category: r.category,
@@ -722,6 +750,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setHistory([]);
     setNextPayday("");
     setNextBill(0);
+    setCategoryTargets({});
+    setRestaurantPlan(1400);
     setPeerAverages([]);
     setStats(emptyStats);
     void load();
@@ -862,7 +892,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     const ratio = totalIncome > 0 ? totalExpenses / totalIncome : 0;
     const status =
-      ratio > 1
+      remaining < 0
         ? ({ label: "Overspending", tone: "bad" } as const)
         : ratio > 0.85
           ? ({ label: "Moderate Spending", tone: "warn" } as const)
@@ -878,8 +908,9 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     const addExpense = async (e: Omit<Expense, "id">) => {
       if (!user || !cloud) {
-        setExpenses((p) => [{ ...e, id: crypto.randomUUID() }, ...p]);
-        return true;
+        const id = crypto.randomUUID();
+        setExpenses((p) => [{ ...e, id }, ...p]);
+        return id;
       }
       try {
         const categoryId = await ensureCategory(e.category);
@@ -901,14 +932,14 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         if (error || !data) {
           console.error("[expenses] insert failed", error);
           toast.error("Couldn't add that expense. Try again.");
-          return false;
+          return null;
         }
         setExpenses((p) => [{ ...e, id: data.id }, ...p]);
-        return true;
+        return data.id;
       } catch (error) {
         console.error("[expenses] insert failed", error);
         toast.error("Couldn't add that expense. Try again.");
-        return false;
+        return null;
       }
     };
 
@@ -1162,6 +1193,55 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       );
     };
 
+    const setCategoryTarget: Store["setCategoryTarget"] = async (month, category, amount) => {
+      const previous = categoryTargets;
+      const monthTargets = { ...(previous[month] ?? {}) };
+      if (amount > 0) monthTargets[category] = amount;
+      else delete monthTargets[category];
+      const next = { ...previous, [month]: monthTargets };
+      setCategoryTargets(next);
+
+      if (!cloud || !user) return true;
+      const monthStartKey = `${month}-01`;
+      const result = amount > 0
+        ? await supabase.from("category_monthly_targets").upsert(
+            { user_id: user.id, month: monthStartKey, category, monthly_limit: amount },
+            { onConflict: "user_id,month,category" },
+          )
+        : await supabase
+            .from("category_monthly_targets")
+            .delete()
+            .eq("user_id", user.id)
+            .eq("month", monthStartKey)
+            .eq("category", category);
+      if (result.error) {
+        setCategoryTargets(previous);
+        toast.error("Couldn't save that category target. Try again.");
+        return false;
+      }
+      return true;
+    };
+
+    const saveRestaurantPlan: Store["saveRestaurantPlan"] = async (amount) => {
+      const next = Math.max(0, amount);
+      const previous = restaurantPlan;
+      setRestaurantPlan(next);
+      if (!cloud || !user) return true;
+      const now = zonedNow(timezone);
+      const { error } = await supabase
+        .from("monthly_budgets")
+        .update({ restaurant_plan: next })
+        .eq("user_id", user.id)
+        .eq("year", now.getFullYear())
+        .eq("month", now.getMonth() + 1);
+      if (error) {
+        setRestaurantPlan(previous);
+        toast.error("Couldn't save the restaurant plan. Try again.");
+        return false;
+      }
+      return true;
+    };
+
     const saveInitialBudget: Store["saveInitialBudget"] = (setup) => {
       const nextIncome = { ...income, allowance: Math.max(0, setup.monthlyIncome) };
       const safeNextBill = Math.max(0, setup.nextBill);
@@ -1284,6 +1364,10 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       mode,
       nextPayday,
       nextBill,
+      categoryTargets,
+      setCategoryTarget,
+      restaurantPlan,
+      saveRestaurantPlan,
       saveInitialBudget,
       startDemo,
       startGuestBudget,
@@ -1292,7 +1376,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       guestImportError,
       importGuestBudget,
       dismissGuestImport,
-      loading: authLoading || loading,
+      loading: authLoading || loading || hydratedMode !== mode,
       reset: () => {
         if (user && cloud) {
           void (async () => {
@@ -1333,11 +1417,14 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     demoActive,
     nextPayday,
     nextBill,
+    categoryTargets,
+    restaurantPlan,
     guestImportCount,
     guestImportBusy,
     guestImportError,
     authLoading,
     loading,
+    hydratedMode,
     ensureCategory,
     flushIncomeSave,
     startDemo,

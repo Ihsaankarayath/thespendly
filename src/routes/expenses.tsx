@@ -1,42 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import {
-  Home,
-  UtensilsCrossed,
-  Bus,
-  ReceiptText,
-  GraduationCap,
-  User,
-  Clapperboard,
-  Siren,
-  Sparkles,
-  Wallet,
-  Pencil,
-  CalendarPlus,
-  Dumbbell,
-  Trophy,
-  Mic,
-} from "lucide-react";
+import { Pencil, CalendarPlus, Mic } from "lucide-react";
+import { CategoryIcon } from "../components/app-icons";
 import { Dialog, DialogContent, DialogTitle } from "../components/ui/dialog";
 import { VoiceExpensePanel } from "../components/voice-expense";
 import { PageShell, Card, Field, Select, ActionButton } from "../components/ui-kit";
 import { CATEGORIES, CATEGORY_NAMES, SPLURGE_CATEGORY, inr, useBudget } from "../lib/budget-store";
 import { groupByDay, shiftDay } from "../lib/expense-days";
 import { PastExpenseDatePicker } from "../components/past-expense-date-picker";
-
-const QUICK_ICONS: Record<string, typeof Wallet> = {
-  Accommodation: Home,
-  Food: UtensilsCrossed,
-  Transport: Bus,
-  Bills: ReceiptText,
-  Education: GraduationCap,
-  Personal: User,
-  Entertainment: Clapperboard,
-  Emergency: Siren,
-  Fitness: Dumbbell,
-  Sports: Trophy,
-  [SPLURGE_CATEGORY]: Sparkles,
-};
 
 
 export const Route = createFileRoute("/expenses")({
@@ -196,7 +167,6 @@ function Expenses() {
           <p className="label-mono text-primary">Quick add</p>
           <div className="mt-4 flex flex-wrap gap-2">
             {CATEGORY_NAMES.map((c) => {
-              const Icon = QUICK_ICONS[c] ?? Wallet;
               const active = quickCategory === c;
               return (
                 <button
@@ -209,7 +179,7 @@ function Expenses() {
                       : "border-border text-muted-foreground hover:border-primary hover:text-primary"
                   }`}
                 >
-                  <Icon size={14} />
+                  <CategoryIcon category={c} className="h-3.5 w-3.5" />
                   {c}
                 </button>
               );
