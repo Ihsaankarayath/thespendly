@@ -12,6 +12,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useAuth } from "./auth";
 import { deviceTimeZone, isValidTimeZone, zonedNow, isoDate, monthKey } from "./timezone";
+import {
+  clearGuestBudget,
+  countGuestEntries,
+  localBudgetKey,
+  type GuestBudgetSnapshot,
+} from "./guest-budget";
 
 export type Expense = {
   id: string;
@@ -107,7 +113,7 @@ const emptyIncome: Income = {
   savingsTarget: 0,
 };
 
-const defaultIncome: Income = {
+const demoIncome: Income = {
   allowance: 14000,
   scholarship: 2000,
   parents: 1500,
@@ -141,7 +147,7 @@ function normalizeExpenseSubcategory(expense: Expense): Expense {
 }
 
 /** Demo expenses always land inside the real current month. */
-function makeDefaultExpenses(now = new Date()): Expense[] {
+function makeDemoExpenses(now = new Date()): Expense[] {
   const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   return demoSeed.map(({ day, ...e }) => ({
     ...e,
@@ -149,7 +155,7 @@ function makeDefaultExpenses(now = new Date()): Expense[] {
   }));
 }
 
-const defaultGoals: Goal[] = [
+const demoGoals: Goal[] = [
   { id: "g1", name: "New Laptop", target: 80000, saved: 28000, deadline: "December 2026" },
   { id: "g2", name: "Emergency Fund", target: 20000, saved: 9500, deadline: "March 2027" },
   { id: "g3", name: "Trip", target: 12000, saved: 4200, deadline: "October 2026" },
@@ -184,13 +190,25 @@ export type Profile = {
   timezone: string;
 };
 
-const defaultProfile: Profile = {
-  name: "Ihsan Karayath",
-  college: "Acme Corp",
-  course: "Analyst",
+const emptyProfile: Profile = {
+  name: "",
+  college: "",
+  course: "",
+  year: "",
+  email: "",
+  phone: "",
+  lifestyle: "",
+  accommodation: "",
+  timezone: "Asia/Kolkata",
+};
+
+const demoProfile: Profile = {
+  name: "Sample Guest",
+  college: "Example Organisation",
+  course: "Sample Occupation",
   year: "2nd Year",
-  email: "ihsan@example.com",
-  phone: "+91 98860 00000",
+  email: "sample@example.com",
+  phone: "+91 90000 00000",
   lifestyle: "Moderate",
   accommodation: "Shared Flat",
   timezone: "Asia/Kolkata",
@@ -250,6 +268,21 @@ type Store = {
   shareStats: boolean;
   setShareStats: (v: boolean) => Promise<void>;
   cloud: boolean;
+  mode: "guest" | "demo" | "account";
+  nextPayday: string;
+  nextBill: number;
+  saveInitialBudget: (setup: {
+    monthlyIncome: number;
+    nextPayday: string;
+    nextBill: number;
+  }) => void;
+  startDemo: () => void;
+  startGuestBudget: () => void;
+  guestImportCount: number;
+  guestImportBusy: boolean;
+  guestImportError: string | null;
+  importGuestBudget: () => Promise<boolean>;
+  dismissGuestImport: () => void;
   loading: boolean;
   reset: () => void;
 };
@@ -264,6 +297,21 @@ function persisted<T>(key: string, fallback: T): T {
   } catch {
     return fallback;
   }
+}
+
+function readGuestBudget(): GuestBudgetSnapshot {
+  return {
+    income: persisted("spendly.income", emptyIncome),
+    expenses: persisted<Expense[]>("spendly.expenses", []).map(normalizeExpenseSubcategory),
+    goals: persisted("spendly.goals", []),
+    profile: persisted("spendly.profile", emptyProfile),
+    nextPayday: persisted("spendly.next-payday", ""),
+    nextBill: persisted("spendly.next-bill", 0),
+  };
+}
+
+function importDismissedKey(userId: string) {
+  return `spendly.guest-import-dismissed.${userId}`;
 }
 
 const MONTHS = [
@@ -322,24 +370,47 @@ function parseDeadline(text: string): string | null {
 
 export function BudgetProvider({ children }: { children: ReactNode }) {
   const { user, loading: authLoading } = useAuth();
-  const cloud = !!user;
+  const [demoActive, setDemoActive] = useState(false);
+  const cloud = !!user && !demoActive;
+  const mode: Store["mode"] = cloud ? "account" : demoActive ? "demo" : "guest";
+  const localMode = demoActive ? "demo" : "guest";
 
-  const [hydrated, setHydrated] = useState(false);
+  const [hydratedMode, setHydratedMode] = useState<Store["mode"] | null>(null);
   const [loading, setLoading] = useState(false);
-  const [income, setIncomeState] = useState<Income>(defaultIncome);
-  const [expenses, setExpenses] = useState<Expense[]>(() => makeDefaultExpenses());
-  const [goals, setGoals] = useState<Goal[]>(defaultGoals);
-  const [profile, setProfileState] = useState<Profile>(defaultProfile);
+  const [income, setIncomeState] = useState<Income>(emptyIncome);
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [goals, setGoals] = useState<Goal[]>([]);
+  const [profile, setProfileState] = useState<Profile>(emptyProfile);
   const [peerAverages, setPeerAverages] = useState<PeerAverage[]>([]);
   const [stats, setStats] = useState<AccountStats>(emptyStats);
   const [shareStats, setShareStatsState] = useState(false);
   const [splurgeSettings, setSplurgeSettings] = useState<SplurgeSettings>(defaultSplurge);
+  const [history, setHistory] = useState<MonthRecord[]>([]);
+  const [nextPayday, setNextPayday] = useState("");
+  const [nextBill, setNextBill] = useState(0);
+  const [guestImportCount, setGuestImportCount] = useState(0);
+  const [guestImportBusy, setGuestImportBusy] = useState(false);
+  const [guestImportError, setGuestImportError] = useState<string | null>(null);
 
-  const [history, setHistory] = useState<MonthRecord[]>(() => makeHistory());
+  useEffect(() => {
+    setDemoActive(window.localStorage.getItem("spendly.demo-active") === "true");
+  }, []);
+
+  const startDemo = useCallback(() => {
+    window.localStorage.setItem("spendly.demo-active", "true");
+    setHydratedMode(null);
+    setDemoActive(true);
+  }, []);
+
+  const startGuestBudget = useCallback(() => {
+    window.localStorage.removeItem("spendly.demo-active");
+    setHydratedMode(null);
+    setDemoActive(false);
+  }, []);
 
   // The user's real timezone. Detected from the device on mount and kept in
   // sync with it (travelling updates it), persisted with the profile.
-  const [timezone, setTimezoneState] = useState<string>(defaultProfile.timezone);
+  const [timezone, setTimezoneState] = useState<string>(emptyProfile.timezone);
 
   useEffect(() => {
     const tz = deviceTimeZone();
@@ -349,12 +420,12 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   // Real current month in the user's timezone, re-evaluated on a timer so the
   // app rolls over on its own.
   const [currentMonthKey, setCurrentMonthKey] = useState(() =>
-    monthKeyOf(zonedNow(defaultProfile.timezone)),
+    monthKeyOf(zonedNow(emptyProfile.timezone)),
   );
 
   // Real current day in the user's timezone, so weekly/monthly splurge windows
   // roll over on their own.
-  const [todayKey, setTodayKey] = useState(() => iso(zonedNow(defaultProfile.timezone)));
+  const [todayKey, setTodayKey] = useState(() => iso(zonedNow(emptyProfile.timezone)));
 
   useEffect(() => {
     const tick = () => {
@@ -376,10 +447,13 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     };
   }, [timezone]);
 
-  // Splurge settings live on the device (per browser), hydrated after mount.
+  // Device preferences are scoped too, so demo edits never change a real budget.
   useEffect(() => {
-    setSplurgeSettings(persisted("spendly.splurge", defaultSplurge));
-  }, []);
+    const key = cloud && user
+      ? `spendly.account.${user.id}.splurge`
+      : localBudgetKey(localMode, "splurge");
+    setSplurgeSettings(persisted(key, defaultSplurge));
+  }, [cloud, localMode, user]);
 
   // name -> id lookups for cloud mode
   const catIds = useRef<Map<string, string>>(new Map());
@@ -391,31 +465,69 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const incomeSaveRunning = useRef(false);
   const reloadAfterIncomeSave = useRef(false);
 
-  // ---------- guest mode (localStorage) ----------
+  // ---------- separate guest and demo stores (localStorage) ----------
   useEffect(() => {
     if (authLoading || cloud) return;
-    setIncomeState(persisted("spendly.income", defaultIncome));
+    const demo = localMode === "demo";
+    setIncomeState(persisted(localBudgetKey(localMode, "income"), demo ? demoIncome : emptyIncome));
     setExpenses(
-      persisted("spendly.expenses", makeDefaultExpenses()).map(normalizeExpenseSubcategory),
+      persisted(localBudgetKey(localMode, "expenses"), demo ? makeDemoExpenses() : []).map(
+        normalizeExpenseSubcategory,
+      ),
     );
-    setGoals(persisted("spendly.goals", defaultGoals));
-    setProfileState(persisted("spendly.profile", defaultProfile));
-    setHistory(makeHistory());
-    setHydrated(true);
-  }, [authLoading, cloud, currentMonthKey]);
+    setGoals(persisted(localBudgetKey(localMode, "goals"), demo ? demoGoals : []));
+    setProfileState(
+      persisted(localBudgetKey(localMode, "profile"), demo ? demoProfile : emptyProfile),
+    );
+    setNextPayday(persisted(localBudgetKey(localMode, "next-payday"), ""));
+    setNextBill(persisted(localBudgetKey(localMode, "next-bill"), 0));
+    setHistory(demo ? makeHistory() : []);
+    setPeerAverages([]);
+    setStats(emptyStats);
+    setShareStatsState(false);
+    setGuestImportCount(0);
+    setGuestImportError(null);
+    setHydratedMode(mode);
+  }, [authLoading, cloud, currentMonthKey, localMode, mode]);
 
   useEffect(() => {
-    if (authLoading || cloud || !hydrated) return;
-    localStorage.setItem("spendly.income", JSON.stringify(income));
-    localStorage.setItem("spendly.expenses", JSON.stringify(expenses));
-    localStorage.setItem("spendly.goals", JSON.stringify(goals));
-    localStorage.setItem("spendly.profile", JSON.stringify(profile));
-  }, [authLoading, cloud, hydrated, income, expenses, goals, profile]);
+    if (authLoading || cloud || hydratedMode !== mode) return;
+    localStorage.setItem(localBudgetKey(localMode, "income"), JSON.stringify(income));
+    localStorage.setItem(localBudgetKey(localMode, "expenses"), JSON.stringify(expenses));
+    localStorage.setItem(localBudgetKey(localMode, "goals"), JSON.stringify(goals));
+    localStorage.setItem(localBudgetKey(localMode, "profile"), JSON.stringify(profile));
+    localStorage.setItem(localBudgetKey(localMode, "next-payday"), JSON.stringify(nextPayday));
+    localStorage.setItem(localBudgetKey(localMode, "next-bill"), JSON.stringify(nextBill));
+  }, [
+    authLoading,
+    cloud,
+    hydratedMode,
+    mode,
+    localMode,
+    income,
+    expenses,
+    goals,
+    profile,
+    nextPayday,
+    nextBill,
+  ]);
+
+  useEffect(() => {
+    if (!cloud || !user) {
+      setGuestImportCount(0);
+      return;
+    }
+    if (window.localStorage.getItem(importDismissedKey(user.id)) === "true") {
+      setGuestImportCount(0);
+      return;
+    }
+    setGuestImportCount(countGuestEntries(readGuestBudget()));
+  }, [cloud, user]);
 
   // ---------- cloud mode ----------
   const load = useCallback(
     async (force = false) => {
-      if (!user) return;
+      if (!user || !cloud) return;
       if (!force && (incomeSaveRunning.current || pendingIncome.current)) {
         reloadAfterIncomeSave.current = true;
         return;
@@ -503,6 +615,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         }
       }
       setIncomeState(nextIncome);
+      setNextPayday(monthBudget?.next_payday ?? "");
+      setNextBill(Number(monthBudget?.next_bill ?? 0));
 
       setGoals(
         (goalRows.data ?? []).map((g) => ({
@@ -527,29 +641,29 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         const monthIncome = inMonth
           .filter((t) => t.type === "income")
           .reduce((s, t) => s + Number(t.amount), 0);
-        hist.push({
-          month: MONTHS[d.getMonth()],
-          budget: Number(budgetRow?.total_budget ?? 0) || monthIncome,
-          expenses: inMonth
-            .filter((t) => t.type === "expense")
-            .reduce((s, t) => s + Number(t.amount), 0),
-        });
+        if (budgetRow || inMonth.length > 0) {
+          hist.push({
+            month: MONTHS[d.getMonth()],
+            budget: Number(budgetRow?.total_budget ?? 0) || monthIncome,
+            expenses: inMonth
+              .filter((t) => t.type === "expense")
+              .reduce((s, t) => s + Number(t.amount), 0),
+          });
+        }
       }
       setHistory(hist);
 
-      const localProfile = persisted("spendly.profile", defaultProfile);
       const row = prof.data as Partial<Profile> | null;
       setProfileState({
-        ...defaultProfile,
-        ...localProfile,
-        name: row?.name || localProfile.name,
-        email: row?.email || user.email || localProfile.email,
-        college: row?.college ?? localProfile.college,
-        course: row?.course ?? localProfile.course,
-        year: row?.year || localProfile.year,
-        phone: row?.phone ?? localProfile.phone,
-        lifestyle: row?.lifestyle || localProfile.lifestyle,
-        accommodation: row?.accommodation || localProfile.accommodation,
+        ...emptyProfile,
+        name: row?.name ?? "",
+        email: row?.email || user.email || "",
+        college: row?.college ?? "",
+        course: row?.course ?? "",
+        year: row?.year ?? "",
+        phone: row?.phone ?? "",
+        lifestyle: row?.lifestyle ?? "",
+        accommodation: row?.accommodation ?? "",
         timezone,
       });
 
@@ -593,13 +707,24 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       }
 
       setLoading(false);
-      setHydrated(true);
+      setHydratedMode("account");
     },
-    [user, currentMonthKey, timezone],
+    [user, cloud, currentMonthKey, timezone],
   );
 
   useEffect(() => {
-    if (cloud) void load();
+    if (!cloud) return;
+    setHydratedMode(null);
+    setIncomeState(emptyIncome);
+    setExpenses([]);
+    setGoals([]);
+    setProfileState(emptyProfile);
+    setHistory([]);
+    setNextPayday("");
+    setNextBill(0);
+    setPeerAverages([]);
+    setStats(emptyStats);
+    void load();
   }, [cloud, load]);
 
   useEffect(() => {
@@ -616,7 +741,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   }, [cloud, load]);
 
   const flushIncomeSave = useCallback(async () => {
-    if (!user || incomeSaveRunning.current) return;
+    if (!user || !cloud || incomeSaveRunning.current) return;
     const next = pendingIncome.current;
     if (!next) return;
 
@@ -659,7 +784,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       reloadAfterIncomeSave.current = false;
       void load(true);
     }
-  }, [load, timezone, user]);
+  }, [cloud, load, timezone, user]);
 
   useEffect(
     () => () => {
@@ -728,7 +853,10 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     const setSplurge = (s: SplurgeSettings) => {
       setSplurgeSettings(s);
       if (typeof window !== "undefined") {
-        localStorage.setItem("spendly.splurge", JSON.stringify(s));
+        const key = cloud && user
+          ? `spendly.account.${user.id}.splurge`
+          : localBudgetKey(localMode, "splurge");
+        localStorage.setItem(key, JSON.stringify(s));
       }
     };
 
@@ -742,14 +870,14 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     const setIncome = (next: Income) => {
       setIncomeState(next);
-      if (!user) return;
+      if (!user || !cloud) return;
       pendingIncome.current = next;
       if (incomeSaveTimer.current) clearTimeout(incomeSaveTimer.current);
       incomeSaveTimer.current = setTimeout(() => void flushIncomeSave(), 650);
     };
 
     const addExpense = async (e: Omit<Expense, "id">) => {
-      if (!user) {
+      if (!user || !cloud) {
         setExpenses((p) => [{ ...e, id: crypto.randomUUID() }, ...p]);
         return true;
       }
@@ -787,7 +915,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     const updateExpense = (id: string, patch: Partial<Expense>) => {
       const before = expenses.find((e) => e.id === id);
       setExpenses((p) => p.map((e) => (e.id === id ? { ...e, ...patch } : e)));
-      if (!user) return;
+      if (!user || !cloud) return;
       void (async () => {
         const nextCategory = patch.category ?? before?.category;
         const nextName = patch.name ?? before?.name;
@@ -820,7 +948,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     const removeExpense = (id: string) => {
       const target = expenses.find((e) => e.id === id);
       setExpenses((p) => p.filter((e) => e.id !== id));
-      if (!user || !target) return;
+      if (!user || !cloud || !target) return;
       void (async () => {
         const restore = () => setExpenses((p) => (p.some((e) => e.id === id) ? p : [target, ...p]));
         let deleted: { id: string }[] | null = null;
@@ -867,7 +995,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         ...g,
         deadline: formatDeadline(parseDeadline(g.deadline)),
       };
-      if (!user) {
+      if (!user || !cloud) {
         setGoals((p) => [...p, { ...normalized, id: crypto.randomUUID() }]);
         return;
       }
@@ -891,7 +1019,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     // Writes a goal change to the database for the signed-in user, tied to the
     // goal id. Goals created while signed out have no row yet, so insert one.
     const persistGoal = async (goal: Goal) => {
-      if (!user) return goal.id;
+      if (!user || !cloud) return goal.id;
       const payload = {
         user_id: user.id,
         name: goal.name,
@@ -939,7 +1067,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
             : current.deadline,
       };
       setGoals((p) => p.map((g) => (g.id === id ? updated : g)));
-      if (!user) return;
+      if (!user || !cloud) return;
       void (async () => {
         const newId = await persistGoal(updated);
         if (newId !== id) {
@@ -959,7 +1087,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     const removeGoal = (id: string) => {
       const removed = goals.find((g) => g.id === id);
       setGoals((p) => p.filter((g) => g.id !== id));
-      if (!user) return;
+      if (!user || !cloud) return;
       void (async () => {
         let query = supabase.from("savings_goals").delete().eq("user_id", user.id);
         if (isUuid(id)) {
@@ -989,10 +1117,10 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     const saveProfile = async (p: Profile) => {
       setProfileState(p);
-      if (typeof window !== "undefined") {
-        localStorage.setItem("spendly.profile", JSON.stringify(p));
+      if (typeof window !== "undefined" && !cloud) {
+        localStorage.setItem(localBudgetKey(localMode, "profile"), JSON.stringify(p));
       }
-      if (!user) return;
+      if (!user || !cloud) return;
       const { error } = await supabase.from("profiles").upsert(
         {
           id: user.id,
@@ -1013,7 +1141,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
     const setShareStats = async (v: boolean) => {
       setShareStatsState(v);
-      if (!user) return;
+      if (!user || !cloud) return;
       const { error } = await supabase
         .from("profiles")
         .upsert({ id: user.id, share_anonymous_stats: v }, { onConflict: "id" });
@@ -1032,6 +1160,91 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           students: Number(r.student_count),
         })),
       );
+    };
+
+    const saveInitialBudget: Store["saveInitialBudget"] = (setup) => {
+      const nextIncome = { ...income, allowance: Math.max(0, setup.monthlyIncome) };
+      const safeNextBill = Math.max(0, setup.nextBill);
+      // Write immediately as well as updating state: Continue can navigate before
+      // the first hydration effect finishes, and must never lose the new setup.
+      window.localStorage.setItem(localBudgetKey(localMode, "income"), JSON.stringify(nextIncome));
+      window.localStorage.setItem(
+        localBudgetKey(localMode, "next-payday"),
+        JSON.stringify(setup.nextPayday),
+      );
+      window.localStorage.setItem(
+        localBudgetKey(localMode, "next-bill"),
+        JSON.stringify(safeNextBill),
+      );
+      setIncomeState(nextIncome);
+      setNextPayday(setup.nextPayday);
+      setNextBill(safeNextBill);
+      setHydratedMode(mode);
+    };
+
+    const importGuestBudget = async () => {
+      if (!cloud || !user || guestImportBusy) return false;
+      const snapshot = readGuestBudget();
+      const count = countGuestEntries(snapshot);
+      if (count === 0) {
+        setGuestImportCount(0);
+        return true;
+      }
+
+      setGuestImportBusy(true);
+      setGuestImportError(null);
+      let importKey = window.localStorage.getItem("spendly.guest-import-key") ?? "";
+      if (!isUuid(importKey)) {
+        importKey = crypto.randomUUID();
+        window.localStorage.setItem("spendly.guest-import-key", importKey);
+      }
+
+      const { data, error } = await supabase.rpc("import_guest_budget", {
+        _import_key: importKey,
+        _income: { ...snapshot.income },
+        _expenses: snapshot.expenses.map((expense) => ({
+          name: expense.name,
+          category: expense.category,
+          amount: expense.amount,
+          date: expense.date,
+          source: expense.source ?? "manual",
+        })),
+        _goals: snapshot.goals.map((goal) => ({
+          name: goal.name,
+          target: goal.target,
+          saved: goal.saved,
+          deadline: parseDeadline(goal.deadline) ?? "",
+        })),
+        _profile: { ...snapshot.profile },
+        _next_payday: snapshot.nextPayday || (null as unknown as string),
+        _next_bill: snapshot.nextBill > 0 ? snapshot.nextBill : (null as unknown as number),
+        _occurred_on: todayKey,
+      });
+
+      if (error) {
+        console.error("[guest import] failed", error);
+        setGuestImportError("Couldn't import your guest budget. Nothing was cleared; please retry.");
+        setGuestImportBusy(false);
+        return false;
+      }
+
+      clearGuestBudget(window.localStorage);
+      window.localStorage.removeItem(importDismissedKey(user.id));
+      setGuestImportCount(0);
+      setGuestImportBusy(false);
+      toast.success(
+        data?.[0]?.already_imported
+          ? "This guest budget was already imported. The device copy is now cleared."
+          : `${count} ${count === 1 ? "entry" : "entries"} imported into your account.`,
+      );
+      await load(true);
+      return true;
+    };
+
+    const dismissGuestImport = () => {
+      if (user) window.localStorage.setItem(importDismissedKey(user.id), "true");
+      setGuestImportCount(0);
+      setGuestImportError(null);
     };
 
     return {
@@ -1068,20 +1281,36 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       shareStats,
       setShareStats,
       cloud,
-
+      mode,
+      nextPayday,
+      nextBill,
+      saveInitialBudget,
+      startDemo,
+      startGuestBudget,
+      guestImportCount,
+      guestImportBusy,
+      guestImportError,
+      importGuestBudget,
+      dismissGuestImport,
       loading: authLoading || loading,
       reset: () => {
-        if (user) {
+        if (user && cloud) {
           void (async () => {
             await supabase.from("transactions").delete().eq("user_id", user.id);
             setExpenses([]);
             setIncomeState(emptyIncome);
+            setNextPayday("");
+            setNextBill(0);
           })();
           return;
         }
-        setIncomeState(defaultIncome);
-        setExpenses([]);
-        setGoals(defaultGoals);
+        setIncomeState(demoActive ? demoIncome : emptyIncome);
+        setExpenses(demoActive ? makeDemoExpenses() : []);
+        setGoals(demoActive ? demoGoals : []);
+        setProfileState(demoActive ? demoProfile : emptyProfile);
+        setHistory(demoActive ? makeHistory() : []);
+        setNextPayday("");
+        setNextBill(0);
       },
     };
   }, [
@@ -1099,10 +1328,21 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     shareStats,
     user,
     cloud,
+    mode,
+    localMode,
+    demoActive,
+    nextPayday,
+    nextBill,
+    guestImportCount,
+    guestImportBusy,
+    guestImportError,
     authLoading,
     loading,
     ensureCategory,
     flushIncomeSave,
+    startDemo,
+    startGuestBudget,
+    load,
   ]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

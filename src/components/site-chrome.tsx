@@ -1,6 +1,7 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import { useAuth } from "../lib/auth";
+import { useBudget } from "../lib/budget-store";
 
 export const NAV = [
   { to: "/", label: "Home" },
@@ -19,6 +20,7 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const path = useRouterState({ select: (s) => s.location.pathname });
   const { user, signOut } = useAuth();
+  const { startGuestBudget } = useBudget();
   const navigate = useNavigate();
 
   return (
@@ -46,8 +48,9 @@ export function SiteHeader() {
           {user ? (
             <button
               onClick={async () => {
+                startGuestBudget();
                 await signOut();
-                void navigate({ to: "/auth" });
+                void navigate({ to: "/", replace: true });
               }}
               className="label-mono shrink-0 rounded-full border border-border px-4 py-2 text-muted-foreground hover:text-primary"
             >

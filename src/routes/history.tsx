@@ -93,7 +93,9 @@ function History() {
 
   const rows = [
     ...history,
-    { month: `${currentMonthName} (current)`, budget: totalIncome, expenses: totalExpenses },
+    ...(totalIncome > 0 || totalExpenses > 0
+      ? [{ month: `${currentMonthName} (current)`, budget: totalIncome, expenses: totalExpenses }]
+      : []),
   ].map((r) => ({ ...r, savings: r.budget - r.expenses }));
 
 
@@ -102,10 +104,12 @@ function History() {
   const visibleMonths = showAll ? months : months.slice(0, 3);
 
 
-  const max = Math.max(...rows.map((r) => r.budget));
-  const points = rows
-    .map((r, i) => `${(i / (rows.length - 1)) * 100},${100 - (r.expenses / max) * 90}`)
-    .join(" ");
+  const max = Math.max(1, ...rows.map((r) => r.budget));
+  const points = rows.length > 1
+    ? rows
+        .map((r, i) => `${(i / (rows.length - 1)) * 100},${100 - (r.expenses / max) * 90}`)
+        .join(" ")
+    : "";
 
   const exportCsv = () => {
     const lines = ["Month,Budget,Expenses,Savings"].concat(
@@ -119,7 +123,29 @@ function History() {
     URL.revokeObjectURL(url);
   };
 
-  const best = [...rows].sort((a, b) => b.savings - a.savings)[0];
+  if (rows.length === 0) {
+    return (
+      <PageShell
+        eyebrow="05 - History"
+        title="Month against month."
+        lede="Your monthly history appears after you add real income or an expense."
+      >
+        <Card>
+          <p className="font-serif text-2xl text-muted-foreground">No monthly history yet.</p>
+          <p className="mt-3 font-mono text-xs leading-relaxed text-muted-foreground">
+            Add your first expense to start a report. Sample figures never appear in your budget.
+          </p>
+          <div className="mt-6">
+            <Link to="/expenses">
+              <ActionButton>Add my first expense</ActionButton>
+            </Link>
+          </div>
+        </Card>
+      </PageShell>
+    );
+  }
+
+  const best = [...rows].sort((a, b) => b.savings - a.savings)[0]!;
 
   return (
     <PageShell

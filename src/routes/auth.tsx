@@ -4,6 +4,7 @@ import { SiteHeader, SiteFooter } from "../components/site-chrome";
 import { Card, Field, ActionButton } from "../components/ui-kit";
 import { useAuth } from "../lib/auth";
 import { lovable } from "@/integrations/lovable";
+import { useBudget } from "../lib/budget-store";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -34,6 +35,7 @@ function postAuthPath(): "/voice" | "/planner" {
 
 function AuthPage() {
   const { signIn, signUp, resendVerification, user } = useAuth();
+  const { startGuestBudget } = useBudget();
   const navigate = useNavigate();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [name, setName] = useState("");
@@ -56,6 +58,7 @@ function AuthPage() {
   }, [cooldown]);
 
   const submit = async () => {
+    startGuestBudget();
     setMsg(null);
     setResendMsg(null);
     setBusy(true);
@@ -118,6 +121,7 @@ function AuthPage() {
             <button
               type="button"
               onClick={async () => {
+                startGuestBudget();
                 setMsg(null);
                 const result = await lovable.auth.signInWithOAuth("google", {
                   redirect_uri: `${window.location.origin}${postAuthPath() === "/voice" ? "/voice" : ""}`,
@@ -142,6 +146,7 @@ function AuthPage() {
             <button
               type="button"
               onClick={async () => {
+                startGuestBudget();
                 setMsg(null);
                 const result = await lovable.auth.signInWithOAuth("apple", {
                   redirect_uri: `${window.location.origin}${postAuthPath() === "/voice" ? "/voice" : ""}`,

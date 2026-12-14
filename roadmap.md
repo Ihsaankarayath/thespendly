@@ -20,3 +20,14 @@
 - [x] Validate secure support delivery, metadata, sitemap, and responsive presentation
 - [x] Restore saved past-month expenses in Monthly Statements
 - [x] Verify September statement details, totals, refresh persistence, and current-month scoping
+
+## Prototype rebuild - review after each step
+- [x] Step 1: Separate demo, guest, and signed-in data; add first-visit and one-time guest import flows
+- [ ] Step 2: Apply the mobile app layout and bottom navigation (waits for Step 1 review)
+- [ ] Step 3: Rebuild Home, forecast, and donut (waits for Step 2 review)
+- [ ] Step 4: Rebuild voice-first expense entry (waits for Step 3 review)
+- [ ] Step 5: Rebuild monthly statement reports (waits for Step 4 review)
+- [ ] Step 6: Rebuild Analysis and category targets (waits for Step 5 review)
+- [ ] Step 7: Apply prototype category colours and line icons (waits for Step 6 review)
+- [ ] Step 8: Rebuild More (waits for Step 7 review)
+- [ ] Step 9: Add the decorative first-screen chart (waits for Step 8 review)

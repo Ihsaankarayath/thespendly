@@ -45,6 +45,31 @@ export type Database = {
         }
         Relationships: []
       }
+      guest_imports: {
+        Row: {
+          created_at: string
+          entry_count: number
+          id: string
+          import_key: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          entry_count: number
+          id?: string
+          import_key: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          entry_count?: number
+          id?: string
+          import_key?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       income_sources: {
         Row: {
           created_at: string
@@ -81,6 +106,8 @@ export type Database = {
           created_at: string
           id: string
           month: number
+          next_bill: number | null
+          next_payday: string | null
           revision: number
           savings_target: number
           total_budget: number
@@ -93,6 +120,8 @@ export type Database = {
           created_at?: string
           id?: string
           month: number
+          next_bill?: number | null
+          next_payday?: string | null
           revision?: number
           savings_target?: number
           total_budget?: number
@@ -104,6 +133,8 @@ export type Database = {
           created_at?: string
           id?: string
           month?: number
+          next_bill?: number | null
+          next_payday?: string | null
           revision?: number
           savings_target?: number
           total_budget?: number
@@ -468,6 +499,22 @@ export type Database = {
           avg_amount: number
           category: string
           student_count: number
+        }[]
+      }
+      import_guest_budget: {
+        Args: {
+          _expenses: Json
+          _goals: Json
+          _import_key: string
+          _income: Json
+          _next_bill: number
+          _next_payday: string
+          _occurred_on: string
+          _profile: Json
+        }
+        Returns: {
+          already_imported: boolean
+          imported_entries: number
         }[]
       }
       save_monthly_income: {

@@ -13,6 +13,7 @@ import { AuthProvider } from "../lib/auth";
 import { Toaster } from "../components/ui/sonner";
 import { SpendlyErrorBoundary, SpendlyNotFoundPage } from "../components/error-page";
 import { applyTheme, getStoredTheme } from "../lib/theme";
+import { GuestImportPrompt, SampleBudgetBanner } from "../components/data-mode";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
@@ -102,8 +103,10 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <BudgetProvider>
+          <SampleBudgetBanner />
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
+          <GuestImportPrompt />
           <Toaster />
         </BudgetProvider>
       </AuthProvider>
