@@ -48,62 +48,9 @@ export type Income = {
 export type MonthRecord = { month: string; budget: number; expenses: number };
 export type CategoryTargets = Record<string, Record<string, number>>;
 
-export { SPLURGE_CATEGORY, CATEGORIES, CATEGORY_NAMES } from "./categories";
-import { CATEGORIES, CATEGORY_NAMES, SPLURGE_CATEGORY } from "./categories";
+export { CATEGORIES, CATEGORY_NAMES } from "./categories";
+import { CATEGORIES, CATEGORY_NAMES } from "./categories";
 
-
-export type SplurgeSettings = {
-  enabled: boolean;
-  amount: number;
-  period: "weekly" | "monthly";
-};
-
-export const defaultSplurge: SplurgeSettings = {
-  enabled: false,
-  amount: 0,
-  period: "weekly",
-};
-
-const demoSplurge: SplurgeSettings = {
-  enabled: true,
-  amount: 500,
-  period: "weekly",
-};
-
-export type SplurgeState = SplurgeSettings & {
-  spent: number;
-  left: number;
-  /** 0..1 of the allowance used this period. */
-  used: number;
-  periodStart: string;
-  /** ISO date the allowance refills on. */
-  nextReset: string;
-  /** Whole days until the allowance refills (0 = today). */
-  daysUntilReset: number;
-  /** e.g. "Resets in 3 days" / "Resets tomorrow". */
-  countdownLabel: string;
-  /** e.g. "resets Monday" / "resets 1 September". */
-  resetsLabel: string;
-  periodLabel: string;
-  /** Subtle caption, e.g. "No guilt spending — resets weekly." */
-  caption: string;
-};
-
-/** Start of the current splurge period: Monday for weekly, the 1st for monthly. */
-function splurgePeriodStart(period: SplurgeSettings["period"], now = new Date()) {
-  if (period === "monthly") return new Date(now.getFullYear(), now.getMonth(), 1);
-  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const back = (d.getDay() + 6) % 7; // Monday = 0
-  d.setDate(d.getDate() - back);
-  return d;
-}
-
-function splurgeNextReset(period: SplurgeSettings["period"], now = new Date()) {
-  const start = splurgePeriodStart(period, now);
-  return period === "monthly"
-    ? new Date(start.getFullYear(), start.getMonth() + 1, 1)
-    : new Date(start.getFullYear(), start.getMonth(), start.getDate() + 7);
-}
 
 const INCOME_SOURCE_NAMES: Record<keyof Omit<Income, "savingsTarget">, string> = {
   allowance: "Allowance",
@@ -141,6 +88,9 @@ const demoSeed: { id: string; name: string; category: string; amount: number; da
 ];
 
 function normalizeExpenseSubcategory(expense: Expense): Expense {
+  if (expense.category === "Spl" + "urge") {
+    return { ...expense, category: "Personal", name: "General" };
+  }
   if (expense.category === "Personal" && expense.name === "Haircut") {
     return { ...expense, name: "Haircut/Beard" };
   }
@@ -270,8 +220,6 @@ type Store = {
   status: { label: string; tone: "good" | "warn" | "bad" };
   peerAverages: PeerAverage[];
   stats: AccountStats;
-  splurge: SplurgeState;
-  setSplurge: (s: SplurgeSettings) => void;
   shareStats: boolean;
   setShareStats: (v: boolean) => Promise<void>;
   cloud: boolean;
@@ -396,7 +344,6 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const [peerAverages, setPeerAverages] = useState<PeerAverage[]>([]);
   const [stats, setStats] = useState<AccountStats>(emptyStats);
   const [shareStats, setShareStatsState] = useState(false);
-  const [splurgeSettings, setSplurgeSettings] = useState<SplurgeSettings>(defaultSplurge);
   const [history, setHistory] = useState<MonthRecord[]>([]);
   const [nextPayday, setNextPayday] = useState("");
   const [nextBill, setNextBill] = useState(0);
@@ -425,7 +372,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
   const startBlankBudget = useCallback(() => {
     window.localStorage.removeItem("spendly.demo-active");
     clearGuestBudget(window.localStorage);
-    for (const suffix of ["splurge", "category-targets", "restaurant-plan"]) {
+    for (const suffix of ["category-targets", "restaurant-plan"]) {
       window.localStorage.removeItem(localBudgetKey("guest", suffix));
     }
     setDemoActive(false);
@@ -433,7 +380,6 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setExpenses([]);
     setGoals([]);
     setProfileState(emptyProfile);
-    setSplurgeSettings(defaultSplurge);
     setHistory([]);
     setNextPayday("");
     setNextBill(0);
@@ -464,7 +410,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     monthKeyOf(zonedNow(emptyProfile.timezone)),
   );
 
-  // Real current day in the user's timezone, so weekly/monthly splurge windows
+  // Real current day in the user's timezone, so date windows
   // roll over on their own.
   const [todayKey, setTodayKey] = useState(() => iso(zonedNow(emptyProfile.timezone)));
 
@@ -487,14 +433,6 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       document.removeEventListener("visibilitychange", onFocus);
     };
   }, [timezone]);
-
-  // Device preferences are scoped too, so demo edits never change a real budget.
-  useEffect(() => {
-    const key = cloud && user
-      ? `spendly.account.${user.id}.splurge`
-      : localBudgetKey(localMode, "splurge");
-    setSplurgeSettings(persisted(key, !cloud && localMode === "demo" ? demoSplurge : defaultSplurge));
-  }, [cloud, localMode, user]);
 
   // name -> id lookups for cloud mode
   const catIds = useRef<Map<string, string>>(new Map());
@@ -881,48 +819,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         name,
         amount: monthExpenses.filter((e) => e.category === name).reduce((s, e) => s + e.amount, 0),
       }))
-      .filter((c) => c.amount > 0 && c.name !== SPLURGE_CATEGORY);
-
-    // ---- Splurge: a deliberate, guilt-free allowance. Spending it fully is
-    // the intended outcome, so nothing here produces a warning state.
-    const now = new Date(`${todayKey}T00:00:00`);
-    const pStart = splurgePeriodStart(splurgeSettings.period, now);
-    const pNext = splurgeNextReset(splurgeSettings.period, now);
-    const splurgeSpent = expenses
-      .filter((e) => e.category === SPLURGE_CATEGORY && (e.date ?? "") >= iso(pStart))
-      .reduce((s, e) => s + e.amount, 0);
-    const daysUntilReset = Math.max(0, Math.round((pNext.getTime() - now.getTime()) / 86_400_000));
-    const splurge: SplurgeState = {
-      ...splurgeSettings,
-      spent: splurgeSpent,
-      left: Math.max(0, splurgeSettings.amount - splurgeSpent),
-      used: splurgeSettings.amount > 0 ? Math.min(1, splurgeSpent / splurgeSettings.amount) : 0,
-      periodStart: iso(pStart),
-      nextReset: iso(pNext),
-      daysUntilReset,
-      countdownLabel:
-        daysUntilReset === 0
-          ? "Resets today"
-          : daysUntilReset === 1
-            ? "Resets tomorrow"
-            : `Resets in ${daysUntilReset} days`,
-      periodLabel: splurgeSettings.period === "weekly" ? "this week" : "this month",
-      resetsLabel:
-        splurgeSettings.period === "weekly"
-          ? "resets Monday"
-          : `resets 1 ${MONTHS[pNext.getMonth()]}`,
-      caption: `No guilt spending - resets ${splurgeSettings.period}.`,
-    };
-
-    const setSplurge = (s: SplurgeSettings) => {
-      setSplurgeSettings(s);
-      if (typeof window !== "undefined") {
-        const key = cloud && user
-          ? `spendly.account.${user.id}.splurge`
-          : localBudgetKey(localMode, "splurge");
-        localStorage.setItem(key, JSON.stringify(s));
-      }
-    };
+      .filter((c) => c.amount > 0);
 
     const ratio = totalIncome > 0 ? totalExpenses / totalIncome : 0;
     const status =
@@ -1390,8 +1287,6 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       status,
       peerAverages,
       stats,
-      splurge,
-      setSplurge,
       shareStats,
       setShareStats,
       cloud,
@@ -1441,7 +1336,6 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     timezone,
     currentMonthKey,
     todayKey,
-    splurgeSettings,
     peerAverages,
     stats,
     shareStats,

@@ -30,7 +30,6 @@ function Dashboard() {
     currentMonthLabel,
     profile,
     mode,
-    splurge,
     nextBill,
     status,
     restaurantPlan: savedRestaurantPlan,
@@ -125,17 +124,6 @@ function Dashboard() {
         <div className="bg-card p-4"><p className="label-mono text-muted-foreground">Remaining</p><p className={`mt-2 font-display text-xl font-bold ${remaining < 0 ? "text-destructive" : "text-primary"}`}>{inr(remaining)}</p></div>
         <div className="bg-card p-4"><p className="label-mono text-muted-foreground">Savings target</p><p className="mt-2 font-display text-xl font-bold">{inr(savingsGoal)}</p></div>
       </section>
-
-      {splurge.enabled && (
-        <section className="mb-3.5 rounded-[22px] border border-primary/30 bg-primary/[0.06] p-4">
-          <div className="flex items-start justify-between gap-4">
-            <div><p className="label-mono text-primary">Splurge budget</p><p className="mt-2 font-display text-xs leading-relaxed text-muted-foreground">Money meant to be enjoyed, without guilt.</p></div>
-            <p className="shrink-0 font-display text-lg font-bold text-primary">{inr(splurge.left)} left</p>
-          </div>
-          <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-secondary"><div className="h-full bg-primary" style={{ width: `${splurge.used * 100}%` }} /></div>
-          <p className="mt-3 font-mono text-[11px] text-muted-foreground">{inr(splurge.spent)} spent · {splurge.countdownLabel.toLowerCase()} · {splurge.resetsLabel}</p>
-        </section>
-      )}
 
       <section className="rounded-[22px] border border-border bg-card p-4">
         <div className="mb-1 flex items-center justify-between gap-3">

@@ -50,6 +50,13 @@
       "when": 1797240631302,
       "tag": "0006_add_restaurant_spending_plan",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797242441439,
+      "tag": "0007_remove_splurge_category",
+      "breakpoints": true
     }
   ]
 }

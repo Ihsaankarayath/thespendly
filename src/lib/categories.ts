@@ -1,5 +1,3 @@
-export const SPLURGE_CATEGORY = "Splurge";
-
 export const CATEGORIES: Record<string, string[]> = {
   Accommodation: ["Rent", "Maintenance", "Electricity", "Laundry", "General"],
   Food: ["Canteen", "Restaurants", "Groceries", "Snacks", "Meat", "General"],
@@ -19,7 +17,6 @@ export const CATEGORIES: Record<string, string[]> = {
     "Other Sports",
     "General",
   ],
-  [SPLURGE_CATEGORY]: ["Guilt-free", "Treat", "Impulse buy", "General"],
 };
 
 export const CATEGORY_NAMES = Object.keys(CATEGORIES);

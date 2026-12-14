@@ -37,7 +37,6 @@ const CATEGORY_ICONS: Record<string, AppIconName> = {
   Emergency: "alert",
   Fitness: "dumbbell",
   Sports: "ball",
-  Splurge: "gift",
 };
 
 export const CATEGORY_COLOR_VARS: Record<string, string> = {
@@ -51,7 +50,6 @@ export const CATEGORY_COLOR_VARS: Record<string, string> = {
   Emergency: "var(--category-emergency)",
   Fitness: "var(--category-fitness)",
   Sports: "var(--category-sports)",
-  Splurge: "var(--category-splurge)",
 };
 
 export function categoryColor(category: string) {

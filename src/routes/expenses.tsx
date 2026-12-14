@@ -5,7 +5,7 @@ import { CategoryIcon } from "../components/app-icons";
 import { Dialog, DialogContent, DialogTitle } from "../components/ui/dialog";
 import { VoiceExpensePanel } from "../components/voice-expense";
 import { PageShell, Card, Field, Select, ActionButton } from "../components/ui-kit";
-import { CATEGORIES, CATEGORY_NAMES, SPLURGE_CATEGORY, inr, useBudget } from "../lib/budget-store";
+import { CATEGORIES, CATEGORY_NAMES, inr, useBudget } from "../lib/budget-store";
 import { groupByDay, shiftDay } from "../lib/expense-days";
 import { PastExpenseDatePicker } from "../components/past-expense-date-picker";
 
@@ -40,7 +40,6 @@ function Expenses() {
     totalExpenses,
     todayKey,
     timezone,
-    splurge,
   } = useBudget();
   const [voiceOpen, setVoiceOpen] = useState(false);
 
@@ -196,12 +195,6 @@ function Expenses() {
             />
             <ActionButton onClick={quickSubmit}>Add</ActionButton>
           </div>
-          {splurge.enabled && quickCategory === SPLURGE_CATEGORY && (
-            <p className="mt-4 font-mono text-xs text-muted-foreground">
-              {splurge.caption} {inr(splurge.left)} left {splurge.periodLabel} ·{" "}
-              {splurge.countdownLabel.toLowerCase()}.
-            </p>
-          )}
         </div>
 
 

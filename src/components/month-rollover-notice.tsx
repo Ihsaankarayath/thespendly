@@ -8,7 +8,7 @@ const KEY = "spendly.lastSeenMonth";
  * (in the user's own timezone), explaining what was recalculated.
  */
 export function MonthRolloverNotice() {
-  const { currentMonthKey, currentMonthLabel, splurge } = useBudget();
+  const { currentMonthKey, currentMonthLabel } = useBudget();
   const [previous, setPrevious] = useState<string | null>(null);
 
   useEffect(() => {
@@ -35,9 +35,6 @@ export function MonthRolloverNotice() {
         <p className="mt-2 max-w-2xl font-mono text-xs leading-relaxed text-muted-foreground">
           Your budget carried forward from the previous month. Expenses, totals and the dashboard
           now count {currentMonthLabel} only; last month moved into History.
-          {splurge.enabled && splurge.period === "monthly"
-            ? " Your splurge allowance reset to its full limit."
-            : ""}{" "}
           Savings goals and their progress carried over unchanged.
         </p>
       </div>
