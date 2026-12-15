@@ -7,6 +7,10 @@ import { blobToWavBase64 } from "@/lib/wav";
 import { createVoiceSilenceDetector } from "@/lib/voice-silence";
 import { AppIcon, CategoryIcon } from "./app-icons";
 import { VoiceShortcutGuide } from "./voice-shortcut-guide";
+import { ExpenseEntryDatePicker } from "./expense-entry-date-picker";
+import { expenseEntryDate, isAllowedExpenseDate } from "@/lib/expense-entry-date";
+import { todayIn } from "@/lib/timezone";
+import { format } from "date-fns";
 
 const SILENCE_MS = 2000;
 const SAMPLES = ["Spent 120 on chai and snacks", "ഓട്ടോയ്ക്ക് 80 രൂപ", "دفعت ٥٠ على القهوة"];
@@ -15,7 +19,7 @@ const MAX_MS = 12_000;
 type Phase = "idle" | "listening" | "thinking";
 
 export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
-  const { addExpense, removeExpense, todayKey, cloud } = useBudget();
+  const { addExpense, removeExpense, todayKey, timezone, cloud } = useBudget();
   const parse = useServerFn(parseExpenseVoice);
   const [phase, setPhase] = useState<Phase>("idle");
   const [status, setStatus] = useState("Tap the orb and speak");
@@ -23,6 +27,9 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
   const [result, setResult] = useState<VoiceParse | null>(null);
   const [manual, setManual] = useState(false);
   const [shortcutOpen, setShortcutOpen] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(todayKey);
+  const [dateOpen, setDateOpen] = useState(false);
+  const previousToday = useRef(todayKey);
   const [note, setNote] = useState<string | null>(null);
   const [mAmt, setMAmt] = useState("");
   const [mCat, setMCat] = useState("");
@@ -67,6 +74,12 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
     if (manual && fromVoice && !mAmt) amountRef.current?.focus();
   }, [manual, fromVoice, mAmt]);
 
+  useEffect(() => {
+    const oldToday = previousToday.current;
+    setSelectedDate((date) => date === oldToday ? todayKey : date);
+    previousToday.current = todayKey;
+  }, [todayKey]);
+
   const openManual = (prefill?: Partial<VoiceParse>, msg?: string | null) => {
     setResult(null);
     setMAmt(prefill?.amount != null ? String(prefill.amount) : "");
@@ -86,7 +99,11 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
     setPhase("thinking");
     setStatus(automatic ? "Got it…" : "Understanding…");
     try {
-      const parsed = await parse({ data: payload });
+      const parsed = await parse({ data: { ...payload, timezone } });
+      if (parsed.date) {
+        if (isAllowedExpenseDate(parsed.date, todayIn(timezone))) setSelectedDate(parsed.date);
+        else toast.error("Choose today or a past date.");
+      }
       setHeard(parsed.transcript ? `“${parsed.transcript}”` : "");
       if (parsed.amount != null || parsed.category) {
         setResult(parsed);
@@ -199,13 +216,18 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
   };
 
   const saveManual = async () => {
+    if (saving) return;
+    if (!isAllowedExpenseDate(selectedDate, todayIn(timezone))) {
+      setNote("Choose today or a past date.");
+      return;
+    }
     const amount = Number(mAmt);
     if (!(amount > 0) || !mCat) {
       setNote(fromVoice && note ? note : "Enter an amount and choose a category.");
       return;
     }
     setSaving(true);
-    const id = await addExpense({ amount, category: mCat, name: mSub || "General", date: todayKey, source: fromVoice ? "voice" : "manual" });
+    const id = await addExpense({ amount, category: mCat, name: mSub || "General", date: selectedDate, source: fromVoice ? "voice" : "manual" });
     setSaving(false);
     if (!id) return;
     toast.success(`${inr(amount)} added to ${mCat}`, {
@@ -225,7 +247,9 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
 
   return (
     <section aria-label="Add expense by voice" className="rounded-[26px] border border-primary/40 bg-card p-4">
-      {!manual && (
+      <ExpenseEntryDatePicker value={selectedDate} today={todayKey} timezone={timezone} open={dateOpen}
+        onOpenChange={setDateOpen} onChange={setSelectedDate} disabled={phase !== "idle" || saving} />
+      {!dateOpen && !manual && (
         <div className="py-2 text-center">
           <button
             type="button"
@@ -269,13 +293,13 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
         </div>
       )}
 
-      {manual && (
+      {!dateOpen && manual && (
         <form className="pt-2" onSubmit={(event) => { event.preventDefault(); void saveManual(); }} noValidate>
           <button type="button" onClick={() => { setManual(false); setResult(null); setNote(null); }} className="mb-3 flex w-full items-center gap-3 rounded-[18px] border border-border bg-background p-3 text-left">
             <span className="voice-orb voice-orb-small h-11 w-11 rounded-full" /><span className="flex-1"><strong className="block font-display text-sm">Add by voice</strong><span className="font-display text-xs text-muted-foreground">Tap the orb and speak</span></span><AppIcon name="mic" className="h-5 w-5 text-primary" />
           </button>
           {note && <p role="alert" className="mb-3 rounded-xl bg-destructive/10 p-3 font-display text-xs leading-relaxed text-destructive">{note}</p>}
-          <label className="block font-display text-[13px] font-semibold">Amount · today
+          <label className="block font-display text-[13px] font-semibold">Amount{selectedDate !== todayKey && expenseEntryDate(selectedDate) && ` · ${format(expenseEntryDate(selectedDate)!, "d MMM")}`}
             <input ref={amountRef} aria-label="Amount" className={`mt-2 w-full rounded-[14px] border bg-background px-3.5 py-3 font-display text-2xl font-bold text-foreground outline-none placeholder:text-muted-foreground/50 ${fromVoice && !mAmt ? "border-destructive" : "border-border"}`} type="number" inputMode="decimal" min="0" step="0.01" placeholder="0" value={mAmt} onChange={(event) => setMAmt(event.target.value)} />
           </label>
           <p className={`mb-2 mt-5 font-display text-[13px] font-semibold ${fromVoice && !mCat ? "text-destructive" : ""}`}>Category{!mCat && <span className="font-normal text-muted-foreground"> · pick one</span>}</p>
@@ -292,7 +316,7 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
         </form>
       )}
 
-      {shortcutOpen && <div className="mt-5 border-t border-border pt-4 text-left"><VoiceShortcutGuide /></div>}
+      {!dateOpen && shortcutOpen && <div className="mt-5 border-t border-border pt-4 text-left"><VoiceShortcutGuide /></div>}
     </section>
   );
 }

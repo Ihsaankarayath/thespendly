@@ -36,3 +36,8 @@
 - [x] Apply the soft 3D mint orb treatment and subtle listening pulse everywhere
 - [x] Make Set up later open a fresh blank budget and remove non-sample defaults
 - [x] Keep sample profiles name-free and use Guest or the signed-in first name on Home
+
+## Expense entry date selection
+- [x] Add the above-orb date pill, past-date calendar and dated amount label
+- [x] Use spoken dates when explicitly supplied, preserving the chosen date otherwise
+- [x] Leave saving unchanged without adding a duplicate warning, as confirmed

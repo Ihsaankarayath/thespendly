@@ -23,3 +23,6 @@
 - Category targets are month-keyed and mode-scoped: accounts use `category_monthly_targets`, while demo and guest targets use their separate device keys. The saved restaurant forecast belongs to the current `monthly_budgets` row in account mode.
 
 - Monthly statement UI and downloads share `StatementData`; use its `sample` flag for sample filenames, PDF page labels and CSV `is_sample`, and never mark real account reports or scheduled emails as samples.
+
+- Expense entry date parsing/labels live in `expense-entry-date.ts` and the above-orb picker reuses the shared Calendar; keep date-only values in the user's timezone to avoid day shifts.
+- Voice parsing uses the server-only AI Gateway SDK with generated model contracts; keep explicit spoken dates separate from absent dates so the selected entry date is never overwritten by a default.
