@@ -262,9 +262,9 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
             </>
           )}
 
-          <div className="mt-4 flex items-center justify-between gap-4">
-            <button type="button" onClick={onDone} className="font-display text-[13px] font-medium text-primary">I'm done</button>
-            <button type="button" onClick={() => setShortcutOpen((value) => !value)} className="font-display text-[13px] font-medium text-primary">Add to home screen</button>
+          <div className="mt-4 flex items-center justify-between">
+            <button type="button" onClick={onDone} className="px-0.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">I'm done</button>
+            <button type="button" onClick={() => setShortcutOpen((value) => !value)} className="px-0.5 py-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Add to home screen</button>
           </div>
         </div>
       )}
