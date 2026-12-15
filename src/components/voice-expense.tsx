@@ -245,7 +245,7 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
                 {result.category && <span className="rounded-full bg-primary px-3 py-2 font-display text-[13px] font-semibold text-primary-foreground">{result.subcategory ?? "General"}</span>}
               </div>
               {(!result.category || result.amount == null) && <p className="mb-3 font-display text-xs text-muted-foreground">Some details are missing. You can fill them in next.</p>}
-              <button type="button" onClick={() => openManual(result)} className="w-full rounded-full bg-primary px-4 py-3.5 font-display text-[15px] font-bold text-primary-foreground">Review & save</button>
+              <button type="button" onClick={() => openManual(result)} className="w-full rounded-full bg-primary px-4 py-3.5 font-display text-[15px] font-bold text-primary-foreground">Save</button>
               <div className="mt-2.5 flex gap-2.5">
                 <button type="button" onClick={() => { setResult(null); setHeard(""); void start(); }} className="flex-1 rounded-full border border-border px-4 py-3 font-display text-sm font-semibold">Try again</button>
                 <button type="button" onClick={() => openManual()} className="flex-1 rounded-full border border-border px-4 py-3 font-display text-sm font-semibold">Enter manually</button>
