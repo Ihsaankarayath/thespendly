@@ -7,25 +7,30 @@ import { LandingChart } from "../components/landing-chart";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Spendly - What's Left After Paying Rent?" },
+      { title: "Spendly. What's left after rent." },
       {
         name: "description",
         content:
-          "Plan your rent, bills and savings with Spendly. Start a private budget on your device or explore a sample budget with fictional figures.",
+          "Your month, planned before it begins.",
       },
-      { property: "og:title", content: "Spendly - What's Left After Paying Rent?" },
+      { property: "og:title", content: "Spendly. What's left after rent." },
       {
         property: "og:description",
-        content: "Plan your rent, bills and savings. See what's left until payday.",
+        content: "Your month, planned before it begins.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://www.thespendly.com/" },
+      { property: "og:url", content: "https://thespendly.com" },
+      { property: "og:image", content: "https://thespendly.com/og-spendly-v2.png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      { property: "og:image:alt", content: "Spendly: what's left after paying rent" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Spendly - What's Left After Paying Rent?" },
+      { name: "twitter:title", content: "Spendly. What's left after rent." },
       {
         name: "twitter:description",
-        content: "Plan your rent, bills and savings. See what's left until payday.",
+        content: "Your month, planned before it begins.",
       },
+      { name: "twitter:image", content: "https://thespendly.com/og-spendly-v2.png" },
     ],
     links: [{ rel: "canonical", href: "https://www.thespendly.com/" }],
   }),
