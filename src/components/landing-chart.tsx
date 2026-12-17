@@ -58,7 +58,7 @@ export function LandingChart() {
         <ChartChip icon="train" text="Metro · ₹80" color={categoryColor("Transport")} className="bottom-[18px] left-3" />
         <ChartChip icon="target" text="Goal ₹2,400" color={categoryColor("Personal")} className="bottom-1 right-0" />
       </div>
-      <p className="text-center font-mono text-[11px] text-muted-foreground">Example · fictional figures</p>
+      <p aria-hidden="true" className="text-center font-mono text-[11px] text-muted-foreground">&nbsp;</p>
     </div>
   );
 }
