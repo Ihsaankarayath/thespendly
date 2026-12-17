@@ -7,16 +7,16 @@ import { LandingChart } from "../components/landing-chart";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Spendly. What's left after rent." },
+      { title: "Spendly. Know what's left." },
       {
         name: "description",
         content:
-          "Your month, planned before it begins.",
+          "A calmer way to plan your month, from rent to savings.",
       },
-      { property: "og:title", content: "Spendly. What's left after rent." },
+      { property: "og:title", content: "Spendly. Know what's left." },
       {
         property: "og:description",
-        content: "Your month, planned before it begins.",
+        content: "A calmer way to plan your month, from rent to savings.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://thespendly.com" },
@@ -25,10 +25,10 @@ export const Route = createFileRoute("/")({
       { property: "og:image:height", content: "630" },
       { property: "og:image:alt", content: "Spendly: what's left after paying rent" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Spendly. What's left after rent." },
+      { name: "twitter:title", content: "Spendly. Know what's left." },
       {
         name: "twitter:description",
-        content: "Your month, planned before it begins.",
+        content: "A calmer way to plan your month, from rent to savings.",
       },
       { name: "twitter:image", content: "https://thespendly.com/og-spendly-v2.png" },
     ],
