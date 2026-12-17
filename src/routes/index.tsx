@@ -62,16 +62,14 @@ function Index() {
 
       <section className="mt-[9vh]">
         <h1 className="font-display text-[3.35rem] leading-[1.02] font-bold tracking-[-0.045em]">
-          What&apos;s left
+          What remains
           <br />
-          after paying
-          <br />
-          <span className="text-primary">rent?</span>
+          after <span className="text-primary">rent.</span>
         </h1>
         <p className="mt-5 font-display text-[15px] leading-relaxed text-muted-foreground">
-          Plan your rent, bills and savings.
+          Your month, planned with quiet clarity.
           <br />
-          See what&apos;s left until payday.
+          See what remains until payday.
         </p>
       </section>
 
