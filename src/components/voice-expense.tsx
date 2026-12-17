@@ -11,6 +11,7 @@ import { ExpenseEntryDatePicker } from "./expense-entry-date-picker";
 import { expenseEntryDate, isAllowedExpenseDate } from "@/lib/expense-entry-date";
 import { todayIn } from "@/lib/timezone";
 import { format } from "date-fns";
+import { hasDuplicateExpense } from "@/lib/expense-duplicate";
 
 const SILENCE_MS = 2000;
 const SAMPLES = ["Spent 120 on chai and snacks", "ഓട്ടോയ്ക്ക് 80 രൂപ", "دفعت ٥٠ على القهوة"];
@@ -19,7 +20,7 @@ const MAX_MS = 12_000;
 type Phase = "idle" | "listening" | "thinking";
 
 export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
-  const { addExpense, removeExpense, todayKey, timezone, cloud } = useBudget();
+  const { addExpense, removeExpense, expenses, mode, todayKey, timezone, cloud } = useBudget();
   const parse = useServerFn(parseExpenseVoice);
   const [phase, setPhase] = useState<Phase>("idle");
   const [status, setStatus] = useState("Tap the orb and speak");
@@ -36,6 +37,7 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
   const [mSub, setMSub] = useState("");
   const [fromVoice, setFromVoice] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [duplicate, setDuplicate] = useState<{ amount: number; category: string; date: string } | null>(null);
   const amountRef = useRef<HTMLInputElement | null>(null);
   const rec = useRef<MediaRecorder | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -76,11 +78,15 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     const oldToday = previousToday.current;
+    setDuplicate(null);
     setSelectedDate((date) => date === oldToday ? todayKey : date);
     previousToday.current = todayKey;
   }, [todayKey]);
 
+  useEffect(() => { setDuplicate(null); }, [mode]);
+
   const openManual = (prefill?: Partial<VoiceParse>, msg?: string | null) => {
+    setDuplicate(null);
     setResult(null);
     setMAmt(prefill?.amount != null ? String(prefill.amount) : "");
     setMCat(prefill?.category ?? "");
@@ -215,26 +221,36 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
     }
   };
 
-  const saveManual = async () => {
+  const saveManual = async (allowDuplicate = false, voiceDraft?: VoiceParse) => {
     if (saving) return;
     if (!isAllowedExpenseDate(selectedDate, todayIn(timezone))) {
       setNote("Choose today or a past date.");
       return;
     }
-    const amount = Number(mAmt);
-    if (!(amount > 0) || !mCat) {
+    const amount = voiceDraft ? Number(voiceDraft.amount) : Number(mAmt);
+    const category = voiceDraft ? voiceDraft.category ?? "" : mCat;
+    const subcategory = voiceDraft ? voiceDraft.subcategory ?? "General" : mSub || "General";
+    if (!(amount > 0) || !category) {
+      if (voiceDraft) { openManual(voiceDraft); return; }
       setNote(fromVoice && note ? note : "Enter an amount and choose a category.");
       return;
     }
+    const candidate = { amount, category, date: selectedDate };
+    if (!allowDuplicate && hasDuplicateExpense(expenses, candidate)) {
+      if (voiceDraft) openManual(voiceDraft);
+      setDuplicate(candidate);
+      return;
+    }
     setSaving(true);
-    const id = await addExpense({ amount, category: mCat, name: mSub || "General", date: selectedDate, source: fromVoice ? "voice" : "manual" });
+    const id = await addExpense({ ...candidate, name: subcategory, source: voiceDraft || fromVoice ? "voice" : "manual" });
     setSaving(false);
     if (!id) return;
-    toast.success(`${inr(amount)} added to ${mCat}`, {
+    toast.success(`${inr(amount)} added to ${category}`, {
       duration: 4500,
       action: { label: "Undo", onClick: () => removeExpense(id) },
     });
     setResult(null);
+    setDuplicate(null);
     setManual(false);
     setNote(null);
     setHeard("");
@@ -248,7 +264,7 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
   return (
     <section aria-label="Add expense by voice" className="rounded-[26px] border border-primary/40 bg-card p-4">
       <ExpenseEntryDatePicker value={selectedDate} today={todayKey} timezone={timezone} open={dateOpen}
-        onOpenChange={setDateOpen} onChange={setSelectedDate} disabled={phase !== "idle" || saving} />
+        onOpenChange={setDateOpen} onChange={(date) => { setDuplicate(null); setSelectedDate(date); }} disabled={phase !== "idle" || saving} />
       {!dateOpen && !manual && (
         <div className="py-2 text-center">
           <button
@@ -269,7 +285,7 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
                 {result.category && <span className="rounded-full bg-primary px-3 py-2 font-display text-[13px] font-semibold text-primary-foreground">{result.subcategory ?? "General"}</span>}
               </div>
               {(!result.category || result.amount == null) && <p className="mb-3 font-display text-xs text-muted-foreground">Some details are missing. You can fill them in next.</p>}
-              <button type="button" onClick={() => openManual(result)} className="w-full rounded-full bg-primary px-4 py-3.5 font-display text-[15px] font-bold text-primary-foreground">Save</button>
+              <button type="button" disabled={saving} onClick={() => void saveManual(false, result)} className="w-full rounded-full bg-primary px-4 py-3.5 font-display text-[15px] font-bold text-primary-foreground disabled:opacity-50">{saving ? "Saving…" : "Save"}</button>
               <div className="mt-2.5 flex gap-2.5">
                 <button type="button" onClick={() => { setResult(null); setHeard(""); void start(); }} className="flex-1 rounded-full border border-border px-4 py-3 font-display text-sm font-semibold">Try again</button>
                 <button type="button" onClick={() => openManual()} className="flex-1 rounded-full border border-border px-4 py-3 font-display text-sm font-semibold">Enter manually</button>
@@ -300,19 +316,30 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
           </button>
           {note && <p role="alert" className="mb-3 rounded-xl bg-destructive/10 p-3 font-display text-xs leading-relaxed text-destructive">{note}</p>}
           <label className="block font-display text-[13px] font-semibold">Amount{selectedDate !== todayKey && expenseEntryDate(selectedDate) && ` · ${format(expenseEntryDate(selectedDate)!, "d MMM")}`}
-            <input ref={amountRef} aria-label="Amount" className={`mt-2 w-full rounded-[14px] border bg-background px-3.5 py-3 font-display text-2xl font-bold text-foreground outline-none placeholder:text-muted-foreground/50 ${fromVoice && !mAmt ? "border-destructive" : "border-border"}`} type="number" inputMode="decimal" min="0" step="0.01" placeholder="0" value={mAmt} onChange={(event) => setMAmt(event.target.value)} />
+            <input ref={amountRef} aria-label="Amount" className={`mt-2 w-full rounded-[14px] border bg-background px-3.5 py-3 font-display text-2xl font-bold text-foreground outline-none placeholder:text-muted-foreground/50 ${fromVoice && !mAmt ? "border-destructive" : "border-border"}`} type="number" inputMode="decimal" min="0" step="0.01" placeholder="0" value={mAmt} onChange={(event) => { setDuplicate(null); setMAmt(event.target.value); }} />
           </label>
           <p className={`mb-2 mt-5 font-display text-[13px] font-semibold ${fromVoice && !mCat ? "text-destructive" : ""}`}>Category{!mCat && <span className="font-normal text-muted-foreground"> · pick one</span>}</p>
           <div className="flex flex-wrap gap-2">
-            {CATEGORY_NAMES.map((category) => <button key={category} type="button" onClick={() => { setMCat(category); setMSub(""); }} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 font-display text-[13px] ${mCat === category ? "border-primary bg-primary font-semibold text-primary-foreground" : fromVoice && !mCat ? "border-destructive/60 text-muted-foreground" : "border-border bg-background"}`}><CategoryIcon category={category} className="h-4 w-4" />{category}</button>)}
+            {CATEGORY_NAMES.map((category) => <button key={category} type="button" onClick={() => { setDuplicate(null); setMCat(category); setMSub(""); }} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 font-display text-[13px] ${mCat === category ? "border-primary bg-primary font-semibold text-primary-foreground" : fromVoice && !mCat ? "border-destructive/60 text-muted-foreground" : "border-border bg-background"}`}><CategoryIcon category={category} className="h-4 w-4" />{category}</button>)}
           </div>
           {mCat && (
             <div className="mt-5">
               <p className="mb-2 font-display text-[13px] font-semibold">Sub-category</p>
-              <div className="flex flex-wrap gap-2">{(CATEGORIES[mCat] ?? []).map((subcategory) => <button key={subcategory} type="button" onClick={() => setMSub(subcategory)} className={`rounded-full border px-3 py-2 font-display text-[13px] ${mSub === subcategory ? "border-primary bg-primary font-semibold text-primary-foreground" : "border-border bg-background"}`}>{subcategory}</button>)}</div>
+              <div className="flex flex-wrap gap-2">{(CATEGORIES[mCat] ?? []).map((subcategory) => <button key={subcategory} type="button" onClick={() => { setDuplicate(null); setMSub(subcategory); }} className={`rounded-full border px-3 py-2 font-display text-[13px] ${mSub === subcategory ? "border-primary bg-primary font-semibold text-primary-foreground" : "border-border bg-background"}`}>{subcategory}</button>)}</div>
             </div>
           )}
-          <button type="submit" disabled={saving} className="mt-6 w-full rounded-full bg-primary px-4 py-3.5 font-display text-[15px] font-bold text-primary-foreground disabled:opacity-50">{saving ? "Saving…" : "Save"}</button>
+          {duplicate ? (
+            <div className="mt-6">
+              <div role="alert" className="flex items-start gap-2 rounded-xl border border-warning/40 bg-warning/10 px-3 py-2.5 text-left text-warning">
+                <AppIcon name="alert" className="mt-0.5 h-4 w-4 shrink-0" />
+                <p className="min-w-0 font-display text-xs leading-relaxed">Looks like you already added this: {inr(duplicate.amount)} · {duplicate.category} · {format(expenseEntryDate(duplicate.date)!, "d MMM")}. Add anyway?</p>
+              </div>
+              <div className="mt-3 flex gap-2.5">
+                <button type="button" disabled={saving} onClick={() => setDuplicate(null)} className="flex-1 rounded-full border border-border px-4 py-3 font-display text-sm font-semibold disabled:opacity-50">Cancel</button>
+                <button type="button" disabled={saving} onClick={() => void saveManual(true)} className="flex-1 rounded-full bg-primary px-4 py-3 font-display text-sm font-bold text-primary-foreground disabled:opacity-50">{saving ? "Saving…" : "Add anyway"}</button>
+              </div>
+            </div>
+          ) : <button type="submit" disabled={saving} className="mt-6 w-full rounded-full bg-primary px-4 py-3.5 font-display text-[15px] font-bold text-primary-foreground disabled:opacity-50">{saving ? "Saving…" : "Save"}</button>}
         </form>
       )}
 
