@@ -58,7 +58,7 @@ function Goals() {
       title="Save for the thing."
       lede="A goal without a number is a wish. Give it a target, a date, and a bar that only moves when you actually save."
     >
-      <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+      <div className="secondary-grid grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
         <Card>
           <p className="label-mono text-muted-foreground">New goal</p>
           <div className="mt-8 space-y-6">

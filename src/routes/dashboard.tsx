@@ -54,12 +54,13 @@ function Dashboard() {
         <ThemeButton />
       </div>
 
-      <section className="mb-3.5 rounded-[22px] border border-border bg-card px-0 py-1.5">
+      <div className="home-grid">
+      <section className="home-donut mb-3.5 rounded-[22px] border border-border bg-card px-0 py-1.5">
         <CategoryDonut items={monthExpenses} />
       </section>
 
       {totalIncome > 0 ? (
-        <section className="mb-3.5 rounded-[22px] border border-border bg-card p-4">
+        <section className="home-forecast mb-3.5 rounded-[22px] border border-border bg-card p-4">
           <div className="flex items-start justify-between gap-3">
             <p className="font-display text-[13px] text-muted-foreground">Left after planned spending</p>
             <StatusPill label={leftAfterPlanned < 0 ? "Overspending" : status.label} tone={leftAfterPlanned < 0 ? "bad" : status.tone} />
@@ -113,19 +114,19 @@ function Dashboard() {
           </div>
         </section>
       ) : (
-        <section className="mb-3.5 rounded-[22px] border border-border bg-card p-4">
+        <section className="home-forecast mb-3.5 rounded-[22px] border border-border bg-card p-4">
           <h2 className="font-display text-lg font-semibold">Plan the rest of your month</h2>
           <p className="mt-1.5 font-display text-[13px] leading-relaxed text-muted-foreground">Add your income and next bill to see what you'll have left.</p>
           <Link to="/start" className="mt-3 block rounded-full border border-border px-4 py-3 text-center font-display text-sm font-semibold text-foreground">Set up my budget</Link>
         </section>
       )}
 
-      <section className="mb-3.5 grid grid-cols-2 gap-px overflow-hidden rounded-[22px] border border-border bg-border">
+      <section className="home-stats mb-3.5 grid grid-cols-2 gap-px overflow-hidden rounded-[22px] border border-border bg-border">
         <div className="bg-card p-4"><p className="label-mono text-muted-foreground">Remaining</p><p className={`mt-2 font-display text-xl font-bold ${remaining < 0 ? "text-destructive" : "text-primary"}`}>{inr(remaining)}</p></div>
         <div className="bg-card p-4"><p className="label-mono text-muted-foreground">Savings target</p><p className="mt-2 font-display text-xl font-bold">{inr(savingsGoal)}</p></div>
       </section>
 
-      <section className="rounded-[22px] border border-border bg-card p-4">
+      <section className="home-recent rounded-[22px] border border-border bg-card p-4">
         <div className="mb-1 flex items-center justify-between gap-3">
           <h2 className="font-display text-sm font-semibold">Recent expenses</h2>
           <Link to="/voice" className="rounded-full border border-border px-3 py-1.5 font-display text-xs font-semibold text-primary">+ Expense</Link>
@@ -148,6 +149,7 @@ function Dashboard() {
         )}
         {recent.length > 0 && <Link to="/expenses" className="mt-2 block border-t border-border pt-3 text-center font-display text-xs font-semibold text-primary">View all expenses</Link>}
       </section>
+      </div>
     </PageShell>
   );
 }

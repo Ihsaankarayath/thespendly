@@ -20,7 +20,7 @@ export function LegalPage({
   return (
     <div className="min-h-screen grid-bg">
       <SiteHeader />
-      <main className="mx-auto max-w-5xl px-6 py-16 lg:px-12 lg:py-24">
+      <main className="public-shell legal-shell mx-auto max-w-5xl px-6 py-16 lg:px-12 lg:py-24">
         <p className="label-mono text-primary">{eyebrow}</p>
         <h1 className="mt-5 max-w-4xl font-display text-5xl font-bold sm:text-6xl lg:text-8xl">
           {title}

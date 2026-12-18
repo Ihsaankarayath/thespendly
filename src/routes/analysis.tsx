@@ -126,7 +126,9 @@ function Analysis() {
       </div>
 
       {editingTargets && (
-        <section className="mb-3 rounded-[22px] border border-primary/40 bg-card p-4">
+        <div className="responsive-overlay" onKeyDown={(event) => { if (event.key === "Escape") setEditingTargets(false); }}>
+        <section className="responsive-overlay-card mb-3 rounded-[22px] border border-primary/40 bg-card p-4">
+          <button type="button" onClick={() => setEditingTargets(false)} className="overlay-close font-mono text-xs text-muted-foreground">Close</button>
           <h2 className="font-display text-lg font-semibold">Monthly category targets</h2>
           <p className="mt-1 font-display text-xs text-muted-foreground">{monthLabel(selectedMonth)} · leave blank for no limit</p>
           <div className="mt-3 space-y-2">
@@ -140,6 +142,7 @@ function Analysis() {
           </div>
           <ActionButton onClick={() => void saveTargets()} disabled={savingTargets}>{savingTargets ? "Saving…" : "Save targets"}</ActionButton>
         </section>
+        </div>
       )}
 
       {filtered.length === 0 ? (
@@ -150,7 +153,7 @@ function Analysis() {
           <Link to="/voice" className="mt-5 inline-block rounded-full bg-primary px-5 py-3 font-display text-sm font-semibold text-primary-foreground">Add my first expense</Link>
         </section>
       ) : (
-        <>
+        <div className="analysis-grid">
           <section className="mb-3 rounded-[22px] border border-border bg-card px-0 py-1.5"><CategoryDonut items={filtered} /></section>
           <section className="mb-3 rounded-[22px] border border-border bg-card p-4">
             {groups.map((group) => {
@@ -175,7 +178,7 @@ function Analysis() {
             })}
             {!showPeers && <p className="mt-3 border-t border-border pt-3 font-mono text-[10px] text-muted-foreground">Peer comparison is shown for the current month.</p>}
           </section>
-        </>
+        </div>
       )}
 
       {selectedMonthExpenses.length > 0 && (

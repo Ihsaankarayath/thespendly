@@ -76,7 +76,7 @@ function ProfilePage() {
         <Stat label="Savings streak" value={stats.savingsStreakLabel} />
       </div>
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-3">
+      <div className="secondary-grid mt-12 grid gap-10 lg:grid-cols-3">
         <Card>
           <p className="label-mono text-muted-foreground">Personal information</p>
           <div className="mt-8 space-y-6">

@@ -21,7 +21,7 @@ export function PageShell({
     return (
       <div className="min-h-screen grid-bg">
         <SiteHeader />
-        <main className="mx-auto max-w-[110rem] px-6 py-16 lg:px-12 lg:py-24">
+        <main className="public-shell mx-auto max-w-[110rem] px-6 py-16 lg:px-12 lg:py-24">
           <p className="label-mono text-primary">{eyebrow}</p>
           <h1 className="mt-5 font-display text-5xl font-bold tracking-tighter sm:text-6xl">{title}</h1>
           {lede && <p className="mt-6 max-w-3xl font-serif text-xl leading-relaxed text-muted-foreground">{lede}</p>}
@@ -33,8 +33,8 @@ export function PageShell({
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <main className="mx-auto min-h-screen w-full max-w-[430px] border-x border-border px-[18px] pb-32 pt-[18px] print:max-w-none print:border-0 print:px-0 print:pb-0">
+    <div className={`app-frame min-h-screen bg-background ${path === "/voice" ? "voice-page-frame" : ""}`}>
+      <main className="app-shell mx-auto min-h-screen w-full max-w-[430px] border-x border-border px-[18px] pb-32 pt-[18px] print:max-w-none print:border-0 print:px-0 print:pb-0">
         <MonthRolloverNotice />
         <header className="mb-5 print:mb-4">
           <p className="label-mono text-primary print:hidden">{eyebrow}</p>

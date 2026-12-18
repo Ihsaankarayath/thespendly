@@ -58,7 +58,7 @@ export function GoalDatePicker({
         </Button>
       </PopoverTrigger>
       <PopoverContent
-        className="z-[100] w-auto border-border bg-popover p-0 shadow-xl"
+        className="goal-calendar-popover z-[100] w-auto border-border bg-popover p-0 shadow-xl"
         align="start"
       >
         <Calendar

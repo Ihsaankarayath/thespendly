@@ -133,7 +133,7 @@ function Settings() {
       title="The small switches."
       lede="Appearance, reminders, exports and the reset button you'll want at the start of every month."
     >
-      <div className="grid gap-10 lg:grid-cols-2">
+      <div className="secondary-grid grid gap-10 lg:grid-cols-2">
         <Card>
           <p className="label-mono text-muted-foreground">Appearance</p>
           <div className="mt-5"><AppearanceControl /></div>

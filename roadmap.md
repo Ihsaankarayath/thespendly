@@ -41,3 +41,9 @@
 - [x] Add the above-orb date pill, past-date calendar and dated amount label
 - [x] Use spoken dates when explicitly supplied, preserving the chosen date otherwise
 - [x] Leave saving unchanged without adding a duplicate warning, as confirmed
+
+## Tablet and laptop layouts
+- [x] Expand the shared shell and replace laptop bottom tabs with a fixed slim rail
+- [x] Adapt the first screen, setup, Home, Analysis, Reports and More grids
+- [x] Center larger-screen entry and supporting overlays and notifications
+- [x] Review automatic build results without tests, screenshots or preview checks

@@ -61,7 +61,7 @@ function History() {
   if (expenses.length === 0) {
     return (
       <PageShell eyebrow="Your records" title="Reports">
-        <section className="rounded-[22px] border border-border bg-card px-4 py-12 text-center">
+        <section className="reports-empty rounded-[22px] border border-border bg-card px-4 py-12 text-center">
           <AppIcon name="file" className="mx-auto h-14 w-14 text-muted-foreground" />
           <h2 className="mt-4 font-display text-lg font-semibold">No reports yet</h2>
           <p className="mt-1.5 font-display text-[13px] text-muted-foreground">Your first report will appear after you add an expense.</p>
@@ -74,6 +74,8 @@ function History() {
 
   return (
     <PageShell eyebrow="Your records" title="Reports">
+      <div className="reports-grid">
+      <div className="reports-controls">
       <p className="font-display text-[13px] text-muted-foreground">{data.sample ? "Sample budget" : "Personal budget"}</p>
       <p className="label-mono mb-2 mt-5 text-muted-foreground">Report type</p>
       <span className="inline-block rounded-full border border-primary bg-primary px-3 py-2 font-display text-[13px] font-semibold text-primary-foreground">Monthly statement</span>
@@ -93,11 +95,15 @@ function History() {
         {(["PDF", "CSV"] as const).map((item) => <button key={item} type="button" onClick={() => setFormat(item)} className={`flex-1 rounded-full py-2.5 font-display text-sm font-semibold ${format === item ? "bg-secondary text-foreground" : "text-muted-foreground"}`}>{item}</button>)}
       </div>
 
-      <StatementDocument data={data} compact />
-
+      </div>
+      <div className="reports-preview"><StatementDocument data={data} compact /></div>
+      <div className="reports-download">
       <button type="button" onClick={() => format === "CSV" ? downloadStatementCsv(data) : void downloadStatementPdf(data, profile.name)} className="mt-4 w-full rounded-full bg-primary px-5 py-3.5 font-display text-[15px] font-bold text-primary-foreground">Download {data.sample ? "sample " : ""}{format}</button>
       <p className="mt-2 text-center font-mono text-[10px] text-muted-foreground">{data.sample ? "spendly-sample-statement" : "spendly-statement"}-{selectedMonth}.{format.toLowerCase()}</p>
       <Link to="/statement/$month" params={{ month: selectedMonth }} className="mt-3 block text-center font-display text-xs font-semibold text-primary">Open full statement</Link>
+
+      </div>
+      </div>
 
       <section className="mt-8 rounded-[22px] border border-border bg-card p-4">
         <div className="flex items-center justify-between gap-3"><h2 className="font-display text-sm font-semibold">History & trend</h2><button type="button" onClick={exportHistory} className="font-display text-xs font-semibold text-primary">Download CSV</button></div>

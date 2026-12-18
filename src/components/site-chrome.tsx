@@ -38,7 +38,7 @@ export function AppBottomNav() {
       key={item.to}
       to={item.to}
       aria-current={isActive(item.to) ? "page" : undefined}
-      className={`flex flex-1 flex-col items-center gap-1 px-1 py-1 font-display text-[11px] ${isActive(item.to) ? "font-bold text-foreground" : "text-muted-foreground"}`}
+      className={`app-nav-item flex flex-1 flex-col items-center gap-1 px-1 py-1 font-display text-[11px] ${isActive(item.to) ? "font-bold text-foreground" : "text-muted-foreground"}`}
     >
       <AppIcon name={item.icon} className="h-6 w-6" />
       {item.label}
@@ -46,9 +46,9 @@ export function AppBottomNav() {
   );
 
   return (
-    <nav aria-label="Budget navigation" className="fixed bottom-0 left-1/2 z-50 flex w-full max-w-[430px] -translate-x-1/2 items-end justify-around border-x border-t border-border bg-card px-1.5 pb-[calc(8px+env(safe-area-inset-bottom))] pt-2 print:hidden">
+    <nav aria-label="Budget navigation" className="app-navigation fixed bottom-0 left-1/2 z-50 flex w-full max-w-[430px] -translate-x-1/2 items-end justify-around border-x border-t border-border bg-card px-1.5 pb-[calc(8px+env(safe-area-inset-bottom))] pt-2 print:hidden">
       {APP_TABS.slice(0, 2).map(tab)}
-      <Link to="/voice" aria-label="Add an expense" className="mx-2 -mt-8 grid h-[58px] w-[58px] shrink-0 place-items-center rounded-full bg-foreground text-3xl text-background shadow-xl">
+      <Link to="/voice" aria-label="Add an expense" className="app-nav-add mx-2 -mt-8 grid h-[58px] w-[58px] shrink-0 place-items-center rounded-full bg-foreground text-3xl text-background shadow-xl">
         +
       </Link>
       {APP_TABS.slice(2).map(tab)}
@@ -65,7 +65,7 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/85 backdrop-blur print:hidden">
-      <div className="mx-auto grid max-w-[110rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-6 py-4 lg:px-12">
+      <div className="public-shell mx-auto grid max-w-[110rem] grid-cols-[minmax(0,1fr)_auto] items-center gap-4 px-6 py-4 lg:px-12">
         <Link to="/" className="min-w-0 font-display text-xl font-bold tracking-tight">
           Spendly<span className="text-primary">.</span>
         </Link>
@@ -146,7 +146,7 @@ export function SiteFooter() {
 
   return (
     <footer className="border-t border-border print:hidden">
-      <div className="mx-auto max-w-[110rem] px-6 py-12 lg:px-12">
+      <div className="public-shell mx-auto max-w-[110rem] px-6 py-12 lg:px-12">
         <div className="grid gap-8 sm:grid-cols-2">
           <div>
             <p className="font-display text-2xl font-bold tracking-tight">

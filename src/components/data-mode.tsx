@@ -7,7 +7,7 @@ export function SampleBudgetBanner() {
 
   return (
     <div className="border-b border-primary/40 bg-primary/10 px-4 py-3 print:hidden">
-      <div className="mx-auto flex max-w-[398px] flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+      <div className="sample-banner-content mx-auto flex max-w-[398px] flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
         <p className="font-mono text-xs leading-relaxed text-foreground">
           <strong className="text-primary">Sample budget.</strong> Fictional figures. Changes stay in
           this demo.

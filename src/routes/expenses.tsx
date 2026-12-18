@@ -147,7 +147,7 @@ function Expenses() {
       title="Every rupee, filed."
       lede="Every category, each with the sub-categories you actually use. Add what you plan to spend, correct it when reality disagrees."
     >
-      <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr]">
+      <div className="secondary-grid grid gap-10 lg:grid-cols-[0.85fr_1.15fr]">
         <div className="space-y-6">
         <button
           type="button"

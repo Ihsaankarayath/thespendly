@@ -57,7 +57,7 @@ function StartBudget() {
   };
 
   return (
-    <main className="mx-auto min-h-screen max-w-[430px] border-x border-border px-5 py-5">
+    <main className="setup-shell mx-auto min-h-screen max-w-[430px] border-x border-border px-5 py-5">
       <header className="flex items-center justify-between">
         <span className="font-display text-xl font-bold tracking-tight">
           Spendly<span className="text-primary">.</span>
@@ -70,7 +70,7 @@ function StartBudget() {
         </Link>
       </header>
 
-      <form onSubmit={submit} className="mt-10" noValidate>
+      <form onSubmit={submit} className="setup-card mt-10" noValidate>
         <span className="inline-flex rounded-full bg-primary/10 px-3 py-1.5 font-mono text-[11px] text-primary">
           Saved on this device
         </span>

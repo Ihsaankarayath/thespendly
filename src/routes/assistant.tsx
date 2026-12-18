@@ -124,7 +124,7 @@ function Assistant() {
       title="Ask your own money."
       lede="Not another chatbot. It reads the budget you built on this device and answers with your figures."
     >
-      <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
+      <div className="secondary-grid grid gap-10 lg:grid-cols-[1.2fr_0.8fr]">
         <Card className="flex min-h-[32rem] flex-col">
           <div className="flex-1 space-y-6">
             {thread.map((m, i) => (

@@ -262,7 +262,7 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <section aria-label="Add expense by voice" className="rounded-[26px] border border-primary/40 bg-card p-4">
+    <section aria-label="Add expense by voice" className="voice-panel rounded-[26px] border border-primary/40 bg-card p-4">
       <ExpenseEntryDatePicker value={selectedDate} today={todayKey} timezone={timezone} open={dateOpen}
         onOpenChange={setDateOpen} onChange={(date) => { setDuplicate(null); setSelectedDate(date); }} disabled={phase !== "idle" || saving} />
       {!dateOpen && !manual && (
@@ -343,7 +343,7 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
         </form>
       )}
 
-      {!dateOpen && shortcutOpen && <div className="mt-5 border-t border-border pt-4 text-left"><VoiceShortcutGuide /></div>}
+      {!dateOpen && shortcutOpen && <div className="responsive-overlay mt-5 border-t border-border pt-4 text-left"><div className="responsive-overlay-card"><button type="button" onClick={() => setShortcutOpen(false)} className="overlay-close font-mono text-xs text-muted-foreground">Close</button><VoiceShortcutGuide /></div></div>}
     </section>
   );
 }

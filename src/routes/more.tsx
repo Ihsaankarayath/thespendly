@@ -43,8 +43,9 @@ function More() {
         <span className="min-w-0 flex-1"><strong className="block font-display text-sm">Voice shortcut</strong><span className="mt-1 block font-display text-xs text-muted-foreground">Add expenses by voice from your home screen</span></span>
         <span className="text-muted-foreground">›</span>
       </button>
-      {shortcutOpen && <div className="mb-3.5"><VoiceShortcutGuide /></div>}
+      {shortcutOpen && <div className="responsive-overlay" onKeyDown={(event) => { if (event.key === "Escape") setShortcutOpen(false); }}><div className="responsive-overlay-card mb-3.5"><button type="button" onClick={() => setShortcutOpen(false)} className="overlay-close font-mono text-xs text-muted-foreground">Close</button><VoiceShortcutGuide /></div></div>}
 
+      <div className="more-grid">
       <section className="mb-5 rounded-[22px] border border-border bg-card px-4 py-1">
         {ROWS.map((row) => (
           <Link key={row.to} to={row.to} className="flex items-center gap-3 border-t border-border py-3 first:border-0">
@@ -55,6 +56,7 @@ function More() {
         ))}
       </section>
 
+      <div>
       <p className="mb-2 px-1 font-display text-[13px] text-muted-foreground">Appearance</p>
       <div className="mb-5"><AppearanceControl /></div>
 
@@ -77,6 +79,8 @@ function More() {
       ) : (
         <Link to="/" className="block rounded-full border border-border px-5 py-3.5 text-center font-display text-sm font-semibold text-muted-foreground">Back to start</Link>
       )}
+      </div>
+      </div>
     </PageShell>
   );
 }

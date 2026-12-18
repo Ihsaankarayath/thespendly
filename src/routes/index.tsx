@@ -44,7 +44,7 @@ function Index() {
   if (user) return <Navigate to="/dashboard" replace />;
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-[430px] flex-col border-x border-border px-5 py-5">
+    <main className="landing-shell mx-auto flex min-h-screen max-w-[430px] flex-col border-x border-border px-5 py-5">
       <header className="flex items-center justify-between">
         <span className="font-display text-xl font-bold tracking-tight">
           Spendly<span className="text-primary">.</span>
@@ -60,8 +60,8 @@ function Index() {
         </div>
       </header>
 
-      <section className="mt-[9vh]">
-        <h1 className="font-display text-[3.35rem] leading-[1.02] font-bold tracking-[-0.045em]">
+      <section className="landing-copy mt-[9vh]">
+        <h1 className="landing-headline font-display text-[3.35rem] leading-[1.02] font-bold tracking-[-0.045em]">
           What remains
           <br />
           after <span className="text-primary">rent.</span>
@@ -75,7 +75,7 @@ function Index() {
 
       <LandingChart />
 
-      <div className="mt-auto space-y-3 pt-3 pb-5">
+      <div className="landing-actions mt-auto space-y-3 pt-3 pb-5">
         <Link
           to="/start"
           className="block rounded-full bg-primary px-5 py-4 text-center font-display text-[15px] font-bold text-primary-foreground transition-opacity hover:opacity-90"

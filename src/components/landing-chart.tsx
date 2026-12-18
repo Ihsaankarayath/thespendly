@@ -26,8 +26,8 @@ function ChartChip({ icon, text, color, className }: { icon: AppIconName; text: 
 export function LandingChart() {
   let angle = -1.2;
   return (
-    <div className="flex flex-1 flex-col items-center justify-center py-3">
-      <div className="relative h-[310px] w-full max-w-[340px]">
+    <div className="landing-chart flex flex-1 flex-col items-center justify-center py-3">
+      <div className="landing-chart-art relative h-[310px] w-full max-w-[340px]">
         <svg viewBox="0 0 220 220" className="absolute left-1/2 top-1/2 h-[236px] w-[236px] -translate-x-1/2 -translate-y-1/2" aria-label="Example budget chart" role="img">
           {slices.map((slice) => {
             const start = angle + 0.01;

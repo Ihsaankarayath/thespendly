@@ -37,7 +37,7 @@ function Planner() {
       title="Build the month."
       lede="Put every rupee coming in on the table, set what you want to keep, and Spendly tells you where you stand before the month starts spending you."
     >
-      <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="secondary-grid grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
         <Card>
           <p className="label-mono text-muted-foreground">Money coming in</p>
           <div className="mt-8 grid gap-6 sm:grid-cols-2">
