@@ -47,3 +47,8 @@
 - [x] Adapt the first screen, setup, Home, Analysis, Reports and More grids
 - [x] Center larger-screen entry and supporting overlays and notifications
 - [x] Review automatic build results without tests, screenshots or preview checks
+
+## Desktop navigation alignment
+- [x] Investigate clipping, translations, offsets and desktop breakpoint behavior
+- [x] Replace detached desktop navigation with a shared 96px sticky grid from 1024px
+- [x] Check Home, Analysis, Reports and More at all requested widths in Chromium and WebKit, and compare mobile layouts
