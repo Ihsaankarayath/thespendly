@@ -1,3 +1,4 @@
+import { moneyDecimal } from "@/lib/money";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageShell, ActionButton } from "../components/ui-kit";
@@ -49,7 +50,7 @@ function History() {
   const best = [...rows].sort((a, b) => b.savings - a.savings)[0];
 
   const exportHistory = () => {
-    const lines = [`Month,Budget,Expenses,Savings${data.sample ? ",is_sample" : ""}`].concat(rows.map((row) => `${row.month},${row.budget},${row.expenses},${row.savings}${data.sample ? ",true" : ""}`));
+    const lines = [`Month,Budget,Expenses,Savings${data.sample ? ",is_sample" : ""}`].concat(rows.map((row) => `${row.month},${moneyDecimal(row.budget)},${moneyDecimal(row.expenses)},${moneyDecimal(row.savings)}${data.sample ? ",true" : ""}`));
     const url = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/csv" }));
     const anchor = document.createElement("a");
     anchor.href = url;

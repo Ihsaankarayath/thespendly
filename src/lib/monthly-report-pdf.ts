@@ -1,3 +1,4 @@
+import { formatMoney } from "./money";
 /**
  * Server-side generator for the Monthly Report PDF.
  *
@@ -33,8 +34,7 @@ const INK = rgb(0.08, 0.09, 0.09);
 const MUTED = rgb(0.45, 0.47, 0.47);
 const LINE = rgb(0.85, 0.86, 0.86);
 
-const money = (n: number) =>
-  `Rs ${Math.round(n).toLocaleString("en-IN")}`;
+const money = (n: number) => formatMoney(n, "Rs ");
 
 export async function buildMonthlyReportPdf(opts: {
   name: string;

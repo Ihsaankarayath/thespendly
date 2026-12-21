@@ -1,3 +1,4 @@
+import { parseMoneyInput, moneyPercent } from "@/lib/money";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageShell, Card, Field, ActionButton } from "../components/ui-kit";
@@ -43,7 +44,7 @@ function Goals() {
   const [editDeadline, setEditDeadline] = useState("");
 
   const create = () => {
-    const targetAmount = Number(target);
+    const targetAmount = parseMoneyInput(target) ?? 0;
     if (!name || targetAmount <= 0) return;
     addGoal({ name, target: targetAmount, saved: 0, deadline: deadline || "No deadline" });
     setName("");
@@ -72,7 +73,7 @@ function Goals() {
             <Field
               label="Target amount (₹)"
               value={target}
-              onChange={(value) => setTarget(value === "" ? "" : String(Math.max(0, Number(value) || 0)))}
+              onChange={setTarget}
               placeholder="80000"
               min={0}
             />
@@ -91,7 +92,7 @@ function Goals() {
 
         <div className="space-y-6">
           {goals.map((g) => {
-            const pct = Math.min(100, (g.saved / g.target) * 100);
+            const pct = Math.min(100, moneyPercent(g.saved, g.target));
             return (
               <Card key={g.id}>
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
@@ -154,7 +155,7 @@ function Goals() {
                     {pct.toFixed(0)}% · {inr(Math.max(0, g.target - g.saved))} to go
                   </span>
                   <div className="flex gap-2">
-                    {[500, 1000, 3500].map((amt) => (
+                    {[50000, 100000, 350000].map((amt) => (
                       <button
                         key={amt}
                         onClick={() => contribute(g.id, amt)}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { CATEGORIES, CATEGORY_NAMES, inr, useBudget } from "@/lib/budget-store";
+import { moneyInput, parseMoneyInput, sanitizeMoneyInput } from "@/lib/money";
 import { parseExpenseVoice, type VoiceParse } from "@/lib/voice-expense.functions";
 import { blobToWavBase64 } from "@/lib/wav";
 import { createVoiceSilenceDetector } from "@/lib/voice-silence";
@@ -88,7 +89,7 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
   const openManual = (prefill?: Partial<VoiceParse>, msg?: string | null) => {
     setDuplicate(null);
     setResult(null);
-    setMAmt(prefill?.amount != null ? String(prefill.amount) : "");
+    setMAmt(prefill?.amount != null ? moneyInput(prefill.amount) : "");
     setMCat(prefill?.category ?? "");
     setMSub(prefill?.subcategory ?? (prefill?.category ? "General" : ""));
     setNote(msg ?? null);
@@ -227,7 +228,7 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
       setNote("Choose today or a past date.");
       return;
     }
-    const amount = voiceDraft ? Number(voiceDraft.amount) : Number(mAmt);
+    const amount = voiceDraft ? voiceDraft.amount ?? 0 : parseMoneyInput(mAmt) ?? 0;
     const category = voiceDraft ? voiceDraft.category ?? "" : mCat;
     const subcategory = voiceDraft ? voiceDraft.subcategory ?? "General" : mSub || "General";
     if (!(amount > 0) || !category) {
@@ -316,7 +317,7 @@ export function VoiceExpensePanel({ onDone }: { onDone: () => void }) {
           </button>
           {note && <p role="alert" className="mb-3 rounded-xl bg-destructive/10 p-3 font-display text-xs leading-relaxed text-destructive">{note}</p>}
           <label className="block font-display text-[13px] font-semibold">Amount{selectedDate !== todayKey && expenseEntryDate(selectedDate) && ` · ${format(expenseEntryDate(selectedDate)!, "d MMM")}`}
-            <input ref={amountRef} aria-label="Amount" className={`mt-2 w-full rounded-[14px] border bg-background px-3.5 py-3 font-display text-2xl font-bold text-foreground outline-none placeholder:text-muted-foreground/50 ${fromVoice && !mAmt ? "border-destructive" : "border-border"}`} type="number" inputMode="decimal" min="0" step="0.01" placeholder="0" value={mAmt} onChange={(event) => { setDuplicate(null); setMAmt(event.target.value); }} />
+            <input ref={amountRef} aria-label="Amount" className={`mt-2 w-full rounded-[14px] border bg-background px-3.5 py-3 font-display text-2xl font-bold text-foreground outline-none placeholder:text-muted-foreground/50 ${fromVoice && !mAmt ? "border-destructive" : "border-border"}`} type="text" inputMode="decimal" placeholder="0" value={mAmt} onChange={(event) => { setDuplicate(null); setMAmt(sanitizeMoneyInput(event.target.value)); }} />
           </label>
           <p className={`mb-2 mt-5 font-display text-[13px] font-semibold ${fromVoice && !mCat ? "text-destructive" : ""}`}>Category{!mCat && <span className="font-normal text-muted-foreground"> · pick one</span>}</p>
           <div className="flex flex-wrap gap-2">

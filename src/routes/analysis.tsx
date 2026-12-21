@@ -1,3 +1,4 @@
+import { moneyInput, parseMoneyInput, sanitizeMoneyInput, moneyPercent, moneyAtLeastPercent } from "@/lib/money";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
@@ -55,7 +56,7 @@ function Analysis() {
 
   useEffect(() => {
     const draft: Record<string, string> = {};
-    for (const category of Object.keys(CATEGORIES)) draft[category] = monthTargets[category] ? String(monthTargets[category]) : "";
+    for (const category of Object.keys(CATEGORIES)) draft[category] = monthTargets[category] ? moneyInput(monthTargets[category]) : "";
     setTargetDraft(draft);
   }, [selectedMonth, mode, categoryTargets]);
 
@@ -93,7 +94,7 @@ function Analysis() {
     setSavingTargets(true);
     let success = true;
     for (const category of Object.keys(CATEGORIES)) {
-      const amount = Number(targetDraft[category] ?? 0);
+      const amount = parseMoneyInput(targetDraft[category] ?? "") ?? 0;
       const previous = monthTargets[category] ?? 0;
       if (amount !== previous && !(await setCategoryTarget(selectedMonth, category, Math.max(0, amount)))) success = false;
     }
@@ -136,7 +137,7 @@ function Analysis() {
               <label key={category} className="flex items-center gap-3 border-t border-border py-2 first:border-0">
                 <CategoryIcon category={category} className="h-5 w-5 shrink-0" />
                 <span className="min-w-0 flex-1 truncate font-display text-sm">{category}</span>
-                <input aria-label={`${category} target`} type="number" inputMode="decimal" min="0" placeholder="0" value={targetDraft[category] ?? ""} onChange={(event) => setTargetDraft((draft) => ({ ...draft, [category]: event.target.value }))} className="w-24 rounded-xl border border-border bg-background px-3 py-2 font-display text-sm text-foreground placeholder:text-muted-foreground/50" />
+                <input aria-label={`${category} target`} type="text" inputMode="decimal" min="0" placeholder="0" value={targetDraft[category] ?? ""} onChange={(event) => setTargetDraft((draft) => ({ ...draft, [category]: sanitizeMoneyInput(event.target.value) }))} className="w-24 rounded-xl border border-border bg-background px-3 py-2 font-display text-sm text-foreground placeholder:text-muted-foreground/50" />
               </label>
             ))}
           </div>
@@ -159,8 +160,8 @@ function Analysis() {
             {groups.map((group) => {
               const target = period === "Month" ? monthTargets[group.category] ?? 0 : 0;
               const ratio = target > 0 ? group.amount / target : group.amount / (target > 0 ? target : max);
-              const approaching = target > 0 && ratio >= 0.8 && ratio <= 1;
-              const over = target > 0 && ratio > 1;
+              const approaching = target > 0 && moneyAtLeastPercent(group.amount, target, 80) && group.amount <= target;
+              const over = target > 0 && group.amount > target;
               const barColor = over ? "var(--destructive)" : approaching ? "var(--warning)" : categoryColor(group.category);
               const peer = showPeers ? peerBy.get(group.category) : undefined;
               return (
@@ -170,7 +171,7 @@ function Analysis() {
                     <strong className="shrink-0 font-display text-sm">{inr(group.amount)}</strong>
                   </div>
                   <div className="mt-2 h-1 overflow-hidden rounded-full bg-secondary"><div className="h-full rounded-full" style={{ width: `${Math.min(100, Math.max(0, ratio * 100))}%`, background: barColor }} /></div>
-                  <div className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[10px] text-muted-foreground"><span>{target > 0 ? `${inr(target)} target` : `${Math.round((group.amount / Math.max(1, total)) * 100)}% of spending`}</span>{target > 0 && <span>{Math.round(ratio * 100)}%</span>}</div>
+                  <div className="mt-1.5 flex items-center justify-between gap-2 font-mono text-[10px] text-muted-foreground"><span>{target > 0 ? `${inr(target)} target` : `${moneyPercent(group.amount, total)}% of spending`}</span>{target > 0 && <span>{moneyPercent(group.amount, target)}%</span>}</div>
                   {(approaching || over) && <p className={`mt-2 rounded-lg px-2.5 py-1.5 font-display text-[11px] ${over ? "bg-destructive/10 text-destructive" : "bg-warning/10 text-warning"}`}>{over ? `Over target by ${inr(group.amount - target)}` : `Approaching target · ${inr(target - group.amount)} left`}</p>}
                   {showPeers && <p className="mt-2 font-mono text-[10px] leading-relaxed text-muted-foreground">{peer && peer.students >= 3 ? `Peer average ${inr(peer.average)} · ${peer.students >= 3 ? `${peer.students} opted in` : ""}` : "Peer average appears when enough people have opted in."}</p>}
                 </div>

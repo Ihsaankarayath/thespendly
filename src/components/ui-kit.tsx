@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import { useEffect, useState } from "react";
+import { moneyInput, parseMoneyInput, sanitizeMoneyInput } from "@/lib/money";
 import { useRouterState } from "@tanstack/react-router";
 import { AppBottomNav, SiteFooter, SiteHeader } from "./site-chrome";
 import { MonthRolloverNotice } from "./month-rollover-notice";
@@ -83,17 +85,26 @@ export function Field({
   min?: number;
 }) {
   const isNumber = type === "number";
-  // Show 0 as a grey placeholder, not a real editable value
-  const displayValue = isNumber && (value === 0 || value === "0") ? "" : value;
+  const [amountDraft, setAmountDraft] = useState(typeof value === "number" ? moneyInput(value) : value);
+  useEffect(() => {
+    if (isNumber && typeof value === "number") setAmountDraft((current) =>
+      (parseMoneyInput(current) ?? 0) === value ? current : moneyInput(value));
+  }, [value, isNumber]);
+  const displayValue = isNumber && typeof value === "number" ? amountDraft : value;
   return (
     <label className="block">
       <span className="label-mono text-muted-foreground">{label}</span>
       <input
-        type={type}
+        type={isNumber ? "text" : type}
+        inputMode={isNumber ? "decimal" : undefined}
         min={min}
         value={displayValue}
         placeholder={placeholder ?? (isNumber ? "0" : undefined)}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => {
+          const next = isNumber ? sanitizeMoneyInput(e.target.value) : e.target.value;
+          if (isNumber) setAmountDraft(next);
+          onChange(next);
+        }}
         className="mt-2 w-full rounded-[14px] border border-border bg-card px-3.5 py-3 font-display text-base text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
       />
     </label>

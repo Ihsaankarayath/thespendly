@@ -1,3 +1,4 @@
+import { parseMoneyInput, sanitizeMoneyInput } from "@/lib/money";
 import { createFileRoute, Link, Navigate, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useBudget } from "../lib/budget-store";
@@ -38,8 +39,8 @@ function StartBudget() {
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
-    const income = Number(monthlyIncome);
-    const bill = nextBill === "" ? 0 : Number(nextBill);
+    const income = parseMoneyInput(monthlyIncome) ?? 0;
+    const bill = nextBill === "" ? 0 : parseMoneyInput(nextBill) ?? 0;
     if (!Number.isFinite(income) || income <= 0) {
       setMessage("Enter your monthly income to continue.");
       return;
@@ -82,12 +83,12 @@ function StartBudget() {
         <label className="mt-8 block font-display text-sm font-medium">
           Monthly income (₹)
           <input
-            type="number"
+            type="text"
             inputMode="decimal"
             min="0"
             step="0.01"
             value={monthlyIncome}
-            onChange={(event) => setMonthlyIncome(event.target.value)}
+            onChange={(event) => setMonthlyIncome(sanitizeMoneyInput(event.target.value))}
             placeholder="0"
             className="mt-2 w-full rounded-xl border border-border bg-card px-4 py-3.5 font-display text-base text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
           />
@@ -106,12 +107,12 @@ function StartBudget() {
         <label className="mt-5 block font-display text-sm font-medium">
           Next bill <span className="font-normal text-muted-foreground">(optional)</span>
           <input
-            type="number"
+            type="text"
             inputMode="decimal"
             min="0"
             step="0.01"
             value={nextBill}
-            onChange={(event) => setNextBill(event.target.value)}
+            onChange={(event) => setNextBill(sanitizeMoneyInput(event.target.value))}
             placeholder="0"
             className="mt-2 w-full rounded-xl border border-border bg-card px-4 py-3.5 font-display text-base text-foreground outline-none placeholder:text-muted-foreground/50 focus:border-primary"
           />

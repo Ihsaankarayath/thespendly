@@ -1,3 +1,4 @@
+import { rupeesToPaise } from "@/lib/money";
 /**
  * Automated monthly report email.
  *
@@ -153,14 +154,14 @@ export const Route = createFileRoute("/api/public/hooks/monthly-report")({
               const inMonth = (txns ?? []).filter((t) => t.occurred_on.slice(0, 7) === key);
               const income = inMonth
                 .filter((t) => t.type === "income")
-                .reduce((s, t) => s + Number(t.amount), 0);
+                .reduce((s, t) => s + rupeesToPaise(t.amount), 0);
               const expenses = inMonth
                 .filter((t) => t.type === "expense")
-                .reduce((s, t) => s + Number(t.amount), 0);
+                .reduce((s, t) => s + rupeesToPaise(t.amount), 0);
               const planned = (budgets ?? []).find(
                 (b) => `${b.year}-${pad(b.month)}` === key,
               )?.total_budget;
-              const budget = Number(planned ?? 0) > 0 ? Number(planned) : income;
+              const budget = rupeesToPaise(planned ?? 0) > 0 ? rupeesToPaise(planned) : income;
               return { month: monthLabel(key), budget, expenses, savings: budget - expenses };
             });
 
@@ -171,7 +172,7 @@ export const Route = createFileRoute("/api/public/hooks/monthly-report")({
                   date: t.occurred_on,
                   name: sub?.name ?? t.description ?? "Expense",
                   category: cat?.name ?? "Uncategorised",
-                amount: Number(t.amount),
+                amount: rupeesToPaise(t.amount),
               };
             });
             const days = groupByDay(dayItems);

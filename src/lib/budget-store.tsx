@@ -10,12 +10,14 @@ import {
 } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { databaseMoney, formatMoney, rupeesToPaise } from "./money";
 import { useAuth } from "./auth";
 import { deviceTimeZone, isValidTimeZone, zonedNow, isoDate, monthKey } from "./timezone";
 import {
   clearGuestBudget,
   countGuestEntries,
   localBudgetKey,
+  upgradeLocalMoney,
   type GuestBudgetSnapshot,
 } from "./guest-budget";
 
@@ -68,23 +70,23 @@ const emptyIncome: Income = {
 };
 
 const demoIncome: Income = {
-  allowance: 14000,
-  scholarship: 2000,
-  parents: 1500,
-  partTime: 500,
-  savingsTarget: 2400,
+  allowance: 1400000,
+  scholarship: 200000,
+  parents: 150000,
+  partTime: 50000,
+  savingsTarget: 240000,
 };
 
 const demoSeed: { id: string; name: string; category: string; amount: number; day: number }[] = [
-  { id: "e1", name: "Rent", category: "Accommodation", amount: 8000, day: 1 },
-  { id: "e2", name: "Canteen", category: "Food", amount: 2600, day: 2 },
-  { id: "e3", name: "Restaurants", category: "Food", amount: 1400, day: 9 },
-  { id: "e4", name: "Metro", category: "Transport", amount: 900, day: 5 },
-  { id: "e5", name: "Bus", category: "Transport", amount: 600, day: 12 },
-  { id: "e6", name: "Internet", category: "Bills", amount: 500, day: 3 },
-  { id: "e7", name: "Books", category: "Education", amount: 700, day: 8 },
-  { id: "e8", name: "Movies", category: "Entertainment", amount: 850, day: 15 },
-  { id: "e9", name: "Clothes", category: "Personal", amount: 1200, day: 18 },
+  { id: "e1", name: "Rent", category: "Accommodation", amount: 800000, day: 1 },
+  { id: "e2", name: "Canteen", category: "Food", amount: 260000, day: 2 },
+  { id: "e3", name: "Restaurants", category: "Food", amount: 140000, day: 9 },
+  { id: "e4", name: "Metro", category: "Transport", amount: 90000, day: 5 },
+  { id: "e5", name: "Bus", category: "Transport", amount: 60000, day: 12 },
+  { id: "e6", name: "Internet", category: "Bills", amount: 50000, day: 3 },
+  { id: "e7", name: "Books", category: "Education", amount: 70000, day: 8 },
+  { id: "e8", name: "Movies", category: "Entertainment", amount: 85000, day: 15 },
+  { id: "e9", name: "Clothes", category: "Personal", amount: 120000, day: 18 },
 ];
 
 function normalizeExpenseSubcategory(expense: Expense): Expense {
@@ -113,12 +115,12 @@ function makeDemoExpenses(now = new Date()): Expense[] {
 }
 
 const demoGoals: Goal[] = [
-  { id: "g1", name: "New Laptop", target: 80000, saved: 28000, deadline: "December 2026" },
-  { id: "g2", name: "Emergency Fund", target: 20000, saved: 9500, deadline: "March 2027" },
-  { id: "g3", name: "Trip", target: 12000, saved: 4200, deadline: "October 2026" },
+  { id: "g1", name: "New Laptop", target: 8000000, saved: 2800000, deadline: "December 2026" },
+  { id: "g2", name: "Emergency Fund", target: 2000000, saved: 950000, deadline: "March 2027" },
+  { id: "g3", name: "Trip", target: 1200000, saved: 420000, deadline: "October 2026" },
 ];
 
-const DEMO_HISTORY_TOTALS = [15000, 16200, 13500, 14800, 12900, 15600];
+const DEMO_HISTORY_TOTALS = [1500000, 1620000, 1350000, 1480000, 1290000, 1560000];
 
 /** Demo month-over-month history labelled with the 5 real months before today. */
 export function makeHistory(now = new Date()): MonthRecord[] {
@@ -127,7 +129,7 @@ export function makeHistory(now = new Date()): MonthRecord[] {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     out.push({
       month: MONTHS[d.getMonth()],
-      budget: 18000,
+      budget: 1800000,
       expenses: DEMO_HISTORY_TOTALS[(5 - i) % DEMO_HISTORY_TOTALS.length],
     });
   }
@@ -260,13 +262,14 @@ function persisted<T>(key: string, fallback: T): T {
 }
 
 function readGuestBudget(): GuestBudgetSnapshot {
+  upgradeLocalMoney(window.localStorage, "guest");
   return {
-    income: persisted("spendly.income", emptyIncome),
-    expenses: persisted<Expense[]>("spendly.expenses", []).map(normalizeExpenseSubcategory),
-    goals: persisted("spendly.goals", []),
+    income: persisted(localBudgetKey("guest", "income"), emptyIncome),
+    expenses: persisted<Expense[]>(localBudgetKey("guest", "expenses"), []).map(normalizeExpenseSubcategory),
+    goals: persisted(localBudgetKey("guest", "goals"), []),
     profile: persisted("spendly.profile", emptyProfile),
     nextPayday: persisted("spendly.next-payday", ""),
-    nextBill: persisted("spendly.next-bill", 0),
+    nextBill: persisted(localBudgetKey("guest", "next-bill"), 0),
   };
 }
 
@@ -451,6 +454,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     loadGeneration.current += 1;
     setLoading(false);
     const demo = localMode === "demo";
+    upgradeLocalMoney(window.localStorage, localMode);
     setIncomeState(persisted(localBudgetKey(localMode, "income"), demo ? demoIncome : emptyIncome));
     setExpenses(
       persisted(localBudgetKey(localMode, "expenses"), demo ? makeDemoExpenses() : []).map(
@@ -464,7 +468,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     setNextPayday(persisted(localBudgetKey(localMode, "next-payday"), ""));
     setNextBill(persisted(localBudgetKey(localMode, "next-bill"), 0));
     setCategoryTargets(persisted(localBudgetKey(localMode, "category-targets"), {}));
-    setRestaurantPlan(persisted(localBudgetKey(localMode, "restaurant-plan"), demo ? 1400 : 0));
+    setRestaurantPlan(persisted(localBudgetKey(localMode, "restaurant-plan"), demo ? 140000 : 0));
     setHistory(demo ? makeHistory() : []);
     setPeerAverages([]);
     setStats(emptyStats);
@@ -577,7 +581,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
                 (t.subcategory_id ? subNameById.get(t.subcategory_id) : "") ||
                 "Expense",
               category: (t.category_id ? catNameById.get(t.category_id) : "") || "Personal",
-              amount: Number(t.amount),
+              amount: rupeesToPaise(t.amount),
               date: t.occurred_on,
             }),
           ),
@@ -590,7 +594,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
       const nextIncome: Income = {
         ...emptyIncome,
-        savingsTarget: Number(monthBudget?.savings_target ?? 0),
+        savingsTarget: rupeesToPaise(monthBudget?.savings_target ?? 0),
       };
       const loadedSources = new Set<keyof typeof INCOME_SOURCE_NAMES>();
       for (const t of rows) {
@@ -602,18 +606,18 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         // Planner income sources are snapshots, not additive ledger entries. If
         // an older racing client created duplicates, use only the newest row.
         if (key && !loadedSources.has(key)) {
-          nextIncome[key] = Number(t.amount);
+          nextIncome[key] = rupeesToPaise(t.amount);
           loadedSources.add(key);
         }
       }
       setIncomeState(nextIncome);
       setNextPayday(monthBudget?.next_payday ?? "");
-      setNextBill(Number(monthBudget?.next_bill ?? 0));
-      setRestaurantPlan(Number(monthBudget?.restaurant_plan ?? 0));
+      setNextBill(rupeesToPaise(monthBudget?.next_bill ?? 0));
+      setRestaurantPlan(rupeesToPaise(monthBudget?.restaurant_plan ?? 0));
       const nextTargets: CategoryTargets = {};
       for (const target of targetRows.data ?? []) {
         const key = target.month.slice(0, 7);
-        nextTargets[key] = { ...(nextTargets[key] ?? {}), [target.category]: Number(target.monthly_limit) };
+        nextTargets[key] = { ...(nextTargets[key] ?? {}), [target.category]: rupeesToPaise(target.monthly_limit) };
       }
       setCategoryTargets(nextTargets);
 
@@ -621,8 +625,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         (goalRows.data ?? []).map((g) => ({
           id: g.id,
           name: g.name,
-          target: Number(g.target_amount),
-          saved: Number(g.saved_amount),
+          target: rupeesToPaise(g.target_amount),
+          saved: rupeesToPaise(g.saved_amount),
           deadline: g.deadline ?? "No deadline",
         })),
       );
@@ -639,14 +643,14 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         );
         const monthIncome = inMonth
           .filter((t) => t.type === "income")
-          .reduce((s, t) => s + Number(t.amount), 0);
+          .reduce((s, t) => s + rupeesToPaise(t.amount), 0);
         if (budgetRow || inMonth.length > 0) {
           hist.push({
             month: MONTHS[d.getMonth()],
-            budget: Number(budgetRow?.total_budget ?? 0) || monthIncome,
+            budget: rupeesToPaise(budgetRow?.total_budget ?? 0) || monthIncome,
             expenses: inMonth
               .filter((t) => t.type === "expense")
-              .reduce((s, t) => s + Number(t.amount), 0),
+              .reduce((s, t) => s + rupeesToPaise(t.amount), 0),
           });
         }
       }
@@ -682,7 +686,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       setPeerAverages(
         (peers.data ?? []).map((r) => ({
           category: r.category,
-          average: Number(r.avg_amount),
+          average: rupeesToPaise(r.avg_amount),
           students: Number(r.student_count),
         })),
       );
@@ -754,11 +758,11 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       _year: now.getFullYear(),
       _month: now.getMonth() + 1,
       _expected_revision: incomeRevision.current,
-      _allowance: next.allowance,
-      _scholarship: next.scholarship,
-      _parents: next.parents,
-      _part_time: next.partTime,
-      _savings_target: next.savingsTarget,
+      _allowance: databaseMoney(next.allowance),
+      _scholarship: databaseMoney(next.scholarship),
+      _parents: databaseMoney(next.parents),
+      _part_time: databaseMoney(next.partTime),
+      _savings_target: databaseMoney(next.savingsTarget),
       _occurred_on: iso(now),
     });
 
@@ -821,11 +825,10 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       }))
       .filter((c) => c.amount > 0);
 
-    const ratio = totalIncome > 0 ? totalExpenses / totalIncome : 0;
     const status =
       remaining < 0
         ? ({ label: "Overspending", tone: "bad" } as const)
-        : ratio > 0.85
+        : BigInt(totalExpenses) * 100n > BigInt(totalIncome) * 85n
           ? ({ label: "Moderate Spending", tone: "warn" } as const)
           : ({ label: "Healthy Budget", tone: "good" } as const);
 
@@ -838,6 +841,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     };
 
     const addExpense = async (e: Omit<Expense, "id">) => {
+      if (!Number.isSafeInteger(e.amount) || e.amount <= 0 || e.amount > 999999999) return null;
       if (!user || !cloud) {
         const id = crypto.randomUUID();
         setExpenses((p) => [{ ...e, id }, ...p]);
@@ -850,7 +854,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           .from("transactions")
           .insert({
             user_id: user.id,
-            amount: e.amount,
+            amount: databaseMoney(e.amount),
             type: "expense",
             category_id: categoryId,
             subcategory_id: subId,
@@ -875,6 +879,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
     };
 
     const updateExpense = (id: string, patch: Partial<Expense>) => {
+      if (patch.amount !== undefined && (!Number.isSafeInteger(patch.amount) || patch.amount <= 0 || patch.amount > 999999999)) return;
       const before = expenses.find((e) => e.id === id);
       setExpenses((p) => p.map((e) => (e.id === id ? { ...e, ...patch } : e)));
       if (!user || !cloud) return;
@@ -892,7 +897,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
         const { error } = await supabase
           .from("transactions")
           .update({
-            ...(patch.amount !== undefined ? { amount: patch.amount } : {}),
+            ...(patch.amount !== undefined ? { amount: databaseMoney(patch.amount) } : {}),
             ...(patch.name !== undefined ? { description: patch.name } : {}),
             ...(patch.date !== undefined ? { occurred_on: patch.date } : {}),
             ...(categoryId ? { category_id: categoryId } : {}),
@@ -935,7 +940,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
             .delete()
             .eq("user_id", user.id)
             .eq("type", "expense")
-            .eq("amount", target.amount)
+            .eq("amount", databaseMoney(target.amount))
             .eq("occurred_on", target.date)
             .eq("description", target.name);
           if (categoryId) q = q.eq("category_id", categoryId);
@@ -967,8 +972,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           .insert({
             user_id: user.id,
             name: normalized.name,
-            target_amount: normalized.target,
-            saved_amount: normalized.saved,
+            target_amount: databaseMoney(normalized.target),
+            saved_amount: databaseMoney(normalized.saved),
             deadline: parseDeadline(g.deadline),
           })
           .select("id")
@@ -985,8 +990,8 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       const payload = {
         user_id: user.id,
         name: goal.name,
-        target_amount: goal.target,
-        saved_amount: goal.saved,
+        target_amount: databaseMoney(goal.target),
+        saved_amount: databaseMoney(goal.saved),
         deadline: parseDeadline(goal.deadline),
       };
 
@@ -1056,7 +1061,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
           query = query.eq("id", id);
         } else if (removed) {
           // Goal only ever existed locally — match the database row by content.
-          query = query.eq("name", removed.name).eq("target_amount", removed.target);
+          query = query.eq("name", removed.name).eq("target_amount", databaseMoney(removed.target));
         } else {
           return;
         }
@@ -1118,7 +1123,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       setPeerAverages(
         (peers.data ?? []).map((r) => ({
           category: r.category,
-          average: Number(r.avg_amount),
+          average: rupeesToPaise(r.avg_amount),
           students: Number(r.student_count),
         })),
       );
@@ -1136,7 +1141,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       const monthStartKey = `${month}-01`;
       const result = amount > 0
         ? await supabase.from("category_monthly_targets").upsert(
-            { user_id: user.id, month: monthStartKey, category, monthly_limit: amount },
+            { user_id: user.id, month: monthStartKey, category, monthly_limit: databaseMoney(amount) },
             { onConflict: "user_id,month,category" },
           )
         : await supabase
@@ -1161,7 +1166,7 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
       const now = zonedNow(timezone);
       const { error } = await supabase
         .from("monthly_budgets")
-        .update({ restaurant_plan: next })
+        .update({ restaurant_plan: databaseMoney(next) })
         .eq("user_id", user.id)
         .eq("year", now.getFullYear())
         .eq("month", now.getMonth() + 1);
@@ -1212,23 +1217,23 @@ export function BudgetProvider({ children }: { children: ReactNode }) {
 
       const { data, error } = await supabase.rpc("import_guest_budget", {
         _import_key: importKey,
-        _income: { ...snapshot.income },
+        _income: Object.fromEntries(Object.entries(snapshot.income).map(([key, value]) => [key, databaseMoney(value)])),
         _expenses: snapshot.expenses.map((expense) => ({
           name: expense.name,
           category: expense.category,
-          amount: expense.amount,
+          amount: databaseMoney(expense.amount),
           date: expense.date,
           source: expense.source ?? "manual",
         })),
         _goals: snapshot.goals.map((goal) => ({
           name: goal.name,
-          target: goal.target,
-          saved: goal.saved,
+          target: databaseMoney(goal.target),
+          saved: databaseMoney(goal.saved),
           deadline: parseDeadline(goal.deadline) ?? "",
         })),
         _profile: { ...snapshot.profile },
         _next_payday: snapshot.nextPayday || (null as unknown as string),
-        _next_bill: snapshot.nextBill > 0 ? snapshot.nextBill : (null as unknown as number),
+        _next_bill: snapshot.nextBill > 0 ? databaseMoney(snapshot.nextBill) : (null as unknown as number),
         _occurred_on: todayKey,
       });
 
@@ -1371,4 +1376,4 @@ export function useBudget() {
   return ctx;
 }
 
-export const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
+export const inr = formatMoney;

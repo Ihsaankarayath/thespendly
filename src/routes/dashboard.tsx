@@ -41,7 +41,7 @@ function Dashboard() {
     setRestaurantDraft(savedRestaurantPlan);
   }, [savedRestaurantPlan]);
 
-  const upcoming = (mode === "demo" ? 2650 : nextBill) + restaurantDraft;
+  const upcoming = (mode === "demo" ? 265000 : nextBill) + restaurantDraft;
   const leftAfterPlanned = totalIncome - totalExpenses - upcoming;
   const savingsGoal = income.savingsTarget;
   const recent = [...monthExpenses].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
@@ -96,9 +96,9 @@ function Dashboard() {
             <input
               aria-label="Planned restaurant spending"
               type="range"
-              min="250"
-              max="1400"
-              step="50"
+              min="25000"
+              max="140000"
+              step="5000"
               value={restaurantDraft}
               onChange={(event) => setRestaurantDraft(Number(event.target.value))}
               className="mt-3 w-full accent-primary"

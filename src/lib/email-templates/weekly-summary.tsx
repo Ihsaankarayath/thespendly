@@ -1,3 +1,4 @@
+import { formatMoney, moneyPercent } from '../money'
 import {
   Body,
   Container,
@@ -28,9 +29,7 @@ export interface WeeklySummaryProps {
   dashboardUrl?: string
 }
 
-function inr(n: number) {
-  return `₹${Math.round(n || 0).toLocaleString('en-IN')}`
-}
+const inr = formatMoney
 
 export function WeeklySummaryEmail({
   name = 'there',
@@ -72,7 +71,7 @@ export function WeeklySummaryEmail({
               {goals.map((g) => (
                 <Text key={g.name} style={goalLine}>
                   {g.name} - {inr(g.saved)} of {inr(g.target)}
-                  {g.target > 0 ? ` (${Math.min(100, Math.round((g.saved / g.target) * 100))}%)` : ''}
+                  {g.target > 0 ? ` (${Math.min(100, moneyPercent(g.saved, g.target))}%)` : ''}
                 </Text>
               ))}
             </Section>
@@ -137,9 +136,9 @@ export const template = {
   previewData: {
     name: 'Guest',
     rangeLabel: '26 Aug – 2 Sep',
-    income: 25000,
-    expenses: 8400,
-    saved: 16600,
-    goals: [{ name: 'iPad', saved: 12000, target: 60000 }],
+    income: 2500000,
+    expenses: 840000,
+    saved: 1660000,
+    goals: [{ name: 'iPad', saved: 1200000, target: 6000000 }],
   },
 } satisfies TemplateEntry

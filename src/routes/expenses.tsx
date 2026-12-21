@@ -1,3 +1,4 @@
+import { moneyInput, parseMoneyInput, sanitizeMoneyInput } from "@/lib/money";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Pencil, CalendarPlus, Mic } from "lucide-react";
@@ -69,7 +70,7 @@ function Expenses() {
 
 
   const submitDay = async (dayKey: string) => {
-    const value = Number(dayAmount);
+    const value = (parseMoneyInput(dayAmount) ?? 0);
     if (!value) return;
     const saved = await addExpense({ name: dayName, category: dayCategory, amount: value, date: dayKey });
     if (!saved) return;
@@ -79,7 +80,7 @@ function Expenses() {
 
 
   const quickSubmit = () => {
-    const value = Number(quickAmount);
+    const value = (parseMoneyInput(quickAmount) ?? 0);
     if (!value) return;
     addExpense({
       name: "General",
@@ -91,7 +92,7 @@ function Expenses() {
   };
 
   const submitMissingDate = async () => {
-    const value = Number(missingAmount);
+    const value = (parseMoneyInput(missingAmount) ?? 0);
     if (!missingDate || value <= 0 || savingMissingDate) return;
     setSavingMissingDate(true);
     const saved = await addExpense({
@@ -130,7 +131,7 @@ function Expenses() {
 
 
   const submit = () => {
-    const value = Number(amount);
+    const value = (parseMoneyInput(amount) ?? 0);
     if (!value) return;
     addExpense({
       name,
@@ -186,10 +187,10 @@ function Expenses() {
           </div>
           <div className="mt-4 flex items-center gap-3">
             <input
-              type="number"
+              type="text" inputMode="decimal"
               value={quickAmount}
               placeholder="Amount (₹)"
-              onChange={(e) => setQuickAmount(e.target.value)}
+              onChange={(e) => setQuickAmount(sanitizeMoneyInput(e.target.value))}
               onKeyDown={(e) => e.key === "Enter" && quickSubmit()}
               className="w-full border border-border bg-background px-4 py-3 font-display text-lg text-foreground outline-none focus:border-primary"
             />
@@ -299,7 +300,7 @@ function Expenses() {
               <div className="sm:col-span-2">
                 <ActionButton
                   onClick={submitMissingDate}
-                  disabled={!missingDate || Number(missingAmount) <= 0 || savingMissingDate}
+                  disabled={!missingDate || (parseMoneyInput(missingAmount) ?? 0) <= 0 || savingMissingDate}
                 >
                   {savingMissingDate ? "Saving…" : "Add expense"}
                 </ActionButton>
@@ -363,10 +364,10 @@ function Expenses() {
                       ))}
                     </select>
                     <input
-                      type="number"
+                      type="text" inputMode="decimal"
                       value={dayAmount}
                       placeholder="0"
-                      onChange={(ev) => setDayAmount(ev.target.value)}
+                      onChange={(ev) => setDayAmount(sanitizeMoneyInput(ev.target.value))}
                       onKeyDown={(ev) => {
                         if (ev.key === "Enter") void submitDay(day.key);
                       }}
@@ -392,7 +393,7 @@ function Expenses() {
                           <button
                             onClick={() => {
                               setEditing(e.id);
-                              setEditAmount(String(e.amount));
+                              setEditAmount(moneyInput(e.amount));
                               setEditCategory(e.category);
                               setEditName(e.name);
                             }}
@@ -442,16 +443,17 @@ function Expenses() {
                           ))}
                         </select>
                         <input
-                          type="number"
+                          type="text" inputMode="decimal"
                           aria-label="Amount"
                           value={editAmount}
-                          onChange={(ev) => setEditAmount(ev.target.value)}
+                          onChange={(ev) => setEditAmount(sanitizeMoneyInput(ev.target.value))}
                           className="w-28 border border-border bg-background px-3 py-2 font-display text-lg text-foreground outline-none focus:border-primary"
                         />
                         <ActionButton
                           onClick={() => {
+                            if (!(parseMoneyInput(editAmount) ?? 0)) return;
                             updateExpense(e.id, {
-                              amount: Number(editAmount) || e.amount,
+                              amount: parseMoneyInput(editAmount) ?? 0,
                               category: editCategory,
                               name: editName,
                             });

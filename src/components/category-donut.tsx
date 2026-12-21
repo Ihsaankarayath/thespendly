@@ -1,9 +1,10 @@
 import { useMemo } from "react";
 import { CategoryIcon, categoryColor } from "./app-icons";
+import { formatMoney, moneyPercent } from "@/lib/money";
 
 type DonutItem = { category: string; amount: number };
 
-const money = (value: number) => `₹${Math.round(value).toLocaleString("en-IN")}`;
+const money = formatMoney;
 
 export function CategoryDonut({ items }: { items: DonutItem[] }) {
   const groups = useMemo(() => {
@@ -48,7 +49,7 @@ export function CategoryDonut({ items }: { items: DonutItem[] }) {
                     <CategoryIcon category={group.category} x={iconX - 10} y={iconY - 10} width={20} height={20} className="" />
                   </>
                 )}
-                <text x={percentX} y={percentY + 4} textAnchor="middle" fill={color} fontSize="10" fontWeight="700">{Math.round(fraction * 100)}%</text>
+                <text x={percentX} y={percentY + 4} textAnchor="middle" fill={color} fontSize="10" fontWeight="700">{moneyPercent(group.amount, total)}%</text>
               </g>
             );
           })}

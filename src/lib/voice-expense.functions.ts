@@ -4,10 +4,12 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { CATEGORIES } from "@/lib/categories";
 import { expenseEntryDate } from "@/lib/expense-entry-date";
 import { isValidTimeZone, todayIn } from "@/lib/timezone";
+import { parseMoneyInput } from "@/lib/money";
 
 export type VoiceParse = {
   transcript: string;
   language: string | null;
+  /** Whole paise after validating the model's decimal rupee string. */
   amount: number | null;
   category: string | null;
   subcategory: string | null;
@@ -33,7 +35,8 @@ const categoryList = Object.entries(CATEGORIES)
 const INSTRUCTION =
   "The user says one expense in any language or a mix of languages. Detect the language automatically. " +
   "Return JSON only with: transcript, language (name of the language you heard, or null if you can't tell), " +
-  "amount (number in Indian rupees, or null), category (exactly one name from the list below, or null), " +
+  "amount (decimal STRING in Indian rupees with at most seven digits before the decimal and two after it, or null), category (exactly one name from the list below, or null), " +
+  "Understand '80 rupees 50 paise' as amount \"80.50\" and 'eighty point five' as \"80.50\". Never round away paise. " +
   "subcategory (exactly one from that category's list, or General if unsure, or null if category is null), " +
   "confidence (0 to 1), message, date. Date must be YYYY-MM-DD ONLY if the speaker explicitly mentions a date, otherwise null. " +
   "Resolve yesterday and other relative dates against the local current date supplied below. " +
@@ -85,7 +88,7 @@ export const parseExpenseVoice = createServerFn({ method: "POST" })
               properties: {
                 transcript: { type: "string" },
                 language: nullable("string"),
-                amount: nullable("number"),
+                amount: nullable("string"),
                 category: nullable("string"),
                 subcategory: nullable("string"),
                 confidence: { type: "number" },
@@ -122,8 +125,8 @@ export const parseExpenseVoice = createServerFn({ method: "POST" })
         ? (parsed["subcategory"] as string)
         : "General"
       : null;
-    const amt = Number(parsed["amount"]);
-    const amount = parsed["amount"] != null && Number.isFinite(amt) && amt > 0 ? Math.round(amt * 100) / 100 : null;
+    const amt = typeof parsed["amount"] === "string" ? parseMoneyInput(parsed["amount"]) : null;
+    const amount = amt !== null && amt > 0 ? amt : null;
     const conf = Number(parsed["confidence"]);
     const str = (k: string) => (typeof parsed[k] === "string" && parsed[k] ? (parsed[k] as string).slice(0, 300) : null);
     const spokenDate = str("date");

@@ -1,3 +1,4 @@
+import { parseMoneyInput } from "@/lib/money";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -46,7 +47,7 @@ function ProfilePage() {
     void saveProfile(next).catch(() => {});
   };
   const setMoney = (k: keyof typeof income) => (v: string) =>
-    setIncome({ ...income, [k]: Number(v) || 0 });
+    setIncome({ ...income, [k]: parseMoneyInput(v) ?? 0 });
   const totalSaved = goals.reduce((s, g) => s + g.saved, 0);
 
   const onSave = async () => {

@@ -57,6 +57,13 @@
       "when": 1797242441439,
       "tag": "0007_remove_splurge_category",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797842825009,
+      "tag": "0008_enforce_exact_paise_money",
+      "breakpoints": true
     }
   ]
 }

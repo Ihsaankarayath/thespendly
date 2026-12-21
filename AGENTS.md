@@ -26,3 +26,5 @@
 
 - Expense entry date parsing/labels live in `expense-entry-date.ts` and the above-orb picker reuses the shared Calendar; keep date-only values in the user's timezone to avoid day shifts.
 - Voice parsing uses the server-only AI Gateway SDK with generated model contracts; keep explicit spoken dates separate from absent dates so the selected entry date is never overwritten by a default.
+
+- Represent every application monetary value as safe integer paise; use `money.ts` at decimal input, Data API and display boundaries, and version local money keys so legacy rupees are never rescaled twice. This keeps calculations and duplicate comparisons exact without changing existing numeric(…,2) account values.

@@ -1,3 +1,4 @@
+import { parseMoneyInput, moneyPercent } from "@/lib/money";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell, Card, Field, StatusPill, ActionButton } from "../components/ui-kit";
 import { inr, useBudget } from "../lib/budget-store";
@@ -27,9 +28,9 @@ function Planner() {
   const { income, setIncome, totalIncome, totalExpenses, remaining, status, currentMonthLabel } =
     useBudget();
   const set = (key: keyof typeof income) => (v: string) =>
-    setIncome({ ...income, [key]: Math.max(0, Number(v) || 0) });
+    setIncome({ ...income, [key]: parseMoneyInput(v) ?? 0 });
 
-  const savingsPct = totalIncome ? Math.max(0, (remaining / totalIncome) * 100) : 0;
+  const savingsPct = totalIncome ? Math.max(0, moneyPercent(remaining, totalIncome)) : 0;
 
   return (
     <PageShell

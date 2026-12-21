@@ -1,3 +1,4 @@
+import { moneyAtLeastPercent } from "@/lib/money";
 import { CategoryIcon } from "./app-icons";
 import { inr } from "@/lib/budget-store";
 import type { StatementData } from "@/lib/statement";
@@ -24,14 +25,15 @@ export function StatementDocument({ data, compact = false }: { data: StatementDa
         {categories.length === 0 && <p className="mt-3 font-display text-xs text-muted-foreground">No expenses recorded for this month.</p>}
         {categories.map((category) => {
           const target = targets[category.category] ?? 0;
-          const ratio = target > 0 ? category.total / target : 0;
+          const over = target > 0 && category.total > target;
+          const approaching = moneyAtLeastPercent(category.total, target, 80);
           return (
             <div key={category.category} className="mt-3">
               <div className="statement-row">
                 <strong className="flex min-w-0 items-center gap-2"><CategoryIcon category={category.category} className="h-[18px] w-[18px] shrink-0" /><span className="truncate">{category.category}</span></strong>
                 <strong className="shrink-0">{inr(category.total)}</strong>
               </div>
-              {target > 0 && <p className={`mt-1 font-display text-[10px] ${ratio > 1 ? "text-destructive" : ratio >= 0.8 ? "text-warning" : "text-muted-foreground"}`}>{ratio > 1 ? `Over target by ${inr(category.total - target)}` : `Target ${inr(target)} · ${inr(target - category.total)} left`}</p>}
+              {target > 0 && <p className={`mt-1 font-display text-[10px] ${over ? "text-destructive" : approaching ? "text-warning" : "text-muted-foreground"}`}>{over ? `Over target by ${inr(category.total - target)}` : `Target ${inr(target)} · ${inr(target - category.total)} left`}</p>}
               {category.subcategories.map((subcategory) => <div key={subcategory.name} className="statement-row statement-subrow"><span>{subcategory.name}</span><span>{inr(subcategory.total)}</span></div>)}
             </div>
           );

@@ -1,3 +1,4 @@
+import { parseMoneyInput } from "@/lib/money";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
@@ -146,7 +147,7 @@ function Settings() {
           <p className="label-mono text-muted-foreground">Monthly income</p>
           <p className="mt-2 font-mono text-xs leading-relaxed text-muted-foreground">Add income now or come back later. It updates the same Planner and Home forecast.</p>
           <div className="mt-5">
-            <Field label="Primary monthly income (₹)" value={income.allowance} min={0} onChange={(value) => setIncome({ ...income, allowance: Math.max(0, Number(value) || 0) })} />
+            <Field label="Primary monthly income (₹)" value={income.allowance} min={0} onChange={(value) => setIncome({ ...income, allowance: parseMoneyInput(value) ?? 0 })} />
           </div>
         </Card>
 

@@ -4,6 +4,7 @@ import {
   clearGuestBudget,
   countGuestEntries,
   localBudgetKey,
+  upgradeLocalMoney,
   type GuestBudgetSnapshot,
 } from "./guest-budget";
 
@@ -27,8 +28,8 @@ const emptySnapshot: GuestBudgetSnapshot = {
 };
 
 test("guest and demo budgets use different storage keys", () => {
-  assert.equal(localBudgetKey("guest", "expenses"), "spendly.expenses");
-  assert.equal(localBudgetKey("demo", "expenses"), "spendly.demo.expenses");
+  assert.equal(localBudgetKey("guest", "expenses"), "spendly.expenses.paise-v1");
+  assert.equal(localBudgetKey("demo", "expenses"), "spendly.demo.expenses.paise-v1");
 });
 
 test("an empty guest budget does not offer an import", () => {
@@ -55,4 +56,17 @@ test("clearing a guest budget leaves demo data untouched", () => {
   assert.ok(removed.includes("spendly.expenses"));
   assert.ok(removed.includes("spendly.guest-import-key"));
   assert.ok(!removed.includes("spendly.demo.expenses"));
+});
+
+test("legacy rupees are copied once to paise keys without changing demo data", () => {
+  const entries = new Map([
+    ["spendly.expenses", JSON.stringify([{ amount: 80.50 }])],
+    ["spendly.demo.expenses", JSON.stringify([{ amount: 12.75 }])],
+  ]);
+  const storage = { getItem: (key: string) => entries.get(key) ?? null, setItem: (key: string, value: string) => { entries.set(key, value); } };
+  upgradeLocalMoney(storage, "guest");
+  upgradeLocalMoney(storage, "guest");
+  assert.equal(JSON.parse(entries.get(localBudgetKey("guest", "expenses"))!)[0].amount, 8050);
+  assert.equal(JSON.parse(entries.get("spendly.demo.expenses")!)[0].amount, 12.75);
+  assert.equal(entries.has(localBudgetKey("demo", "expenses")), false);
 });

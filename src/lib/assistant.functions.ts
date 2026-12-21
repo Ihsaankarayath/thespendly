@@ -1,3 +1,4 @@
+import { formatMoney, monthlyMoneyCeiling } from "./money";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -23,7 +24,7 @@ export type AssistantInput = {
   history: string[];
 };
 
-const finiteAmount = z.number().finite();
+const finiteAmount = z.number().int().safe();
 const namedAmount = z.object({
   name: z.string().trim().min(1).max(120),
   amount: finiteAmount,
@@ -125,40 +126,40 @@ export const askAssistant = createServerFn({ method: "POST" })
 
     const goalMath = s.goals
       .map((g) => {
-        const remainingAmt = Math.max(0, Math.round(g.target - g.saved));
+        const remainingAmt = Math.max(0, g.target - g.saved);
         const months = g.deadline ? monthsUntil(g.deadline) : null;
         if (months === null) {
-          return `${g.name}: ₹${remainingAmt} still needed, no deadline set`;
+          return `${g.name}: ${formatMoney(remainingAmt)} still needed, no deadline set`;
         }
         if (months <= 0) {
-          return `${g.name}: deadline ${g.deadline} has already passed (₹${remainingAmt} short)`;
+          return `${g.name}: deadline ${g.deadline} has already passed (${formatMoney(remainingAmt)} short)`;
         }
-        const perMonth = Math.ceil(remainingAmt / months);
-        return `${g.name}: deadline ${g.deadline} is ${months} month(s) from today; ₹${remainingAmt} still needed = ₹${perMonth}/month`;
+        const perMonth = monthlyMoneyCeiling(remainingAmt, months);
+        return `${g.name}: deadline ${g.deadline} is ${months} month(s) from today; ${formatMoney(remainingAmt)} still needed = ${formatMoney(perMonth)}/month`;
       })
       .join("; ");
 
     const budgetContext = [
       `TODAY'S REAL DATE: ${todayISO} (${todayLabel}, ${tz}). Use this exact date for every date/time calculation.`,
 
-      `Total income this month: ₹${Math.round(s.totalIncome)}`,
-      `Total expenses this month: ₹${Math.round(s.totalExpenses)}`,
-      `Remaining balance: ₹${Math.round(s.remaining)}`,
-      `Savings target: ₹${Math.round(s.savingsTarget)}`,
+      `Total income this month: ${formatMoney(s.totalIncome)}`,
+      `Total expenses this month: ${formatMoney(s.totalExpenses)}`,
+      `Remaining balance: ${formatMoney(s.remaining)}`,
+      `Savings target: ${formatMoney(s.savingsTarget)}`,
       `Spend by category: ${
-        s.byCategory.map((c) => `${c.name} ₹${Math.round(c.amount)}`).join(", ") || "none"
+        s.byCategory.map((c) => `${c.name} ${formatMoney(c.amount)}`).join(", ") || "none"
       }`,
       `Recent transactions: ${
         s.expenses
           .slice(-40)
-          .map((e) => `${e.date} ${e.category}/${e.name} ₹${Math.round(e.amount)}`)
+          .map((e) => `${e.date} ${e.category}/${e.name} ${formatMoney(e.amount)}`)
           .join("; ") || "none"
       }`,
       `Savings goals: ${
         s.goals
           .map(
             (g) =>
-              `${g.name} - saved ₹${Math.round(g.saved)} of ₹${Math.round(g.target)}${
+              `${g.name} - saved ${formatMoney(g.saved)} of ${formatMoney(g.target)}${
                 g.deadline ? ` by ${g.deadline}` : ""
               }`,
           )
@@ -166,14 +167,14 @@ export const askAssistant = createServerFn({ method: "POST" })
       }`,
       `Monthly history: ${
         s.history
-          .map((h) => `${h.month}: budget ₹${Math.round(h.budget)}, spent ₹${Math.round(h.expenses)}`)
+          .map((h) => `${h.month}: budget ${formatMoney(h.budget)}, spent ${formatMoney(h.expenses)}`)
           .join("; ") || "none"
       }`,
       `Anonymous peer averages this month (average spend per category across opted-in users, aggregate only): ${
         (s.peerAverages ?? [])
           .map(
             (p) =>
-              `${p.category} ₹${Math.round(p.average)} (${p.students} users)`,
+              `${p.category} ${formatMoney(p.average)} (${p.students} users)`,
           )
           .join(", ") || "not available"
       }`,

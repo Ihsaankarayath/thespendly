@@ -1,3 +1,4 @@
+import { moneyDecimal } from "./money";
 /**
  * Shared builders for the Monthly Statement (screen, CSV and PDF).
  */
@@ -22,32 +23,32 @@ const csvCell = (value: string | number) => `"${String(value).replaceAll('"', '"
 export function statementCsv(d: StatementData) {
   const lines: string[] = [`Monthly statement - ${d.monthLabel}`, ""];
   lines.push("Summary");
-  lines.push(`Total spent,${d.summary.total}`);
+  lines.push(`Total spent,${moneyDecimal(d.summary.total)}`);
   if (d.summary.highest)
-    lines.push(`Highest category,${csvCell(d.summary.highest.category)},${d.summary.highest.total}`);
+    lines.push(`Highest category,${csvCell(d.summary.highest.category)},${moneyDecimal(d.summary.highest.total)}`);
   if (d.summary.lowest)
-    lines.push(`Lowest category,${csvCell(d.summary.lowest.category)},${d.summary.lowest.total}`);
+    lines.push(`Lowest category,${csvCell(d.summary.lowest.category)},${moneyDecimal(d.summary.lowest.total)}`);
 
   if (d.categories.length) {
     lines.push("");
     lines.push("Category,Subcategory,Amount");
     for (const c of d.categories) {
-      lines.push(`${csvCell(c.category)},,${c.total}`);
-      for (const s of c.subcategories) lines.push(`,${csvCell(s.name)},${s.total}`);
+      lines.push(`${csvCell(c.category)},,${moneyDecimal(c.total)}`);
+      for (const s of c.subcategories) lines.push(`,${csvCell(s.name)},${moneyDecimal(s.total)}`);
     }
   }
 
   lines.push("");
   lines.push("Month,Budget,Expenses,Savings");
-  for (const r of d.rows) lines.push(`${csvCell(r.month)},${r.budget},${r.expenses},${r.savings}`);
+  for (const r of d.rows) lines.push(`${csvCell(r.month)},${moneyDecimal(r.budget)},${moneyDecimal(r.expenses)},${moneyDecimal(r.savings)}`);
 
   if (d.days.length) {
     lines.push("");
     lines.push(`Daily overview - ${d.monthLabel}`);
     lines.push(`Date,Subcategory,Category,Amount${d.sample ? ",is_sample" : ""}`);
     for (const day of d.days) {
-      for (const e of day.items) lines.push(`${day.key},${csvCell(e.name)},${csvCell(e.category)},${e.amount}${d.sample ? ",true" : ""}`);
-      lines.push(`${day.key},TOTAL,,${day.total}${d.sample ? ",true" : ""}`);
+      for (const e of day.items) lines.push(`${day.key},${csvCell(e.name)},${csvCell(e.category)},${moneyDecimal(e.amount)}${d.sample ? ",true" : ""}`);
+      lines.push(`${day.key},TOTAL,,${moneyDecimal(day.total)}${d.sample ? ",true" : ""}`);
     }
   }
   return lines.join("\n");

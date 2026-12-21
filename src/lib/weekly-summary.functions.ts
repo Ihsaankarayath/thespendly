@@ -1,3 +1,4 @@
+import { rupeesToPaise } from './money'
 import { createServerFn } from '@tanstack/react-start'
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware'
 
@@ -43,7 +44,7 @@ export const sendWeeklySummaryEmail = createServerFn({ method: 'POST' })
     let income = 0
     let expenses = 0
     for (const t of txns ?? []) {
-      const amount = Number(t.amount) || 0
+      const amount = rupeesToPaise(t.amount) || 0
       if (t.type === 'income') income += amount
       else expenses += amount
     }
@@ -59,8 +60,8 @@ export const sendWeeklySummaryEmail = createServerFn({ method: 'POST' })
         saved: income - expenses,
         goals: (goals ?? []).map((g) => ({
           name: g.name,
-          saved: Number(g.saved_amount) || 0,
-          target: Number(g.target_amount) || 0,
+          saved: rupeesToPaise(g.saved_amount) || 0,
+          target: rupeesToPaise(g.target_amount) || 0,
         })),
         dashboardUrl: 'https://thespendly.com/dashboard',
       },

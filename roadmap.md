@@ -52,3 +52,9 @@
 - [x] Investigate clipping, translations, offsets and desktop breakpoint behavior
 - [x] Replace detached desktop navigation with a shared 96px sticky grid from 1024px
 - [x] Check Home, Analysis, Reports and More at all requested widths in Chromium and WebKit, and compare mobile layouts
+
+## Exact decimal expense amounts
+- [x] Confirm exact database types and apply money validation migration without changing existing amounts
+- [x] Use whole paise throughout account, guest and demo calculations and exact comparisons
+- [x] Accept decimal input and voice amounts, and format all displays, PDFs and CSVs consistently
+- [x] Review the automatic build without running tests, screenshots or preview checks
